@@ -55,14 +55,14 @@ CAP-nn (capability)
 | CAP-04 | planned | forecaster, baseline, backtest, `docs/forecasting.md` | M4 |
 | CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
 | CAP-06 | planned | Claude Agent SDK assistant, `bpa assistant` | M6 |
-| CAP-07 | planned | `PortfolioSource` and `SampleTracker` connectors, joined by study ID | M1, M2 |
+| CAP-07 | partial | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py` (12 tests over both). The join itself is M2. | M1, M2 |
 | CAP-08 | planned | ADR-0004, ADR-0006, `audit_log`, `query_log`, `source_id` provenance | M2, M6 |
-| CAP-09 | planned | ADR-0001, ADR-0003, `mode=ro` connections, no-writable-tool test | M3, M5, M7 |
+| CAP-09 | partial | ADR-0001, ADR-0003; read-only connector protocols and the planted injection note. `mode=ro` and the tool tests are M3 and M5. | M1, M3, M5, M7 |
 | CAP-10 | planned | decision-shaped questions with evidence, the weekly oversight brief | M6 |
 | CAP-11 | planned | hand-written SQL in the query layer | M3 |
 | CAP-12 | planned | MCP server with annotated tools, Agent SDK session | M5, M6 |
 | CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
-| CAP-14 | planned | program, phase, assay type and milestone kind in the data model; glossary | M1, M8 |
+| CAP-14 | partial | program, phase, assay type and milestone kind in `generate.py` and the fixtures; glossary is M8 | M1, M8 |
 | CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
 
 ## Decisions
@@ -71,10 +71,10 @@ CAP-nn (capability)
 |---|---|---|---|
 | ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3, M5 |
 | ADR-0002 | The model never computes a number | Accepted | M3, M6, M7 |
-| ADR-0003 | Text inside the data is data, never instructions | Accepted | M1, M6, M7 |
+| ADR-0003 | Text inside the data is data, never instructions | Accepted | M1 (fixture), M6, M7 |
 | ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2, M6 |
 | ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 |
 | ADR-0006 | Original values are kept beside standardized ones | Accepted | M2 |
 | ADR-0007 | The project runs and is tested with zero credentials | Accepted | M0 |
-| ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 |
+| ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 (enforced) |
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |

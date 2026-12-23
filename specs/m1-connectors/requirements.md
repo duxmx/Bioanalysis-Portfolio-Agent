@@ -1,6 +1,6 @@
 # M1: Connectors and synthetic data - Requirements
 
-- **Status:** Agreed
+- **Status:** Shipped (frozen)
 - **Traces to:** CAP-07, CAP-14, CAP-03
 - **Related ADRs:** ADR-0003, ADR-0007, ADR-0008
 

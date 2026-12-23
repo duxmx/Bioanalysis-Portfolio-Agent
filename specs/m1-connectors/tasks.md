@@ -12,4 +12,4 @@
       (M1-REQ-01c)
 - [x] **M1-T07** `test_connector_contract.py` and `test_generator.py`
       (all requirements)
-- [ ] **M1-T08** `results.md`, then the pull request
+- [x] **M1-T08** `results.md`, then the pull request

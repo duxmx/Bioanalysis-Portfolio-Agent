@@ -48,6 +48,9 @@ loading data is a human action with an audit entry, not a conversational one.
 
 ## Enforced by
 
+- M1: neither connector protocol declares a method that changes anything, so
+  there is nothing for a caller to call;
+  `tests/test_connector_contract.py::test_neither_source_can_write`.
 - Planned in M3: a test that every query function's connection rejects
   `INSERT`, `UPDATE` and `DELETE`.
 - Planned in M5: a test that enumerates every registered MCP tool and fails
