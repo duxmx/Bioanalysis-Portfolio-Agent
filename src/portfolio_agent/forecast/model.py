@@ -1,26 +1,34 @@
 """How long a milestone takes, compared with its plan (ADR-0010).
 
-    log(actual days / planned days) = overall + CRO effect + type effect + noise
+    log(actual days / planned days)
+        = overall + CRO effect + type effect + effect of the pair + noise
 
-The two effects are estimated separately, because most pairs of CRO and type
-have three or fewer finished examples. A milestone still under way enters as
-"at least this long". Leaving those out would teach the model only from work
-that was quick enough to finish.
+The CRO and type effects carry what is shared, and the pair effect what is
+not, such as a CRO that is slow at only one type of work. Most pairs have three
+or fewer finished examples, so every effect is pulled toward none.
+
+A milestone still under way enters as "at least this long". Leaving those out
+would teach the model only from work that was quick enough to finish. One that
+has taken longer than anything ever finished is left out as stalled: the model
+describes work in progress, and nothing says that work is.
 """
 
 from __future__ import annotations
 
 import math
 from collections import defaultdict
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from statistics import NormalDist
+from typing import Any
 
 from portfolio_agent.forecast.history import Known, State
 
 # Each effect is estimated as if it had this many more examples showing no
-# effect. Set before the backtest was first run (specs/m4-forecasting).
+# effect. A prototype chose these on generated seeds 9000 to 9029
+# (docs/forecasting.md). Do not tune them on the validation seeds.
 PRIOR_EXAMPLES = 5
+PAIR_PRIOR_EXAMPLES = 3
 
 _STANDARD = NormalDist()
 _SMALLEST_SPREAD = 0.01
@@ -40,6 +48,10 @@ def _expected_above(z: float) -> tuple[float, float]:
     return hazard, max(0.0, 1 + z * hazard - hazard * hazard)
 
 
+def _pair(cro_id: str | None, kind: str | None) -> tuple[str, str] | None:
+    return None if cro_id is None or kind is None else (cro_id, kind)
+
+
 @dataclass(frozen=True)
 class Example:
     """One milestone the model learns from."""
@@ -49,30 +61,63 @@ class Example:
     log_ratio: float
     finished: bool
 
+    @property
+    def pair(self) -> tuple[str, str] | None:
+        return _pair(self.cro_id, self.kind)
 
-def examples(known: Iterable[Known], *, finished_only: bool = False) -> list[Example]:
-    """Finished milestones, and unless told otherwise those under way.
+
+def _times_plan(item: Known) -> float | None:
+    """How long it has taken as a multiple of its plan, if the plan is usable."""
+    planned = item.milestone.planned_days
+    # Finishing on the day it started still took some of that day.
+    return None if planned is None else max(item.days, 1) / planned
+
+
+def longest_finished(known: Iterable[Known]) -> float | None:
+    """The most times its plan that any finished milestone took."""
+    ratios = (_times_plan(k) for k in known if k.state is State.FINISHED)
+    return max((r for r in ratios if r is not None), default=None)
+
+
+def is_stalled(item: Known, longest: float | None) -> bool:
+    """Under way for longer, against its plan, than anything that finished."""
+    ratio = _times_plan(item)
+    return (
+        item.state is State.UNDER_WAY
+        and ratio is not None
+        and longest is not None
+        and ratio > longest
+    )
+
+
+def examples(
+    known: Iterable[Known], *, finished_only: bool = False, keep_stalled: bool = False
+) -> list[Example]:
+    """Finished milestones, and those under way that have not stalled.
 
     A milestone waiting on an earlier one is left out: its clock has not
     started, so its lateness belongs to the one it is waiting for.
     """
+    known = list(known)
+    longest = longest_finished(known)
     found = []
     for item in known:
-        planned = item.milestone.planned_days
+        ratio = _times_plan(item)
         finished = item.state is State.FINISHED
-        if planned is None or not (finished or item.state is State.UNDER_WAY):
+        if ratio is None or not (finished or item.state is State.UNDER_WAY):
             continue
         if not finished and (finished_only or item.days < 1):
             continue
-        # Finishing on the day it started still took some of that day.
-        ratio = math.log(max(item.days, 1) / planned)
-        found.append(Example(item.milestone.cro_id, item.milestone.kind, ratio, finished))
+        if not keep_stalled and is_stalled(item, longest):
+            continue
+        milestone = item.milestone
+        found.append(Example(milestone.cro_id, milestone.kind, math.log(ratio), finished))
     return found
 
 
 @dataclass(frozen=True)
 class Effect:
-    """How one CRO or one type compares with the average, and on what evidence."""
+    """How one CRO, type or pair compares with the average, and on what evidence."""
 
     multiplier: float
     finished: int
@@ -85,11 +130,17 @@ class Model:
     spread: float
     cro_effects: dict[str, float]
     kind_effects: dict[str, float]
+    pair_effects: dict[tuple[str, str], float]
     examples: tuple[Example, ...]
 
     def center(self, cro_id: str | None, kind: str | None) -> float:
         # Unmapped or never seen means no effect, not a guess.
-        return self.overall + self.cro_effects.get(cro_id, 0.0) + self.kind_effects.get(kind, 0.0)
+        return (
+            self.overall
+            + self.cro_effects.get(cro_id, 0.0)
+            + self.kind_effects.get(kind, 0.0)
+            + self.pair_effects.get(_pair(cro_id, kind), 0.0)
+        )
 
     def days(
         self, cro_id: str | None, kind: str | None, planned: int, quantile: float, so_far: int = 0
@@ -106,7 +157,7 @@ class Model:
         z = -_STANDARD.inv_cdf(tail) if tail < 1 else -math.inf
         return max(planned * math.exp(center + self.spread * z), float(so_far))
 
-    def _effect(self, field: str, value: str | None, effects: dict[str, float]) -> Effect:
+    def _effect(self, field: str, value: object, effects: Mapping[Any, float]) -> Effect:
         own = [e for e in self.examples if value is not None and getattr(e, field) == value]
         finished = sum(e.finished for e in own)
         return Effect(math.exp(effects.get(value, 0.0)), finished, len(own) - finished)
@@ -117,57 +168,71 @@ class Model:
     def kind_effect(self, kind: str | None) -> Effect:
         return self._effect("kind", kind, self.kind_effects)
 
+    def pair_effect(self, cro_id: str | None, kind: str | None) -> Effect:
+        return self._effect("pair", _pair(cro_id, kind), self.pair_effects)
 
-def fit(data: Iterable[Example]) -> Model:
+
+def fit(data: Iterable[Example], *, pairs: bool = True) -> Model:
     """Estimate the effects, alternating two steps until nothing moves.
 
     First, replace each unfinished milestone by its expected value given that
     it takes at least this long. Then re-estimate the effects as if those were
     observed. (Expectation-maximization for a censored log-normal.)
+
+    ``pairs=False`` is the first version of the model, kept so the backtest can
+    show what the pair effect adds.
     """
     data = tuple(data)
     if not any(e.finished for e in data):
         raise ValueError("no finished milestones to learn from")
-    by_cro: dict[str, list[int]] = defaultdict(list)
-    by_kind: dict[str, list[int]] = defaultdict(list)
-    for i, e in enumerate(data):
-        if e.cro_id is not None:
-            by_cro[e.cro_id].append(i)
-        if e.kind is not None:
-            by_kind[e.kind].append(i)
-    cro = dict.fromkeys(sorted(by_cro), 0.0)
-    kind = dict.fromkeys(sorted(by_kind), 0.0)
-    overall = math.fsum(e.log_ratio for e in data) / len(data)
+
+    # Each group is an effect to estimate: its prior, and its members' indexes.
+    cro: dict[Any, float] = {}
+    kind: dict[Any, float] = {}
+    pair: dict[Any, float] = {}
+    groups: list[tuple[dict[Any, float], Any, int, list[int]]] = []
+    for effects, field, prior in (
+        (cro, "cro_id", PRIOR_EXAMPLES),
+        (kind, "kind", PRIOR_EXAMPLES),
+        *([(pair, "pair", PAIR_PRIOR_EXAMPLES)] if pairs else []),
+    ):
+        members: dict[Any, list[int]] = defaultdict(list)
+        for i, e in enumerate(data):
+            if getattr(e, field) is not None:
+                members[getattr(e, field)].append(i)
+        for name in sorted(members):
+            effects[name] = 0.0
+            groups.append((effects, name, prior, members[name]))
+
+    observed = [e.log_ratio for e in data]
+    unfinished = [i for i, e in enumerate(data) if not e.finished]
+    overall = math.fsum(observed) / len(data)
+    centers = [overall] * len(data)
     spread = 0.2
 
     for _ in range(_MAX_ROUNDS):
-        values, variances = [], []
-        for e in data:
-            value, variance = e.log_ratio, 0.0
-            if not e.finished:
-                center = overall + cro.get(e.cro_id, 0.0) + kind.get(e.kind, 0.0)
-                mean, share = _expected_above((e.log_ratio - center) / spread)
-                value, variance = center + spread * mean, spread * spread * share
-            values.append(value)
-            variances.append(variance)
+        values, variance = list(observed), 0.0
+        for i in unfinished:
+            mean, share = _expected_above((observed[i] - centers[i]) / spread)
+            values[i] = centers[i] + spread * mean
+            variance += spread * spread * share
 
-        before = [overall, spread, *cro.values(), *kind.values()]
-        pairs = list(zip(data, values, strict=True))
-        overall = math.fsum(
-            v - cro.get(e.cro_id, 0.0) - kind.get(e.kind, 0.0) for e, v in pairs
-        ) / len(data)
-        for name, own in by_cro.items():
-            rest = (values[i] - overall - kind.get(data[i].kind, 0.0) for i in own)
-            cro[name] = math.fsum(rest) / (len(own) + PRIOR_EXAMPLES)
-        for name, own in by_kind.items():
-            rest = (values[i] - overall - cro.get(data[i].cro_id, 0.0) for i in own)
-            kind[name] = math.fsum(rest) / (len(own) + PRIOR_EXAMPLES)
-        squares = (
-            (v - overall - cro.get(e.cro_id, 0.0) - kind.get(e.kind, 0.0)) ** 2 + variance
-            for (e, v), variance in zip(pairs, variances, strict=True)
-        )
-        spread = max(math.sqrt(math.fsum(squares) / len(data)), _SMALLEST_SPREAD)
-        after = [overall, spread, *cro.values(), *kind.values()]
-        if max(abs(a - b) for a, b in zip(after, before, strict=True)) < _SETTLED:
-            return Model(overall, spread, cro, kind, data)
+        rest = [v - c for v, c in zip(values, centers, strict=True)]
+        step = math.fsum(rest) / len(data)
+        moved = abs(step)
+        overall += step
+        rest = [r - step for r in rest]
+        for effects, name, prior, members_of in groups:
+            old = effects[name]
+            new = math.fsum([rest[i] + old for i in members_of]) / (len(members_of) + prior)
+            for i in members_of:
+                rest[i] += old - new
+            effects[name] = new
+            moved = max(moved, abs(new - old))
+        centers = [v - r for v, r in zip(values, rest, strict=True)]
+        before = spread
+        squares = math.fsum([r * r for r in rest]) + variance
+        spread = max(math.sqrt(squares / len(data)), _SMALLEST_SPREAD)
+        if max(moved, abs(spread - before)) < _SETTLED:
+            return Model(overall, spread, cro, kind, pair, data)
     raise RuntimeError(f"the fit did not settle in {_MAX_ROUNDS} rounds")

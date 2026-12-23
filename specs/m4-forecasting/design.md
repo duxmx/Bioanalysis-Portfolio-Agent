@@ -10,12 +10,13 @@ src/portfolio_agent/forecast/
   history.py    what was known on a date: finished, under way, not yet started
   model.py      the fit and its distribution; standard library only
   backtest.py   the monthly cutoffs and scores
-  report.py     the table the document records
+  validation.py the same backtest over generated portfolios
+  report.py     the tables the document records
 src/portfolio_agent/query/
   forecasts.py  forecast_slip, beside the M3 questions
 ```
 
-`log(actual days / planned days) = overall + CRO effect + type effect + noise`
+`log(actual days / planned days) = overall + CRO effect + type effect + pair effect + noise`
 
 Unfinished work enters as "at least this long" (a censored observation). The
 fit alternates two steps until it settles: fill in each unfinished milestone's
@@ -36,12 +37,16 @@ answer.
 
 ## Decisions
 
-- **Separate effects,** because 36 of the 47 CRO and type pairs with history
-  have three or fewer finished examples. This replaces the pair ratios first
-  planned. The cost: a CRO slow at one type only is averaged.
-- **Constants, fixed in advance:** each effect is shrunk as if it had 5 more
-  average examples; ranges are the middle 50 per cent; a cutoff needs 20
-  finished milestones.
+- **Three effects.** 36 of the 47 CRO and type pairs with history have three or
+  fewer finished examples, so a ratio per pair alone would be mostly noise. The
+  first version had no pair effect and averaged a CRO that is slow at one type
+  over all its work. The pair effect was added on review.
+- **Constants.** Each CRO and type effect is shrunk as if it had 5 more average
+  examples, and each pair as if it had 3. The first 5 was fixed before any
+  backtest. The pair's 3 was chosen, and the 5 kept, on seeds 9000 to 9029.
+  Ranges are the middle 50 per cent, and a cutoff needs 20 finished milestones.
+- **Stalled work is not forecast.** Nothing that finished ever took that long, so
+  history has nothing to say about it.
 - **Delays within a study move together.** One quantile is followed through a
   study's remaining milestones. It is simple and exact to compute, and gives
   wider ranges than treating them as independent.
@@ -51,7 +56,7 @@ answer.
 
 | Option | Why not |
 |---|---|
-| Ratio per CRO and type pair | Too few examples |
+| Ratio per CRO and type pair, and nothing shared | Too few examples |
 | Drop unfinished milestones | Learns only from work quick enough to finish |
 | Count them as finishing today | Still too short, and looks like data |
 | A statistics library | A heavy dependency for about 60 lines |

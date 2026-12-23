@@ -275,15 +275,24 @@ def _hold_to_as_of(study_tasks: list[dict[str, Any]]) -> None:
         waiting = True
 
 
-def generate() -> tuple[dict[str, Any], dict[str, Any]]:
-    """Build both source payloads. Deterministic for a fixed ``SEED``.
+def generate(
+    seed: int = SEED, study_count: int = STUDY_COUNT
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Build both source payloads. Deterministic for a fixed ``seed``.
 
-    One ``random.Random(SEED)`` drives everything, so the sequence of draws is
+    The committed fixtures are the defaults. Other seeds and sizes exist to
+    test the forecaster on data nobody has looked at. Sizes are multiples of
+    ``STUDY_COUNT``, so the status mix keeps its proportions.
+
+    One ``random.Random(seed)`` drives everything, so the sequence of draws is
     the sequence of calls below. Reordering the generation changes the data,
     which is why the regeneration test compares against committed fixtures
     rather than trusting the seed alone.
     """
-    rng = random.Random(SEED)
+    scale, remainder = divmod(study_count, STUDY_COUNT)
+    if scale < 1 or remainder:
+        raise ValueError(f"study_count must be a multiple of {STUDY_COUNT}, got {study_count}")
+    rng = random.Random(seed)
 
     projects: list[dict[str, Any]] = []
     tasks: list[dict[str, Any]] = []
@@ -293,12 +302,12 @@ def generate() -> tuple[dict[str, Any], dict[str, Any]]:
     # shuffled, so the mix is exact rather than approximate.
     planned_statuses: list[str] = []
     for code, count in STATUS_MIX:
-        planned_statuses.extend([code] * count)
-    assert len(planned_statuses) == STUDY_COUNT, "STATUS_MIX must total STUDY_COUNT"
+        planned_statuses.extend([code] * count * scale)
+    assert len(planned_statuses) == study_count, "STATUS_MIX must total STUDY_COUNT"
     rng.shuffle(planned_statuses)
     # The first few running studies are the late ones.
     running = [i for i, code in enumerate(planned_statuses) if code == "CUR"]
-    overdue_indexes = set(running[:OVERDUE_CURRENT])
+    overdue_indexes = set(running[: OVERDUE_CURRENT * scale])
 
     # Which studies carry which planted defect, chosen from the seed so the
     # choice is as reproducible as the data (M1-REQ-04).
@@ -311,7 +320,7 @@ def generate() -> tuple[dict[str, Any], dict[str, Any]]:
 
     task_counter = 0
 
-    for n in range(1, STUDY_COUNT + 1):
+    for n in range(1, study_count + 1):
         study_id = _study_id(n)
         program_id, molecule, area = PROGRAMS[(n - 1) % PROGRAM_COUNT]
         cro = CROS[(n - 1) % len(CROS)]

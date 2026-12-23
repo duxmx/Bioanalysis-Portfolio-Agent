@@ -11,16 +11,20 @@ import pytest
 
 from portfolio_agent.cli import main
 from portfolio_agent.forecast.backtest import (
+    FIRST,
     FULL,
+    LATE_SHARE,
+    METHODS,
     PLAN,
     Forecast,
-    _score,
     cutoffs,
     forecasts_at,
     run_backtest,
+    score,
 )
-from portfolio_agent.forecast.history import read_milestones
-from portfolio_agent.forecast.report import as_markdown
+from portfolio_agent.forecast.history import Milestone, read_milestones
+from portfolio_agent.forecast.report import many_portfolios, one_portfolio
+from portfolio_agent.forecast.validation import run_seeds
 
 AS_OF = date(2026, 12, 1)
 
@@ -30,8 +34,9 @@ def milestones(store):
     return read_milestones(store)
 
 
-def _figures(forecasts):
-    return [
+def _figures(result):
+    forecasts, stalled = result
+    return [m.milestone_id for m in stalled], [
         (f.milestone.milestone_id, f.method, f.predicted, f.low, f.high, f.late_chance)
         for f in forecasts
     ]
@@ -63,14 +68,17 @@ def test_changing_everything_after_a_cutoff_changes_no_forecast(milestones, cuto
         scrambled.append(m)
     assert scrambled != milestones
     before = _figures(forecasts_at(milestones, cutoff))
-    assert before
+    assert before[1]
     assert _figures(forecasts_at(scrambled, cutoff)) == before
 
 
 def test_no_forecast_is_for_a_date_already_past(milestones):
     """Covers: M4-REQ-03b, M4-REQ-04b"""
     for cutoff in cutoffs(milestones, AS_OF):
-        for f in forecasts_at(milestones, cutoff):
+        for f in forecasts_at(milestones, cutoff)[0]:
+            if f.method == LATE_SHARE:
+                assert f.predicted is None
+                continue
             assert f.predicted > cutoff
             if f.method != PLAN:
                 assert cutoff < f.low <= f.predicted <= f.high
@@ -78,12 +86,14 @@ def test_no_forecast_is_for_a_date_already_past(milestones):
 
 def test_every_method_is_scored_on_the_same_milestones(milestones):
     """Covers: M4-REQ-04b"""
-    made = forecasts_at(milestones, date(2026, 5, 1))
+    made, stalled = forecasts_at(milestones, date(2026, 9, 1))
     by_method = {}
     for f in made:
         by_method.setdefault(f.method, []).append(f.milestone.milestone_id)
-    assert len(by_method) == 3
-    assert len({tuple(ids) for ids in by_method.values()}) == 1
+    assert set(by_method) == set(METHODS)
+    (shared,) = {tuple(ids) for ids in by_method.values()}
+    assert stalled
+    assert not {m.milestone_id for m in stalled} & set(shared)
 
 
 def test_the_score_matches_one_worked_by_hand(milestones):
@@ -105,7 +115,7 @@ def test_the_score_matches_one_worked_by_hand(milestones):
             chance,
         )
 
-    score = _score(
+    result = score(
         FULL,
         [
             forecast(day + timedelta(days=4), day, 0.5),
@@ -114,38 +124,98 @@ def test_the_score_matches_one_worked_by_hand(milestones):
         ],
         AS_OF,
     )
-    assert score.mean_error_days == 3.0
-    assert score.mean_bias_days == 1.0
-    assert score.least_error_days == round(16 / 3, 1)
-    assert score.in_range == 0.5
-    assert score.late_score == round((0.25 + 0 + 1) / 3, 3)
+    assert result.mean_error_days == 3.0
+    assert result.mean_bias_days == 1.0
+    assert result.least_error_days == pytest.approx(16 / 3)
+    assert result.in_range == 0.5
+    assert result.late_score == pytest.approx((0.25 + 0 + 1) / 3)
+    # All three were late, so there is no order to judge.
+    assert result.ranking is None
 
 
-def test_unfinished_milestones_are_reported(store):
-    """Covers: M4-REQ-04c"""
+def _chance(planned_end, actual_end, chance):
+    milestone = Milestone(
+        "T-1", "ST-1", "active", None, None, None, date(2026, 1, 1), planned_end, actual_end
+    )
+    return Forecast(date(2026, 2, 1), milestone, FULL, late_chance=chance)
+
+
+def test_a_milestone_already_due_is_not_scored_on_lateness():
+    """Saying that overdue work will be late predicts nothing.
+
+    Covers: M4-REQ-04e
+    """
+    late, on_time = date(2026, 4, 1), date(2026, 2, 20)
+    overdue = [_chance(day, late, 0.0) for day in (date(2026, 1, 20), date(2026, 2, 1))]
+    assert score(FULL, overdue, AS_OF).late_score is None
+    fair = _chance(date(2026, 3, 1), on_time, 0.5)
+    assert score(FULL, [*overdue, fair], AS_OF).late_score == 0.25
+
+
+def test_ranking_is_the_chance_a_late_milestone_is_put_first():
+    """Pairs of late and on time: 0.9 beats both, 0.4 beats one and ties one.
+
+    Covers: M4-REQ-04e
+    """
+    planned, late, on_time = date(2026, 3, 1), date(2026, 4, 1), date(2026, 2, 20)
+    made = [
+        _chance(planned, late, 0.9),
+        _chance(planned, late, 0.4),
+        _chance(planned, on_time, 0.4),
+        _chance(planned, on_time, 0.1),
+    ]
+    assert score(FULL, made, AS_OF).ranking == pytest.approx(3.5 / 4)
+
+
+def test_what_was_left_out_is_reported(store):
+    """Covers: M4-REQ-04c, M4-REQ-05a"""
     result = run_backtest(store, AS_OF)
     assert 0 < result.unfinished < result.forecasts
-    assert f"For {result.unfinished} of the forecasts" in as_markdown(result)
+    assert 0 < result.not_yet_due < result.forecasts
+    text = one_portfolio(result)
+    assert f"{result.unfinished} are of milestones still unfinished" in text
+    assert f"{result.stalled} more were left out as stalled" in text
 
 
 def test_the_document_records_exactly_what_the_backtest_prints(loaded, tmp_path, capsys):
     """Whatever the result is, the document says it.
 
+    CI checks the results over generated portfolios the same way, because they
+    take too long for this suite.
+
     Covers: M4-REQ-04d
     """
-    assert main(["backtest", "--db", str(tmp_path / "portfolio.db")]) == 0
-    printed = capsys.readouterr().out.strip()
     doc = Path(__file__).parent.parent / "docs" / "forecasting.md"
-    assert printed in doc.read_text(encoding="utf-8")
+    store = str(tmp_path / "portfolio.db")
+    assert main(["backtest", "--db", store, "--check", str(doc)]) == 0
+    other = tmp_path / "other.md"
+    other.write_text("something else", encoding="utf-8")
+    assert main(["backtest", "--db", store, "--check", str(other)]) == 1
+    assert "does not hold this result" in capsys.readouterr().err
 
 
-def test_the_figures_quoted_in_prose_match_the_backtest(store):
-    """Covers: M4-REQ-04d"""
-    result = run_backtest(store, AS_OF)
-    full = next(s for s in result.scores if s.method == FULL)
-    quoted = f"scoring {full.late_score} against {result.base_late_score}"
-    readme = Path(__file__).parent.parent / "README.md"
-    assert quoted in " ".join(readme.read_text(encoding="utf-8").split())
+def test_generated_portfolios_are_scored_and_averaged():
+    """Uses seeds the settings were chosen on, never the ones kept unseen.
+
+    Covers: M4-REQ-04f
+    """
+    seeds = range(9000, 9002)
+    results = run_seeds(seeds, 40)
+    assert len(results) == 2
+    assert results[0] != results[1]
+    assert results[0] == run_seeds([9000], 40)[0]
+    text = many_portfolios(seeds, 40, results)
+    errors = [s.mean_error_days for r in results for s in r.scores if s.method == FIRST]
+    assert f"| {FIRST} | {sum(errors) / 2:.2f} |" in text
+
+
+@pytest.mark.parametrize(
+    "arguments", [["--seeds", "nine"], ["--seeds", "5-1"], ["--seeds", "1-1", "--studies", "50"]]
+)
+def test_backtest_refuses_seeds_or_sizes_it_cannot_use(arguments, capsys):
+    """Covers: M4-REQ-04f"""
+    assert main(["backtest", *arguments]) == 2
+    assert capsys.readouterr().err
 
 
 def test_backtest_needs_a_store(tmp_path, capsys):

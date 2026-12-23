@@ -33,13 +33,20 @@ def test_every_open_milestone_is_forecast_or_explained(store):
     explained = {n.milestone_id for n in result.not_forecast}
     assert set(_by_id(result)) | explained == still_open
     assert not set(_by_id(result)) & explained
-    assert result.count == len(result.forecasts) == 69
-    assert {n.reason for n in result.not_forecast} == {"its study is stopped"}
+    assert result.count == len(result.forecasts)
+    stalled = {f.milestone_id for f in result.forecasts if f.stalled}
+    assert result.stalled_count == len(stalled) == 8
+    reasons = {n.reason for n in result.not_forecast}
+    assert "its study is stopped" in reasons
+    waits = {r.split()[3].rstrip(",") for r in reasons if r.startswith("it waits on")}
+    assert waits <= stalled
 
 
 def test_forecasts_are_dated_ahead_and_ordered_by_risk(store):
     """Covers: M4-REQ-03a, M4-REQ-03b"""
-    forecasts = forecast_slip(store).forecasts
+    everything = forecast_slip(store).forecasts
+    forecasts = [f for f in everything if not f.stalled]
+    assert everything[-len(forecasts) :] == forecasts
     for f in forecasts:
         assert AS_OF < f.range_low <= f.predicted_end <= f.range_high
         assert f.predicted_slip_days == (f.predicted_end - f.planned_end).days
@@ -53,7 +60,41 @@ def test_a_milestone_already_overdue_is_certain_to_be_late(store):
     forecasts = _by_id(forecast_slip(store))
     overdue = overdue_milestones(store).milestones
     assert overdue
-    assert {forecasts[m.milestone_id].late_chance for m in overdue} == {1.0}
+    found = [forecasts[m.milestone_id] for m in overdue if m.milestone_id in forecasts]
+    assert found
+    assert {(f.late_chance, f.already_overdue) for f in found} == {(1.0, True)}
+
+
+def test_stalled_work_is_named_with_a_reason_and_no_date(store):
+    """History says nothing about work that has taken 12 times its plan.
+
+    Covers: M4-REQ-05b
+    """
+    result = forecast_slip(store, study_id="ST-006")
+    (stalled,) = result.forecasts
+    assert stalled.stalled
+    assert "11.9 times its planned 20 days" in stalled.stalled_reason
+    assert stalled.predicted_end is stalled.range_low is stalled.range_high is None
+    assert stalled.predicted_slip_days is None
+    assert result.not_forecast
+    for waiting in result.not_forecast:
+        assert f"waits on {stalled.milestone_id}" in waiting.reason
+    assert all(f.stalled_reason is None for f in forecast_slip(store).forecasts if not f.stalled)
+
+
+def test_stalled_work_not_yet_due_has_no_chance_of_being_late(loaded, store):
+    """No prediction is made, so no number is given either.
+
+    Covers: M4-REQ-05b
+    """
+    loaded.execute(
+        "UPDATE milestones SET actual_end = date(planned_start, '+' || CAST("
+        " (julianday(planned_end) - julianday(planned_start)) * 0.2 AS INTEGER) || ' days')"
+        " WHERE status = 'complete'"
+    )
+    found = [f for f in forecast_slip(store).forecasts if f.stalled and not f.already_overdue]
+    assert found
+    assert {f.late_chance for f in found} == {None}
 
 
 def test_a_late_milestone_delays_the_ones_after_it(loaded, store):
@@ -82,15 +123,18 @@ def test_a_forecast_shows_what_it_rests_on(store):
     for f in result.forecasts:
         assert f.evidence.cro_effect.finished == finished
         assert f.evidence.kind_effect.finished > 0
+        assert f.evidence.pair_effect.finished <= f.evidence.kind_effect.finished
         assert f.evidence.planned_days > 0
         assert (f.evidence.days_so_far > 0) == (f.state is State.UNDER_WAY)
-    assert (result.trained_on_finished, result.trained_on_under_way) == (118, 16)
+    assert (result.trained_on_finished, result.trained_on_under_way) == (118, 8)
 
 
 def test_stopped_studies_teach_nothing_and_get_no_forecast(loaded, store):
     """Covers: M4-REQ-02b, M4-REQ-03d"""
     before = forecast_slip(store)
-    study = next(f.study_id for f in before.forecasts if f.state is State.UNDER_WAY)
+    study = next(
+        f.study_id for f in before.forecasts if f.state is State.UNDER_WAY and not f.stalled
+    )
     loaded.execute("UPDATE studies SET status = 'stopped' WHERE study_id = ?", (study,))
     after = forecast_slip(store)
     assert after.trained_on_under_way == before.trained_on_under_way - 1

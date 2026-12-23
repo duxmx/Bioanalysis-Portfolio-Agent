@@ -12,9 +12,11 @@ and that does not flatter itself.
 
 ## Requirements
 
+Requirements marked (review) were added after the first backtest was seen.
+
 ### M4-REQ-01: Separate effects
 - **a** Duration is modeled as planned duration, times a CRO effect, times a
-  milestone-type effect. No effect is estimated for a pair of the two.
+  milestone-type effect, times an effect of the pair (review).
 - **b** An effect with few examples is pulled toward no effect. An unmapped or
   unseen CRO gets none.
 
@@ -35,15 +37,26 @@ and that does not flatter itself.
 
 ### M4-REQ-04: Backtest
 - **a** At each monthly cutoff the model sees only what was known by then.
-- **b** It is compared with the plan, and with the same model trained on finished
-  milestones only.
+- **b** It is compared with the plan, with the same model trained on finished
+  milestones only, and with the share late so far and the first model (review).
 - **c** Milestones still unfinished today are reported and not silently dropped.
 - **d** `bpa backtest` prints the result, and `docs/forecasting.md` records it
   whatever it shows. A test keeps the two equal.
 
+- **e** Lateness is scored only on milestones not yet due at the cutoff, with a
+  ranking measure (AUC) beside the score (review).
+- **f** The same backtest runs over 30 generated portfolios whose seeds, 5000 to
+  5029, were never used to choose anything, at 40 and at 120 studies (review).
+
+### M4-REQ-05: Stalled work (review)
+- **a** A milestone under way for longer, against its plan, than any finished
+  example is left out of training.
+- **b** It is returned as stalled, with the reason and no predicted date.
+
 ## Out of scope
 
-Tuning. The constants in the design were set before the backtest was first run.
+Tuning on seeds 5000 to 5029, changing the generator's delays, and real data,
+which gets its own backtest after M7.
 
 ## Invariants touched
 

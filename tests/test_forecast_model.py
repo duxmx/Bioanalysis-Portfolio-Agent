@@ -9,7 +9,13 @@ from datetime import date, timedelta
 import pytest
 
 from portfolio_agent.forecast.history import Milestone, State, known_on
-from portfolio_agent.forecast.model import Example, examples, fit
+from portfolio_agent.forecast.model import (
+    Example,
+    examples,
+    fit,
+    is_stalled,
+    longest_finished,
+)
 
 DAY = date(2026, 1, 1)
 
@@ -46,9 +52,9 @@ def _sample(count, *, limit=None):
     return found
 
 
-def test_the_two_effects_are_recovered_separately():
+def test_cro_and_type_effects_are_recovered_separately():
     """Covers: M4-REQ-01a"""
-    model = fit(_sample(300))
+    model = fit(_sample(300), pairs=False)
     cro = math.exp(model.cro_effects["a"] - model.cro_effects["b"])
     kind = math.exp(model.kind_effects["x"] - model.kind_effects["y"])
     assert cro == pytest.approx(1.3, rel=0.08)
@@ -56,10 +62,72 @@ def test_the_two_effects_are_recovered_separately():
     assert model.spread == pytest.approx(0.2, rel=0.08)
 
 
-def test_an_unseen_pair_uses_both_of_its_effects():
-    """Covers: M4-REQ-01a"""
-    seen = [e for e in _sample(300) if (e.cro_id, e.kind) != ("a", "x")]
-    assert fit(seen).days("a", "x", 100, 0.5) == pytest.approx(156, rel=0.08)
+def test_an_unseen_pair_uses_the_cro_and_type_effects():
+    """CRO a is slow at everything and type x is slow everywhere, so 156 days.
+
+    The forecast uses both effects and still falls short, because part of each
+    is credited to the pairs that were seen. docs/forecasting.md lists this.
+
+    Covers: M4-REQ-01a
+    """
+    rng = random.Random(4)
+    data = [
+        Example(cro, kind, math.log(center) + rng.gauss(0, 0.05), True)
+        for cro in "abcdef"
+        for kind in "uvwxyz"
+        if (cro, kind) != ("a", "x")
+        for center in [(1.3 if cro == "a" else 1.0) * (1.2 if kind == "x" else 1.0)]
+        for _ in range(10)
+    ]
+    model = fit(data)
+    assert ("a", "x") not in model.pair_effects
+    assert max(130, model.days("b", "x", 100, 0.5)) < model.days("a", "x", 100, 0.5) < 156
+
+
+def test_a_cro_slow_at_one_type_only_is_not_called_slow_at_everything():
+    """What the first model could not represent.
+
+    Covers: M4-REQ-01a, ADR-0010
+    """
+    rng = random.Random(2)
+    data = [
+        Example(cro, kind, rng.gauss(math.log(1.5) if (cro, kind) == ("a", "x") else 0, 0.05), True)
+        for cro in "abcd"
+        for kind in "wxyz"
+        for _ in range(12)
+    ]
+    model, first = fit(data), fit(data, pairs=False)
+    assert model.days("a", "x", 100, 0.5) == pytest.approx(150, rel=0.1)
+    assert model.days("a", "y", 100, 0.5) == pytest.approx(100, rel=0.05)
+    assert first.days("a", "x", 100, 0.5) < 135
+    assert first.days("a", "y", 100, 0.5) > model.days("a", "y", 100, 0.5) + 3
+
+
+def test_a_pair_with_one_example_is_pulled_toward_none():
+    """Covers: M4-REQ-01b"""
+    steady = [Example(c, k, 0.0, True) for c in "abc" for k in "xyz" for _ in range(10)]
+    effect = fit([*steady, Example("a", "new", math.log(2), True)]).pair_effect("a", "new")
+    assert 1.0 < effect.multiplier < 1.25
+    assert (effect.finished, effect.under_way) == (1, 0)
+
+
+def test_work_open_longer_than_anything_finished_is_stalled():
+    """Covers: M4-REQ-05a"""
+    study = [_milestone(1, 0, 10, took=20)]
+    for n, planned in ((2, 20), (3, 19)):
+        study.append(_milestone(n, 0, planned, study=f"ST-00{n}"))
+    known = known_on(study, DAY + timedelta(days=40))
+    longest = longest_finished(known)
+    assert longest == 2.0
+    assert [is_stalled(k, longest) for k in known] == [False, False, True]
+    assert [e.finished for e in examples(known)] == [True, False]
+    assert len(examples(known, keep_stalled=True)) == 3
+
+
+def test_nothing_is_stalled_without_finished_work_to_compare_with():
+    """Covers: M4-REQ-05a"""
+    (item,) = known_on([_milestone(1, 0, 10)], DAY + timedelta(days=400))
+    assert not is_stalled(item, longest_finished([item]))
 
 
 def test_ignoring_unfinished_work_makes_slips_look_shorter():
@@ -143,7 +211,7 @@ def test_only_finished_work_and_work_under_way_are_learned_from():
     study = [_milestone(1, 0, 10, took=12), _milestone(2, 12, 10), _milestone(3, 22, 10)]
     study.append(_milestone(4, 0, 0, took=5, study="ST-002"))
     known = known_on(study, DAY + timedelta(days=40))
-    learned = examples(known)
+    learned = examples(known, keep_stalled=True)
     assert [(e.finished, round(math.exp(e.log_ratio), 2)) for e in learned] == [
         (True, 1.2),
         (False, 2.8),
