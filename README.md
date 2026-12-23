@@ -7,11 +7,11 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M4 of 8.** Built: the foundation (package, tests, CI, ten
+> **Status: M5 of 8.** Built: the foundation (package, tests, CI, ten
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
-> query layer over it, and the forecaster. Not built: the MCP server, the
-> assistant and the evaluation harness. The table under [Milestones](#milestones) says exactly what is
+> query layer over it, the forecaster, and the MCP server that offers them to a
+> model as tools. Not built: the assistant and the evaluation harness. The table under [Milestones](#milestones) says exactly what is
 > built and what is not, and is accurate at every commit.
 
 ## The problem
@@ -101,7 +101,7 @@ the driver. The reasoning is in
 | M2 | Standardization and store | **built** |
 | M3 | Read-only query layer | **built** |
 | M4 | Forecasting | **built** |
-| M5 | MCP server | not started |
+| M5 | MCP server | **built** |
 | M6 | Assistant | not started |
 | M7 | Evaluation and V1 | not started |
 | M8 | Documentation and polish | not started |
@@ -185,6 +185,7 @@ bpa query cro_scorecard cro="NorthBay Bio"
 bpa query overdue_milestones as_of=2026-11-01
 bpa query forecast_slip study_id=ST-017
 bpa backtest
+bpa mcp             # serves the same questions to a model's host
 ```
 
 `bpa standardize` loads 40 studies, 194 milestones and 37 sample counts, and
@@ -197,6 +198,10 @@ source convention that would prevent it.
 `portfolio_summary`, `data_quality_report` and `forecast_slip`. Terms such as on time and
 overdue are defined in
 [`specs/m3-query-layer/design.md`](specs/m3-query-layer/design.md#definitions).
+
+`bpa mcp` offers the same eight questions as tools over the Model Context
+Protocol. [`docs/mcp.md`](docs/mcp.md) has the tools, the setup and the limits.
+No live model has been run against it yet.
 
 **How good the forecasts are:** on 30 generated portfolios the model had not
 seen, its dates were wrong by 4.36 days on average, against 5.43 for the plan.

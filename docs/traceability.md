@@ -57,10 +57,10 @@ CAP-nn (capability)
 | CAP-06 | planned | Claude Agent SDK assistant, `bpa assistant` | M6 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
 | CAP-08 | partial | ADR-0004, ADR-0006, `audit_log` and its triggers, `source_records`, `tests/test_db_audit.py`. `query_log` is M6. | M2, M6 |
-| CAP-09 | partial | ADR-0001, ADR-0003; read-only connector protocols, the planted injection note, and a connection that cannot write (`tests/test_query_connection.py`). The tool tests are M5, and refusals are scored in M7. | M1, M3, M5, M7 |
+| CAP-09 | partial | ADR-0001, ADR-0003; read-only connector protocols, the planted injection note, and a connection that cannot write (`tests/test_query_connection.py`), including from inside every tool (`tests/test_mcp_server.py`). Refusals are scored in M7. | M1, M3, M5, M7 |
 | CAP-10 | planned | decision-shaped questions with evidence, the weekly oversight brief | M6 |
 | CAP-11 | done | hand-written SQL in `query/queries.py`, checked against an independent calculation in `tests/test_query_oversight.py` | M3 |
-| CAP-12 | planned | MCP server with annotated tools, Agent SDK session | M5, M6 |
+| CAP-12 | partial | MCP server, `bpa mcp`, `docs/mcp.md`; `tests/test_mcp_server.py`, `tests/test_mcp_stdio.py`. The Agent SDK session is M6. | M5, M6 |
 | CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
 | CAP-14 | partial | program, phase, assay type and milestone kind in `generate.py` and the fixtures; glossary is M8 | M1, M8 |
 | CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
@@ -69,9 +69,9 @@ CAP-nn (capability)
 
 | ID | Decision | Status | Enforced from |
 |---|---|---|---|
-| ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3 (enforced), M5 |
+| ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3, M5 (enforced), M6 |
 | ADR-0002 | The model never computes a number | Accepted | M3 (enforced), M6, M7 |
-| ADR-0003 | Text inside the data is data, never instructions | Accepted | M1 (fixture), M6, M7 |
+| ADR-0003 | Text inside the data is data, never instructions | Accepted | M1 (fixture), M5 (instructions), M6, M7 |
 | ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2 (enforced), M6 |
 | ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 (enforced) |
 | ADR-0006 | Original values are kept beside standardized ones | Accepted | M2 (enforced) |

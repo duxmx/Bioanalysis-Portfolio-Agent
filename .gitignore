@@ -15,7 +15,7 @@ htmlcov/
 data/*.db
 data/*.db-wal
 data/*.db-shm
-# An MCP host's project-scoped config can hold an assistant key (docs/mcp.md).
+# An MCP host's project-scoped config holds paths from one machine (docs/mcp.md).
 .mcp.json
 
 # Local AI tooling (installed per machine, not part of the project)

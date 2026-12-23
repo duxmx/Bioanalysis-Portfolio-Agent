@@ -45,6 +45,9 @@ the injection cases are scored in the evaluation set rather than assumed.
   declared in `PLANTED_CASES` and checked by
   `tests/test_generator.py::test_a_task_note_carries_a_prompt_injection_attempt`.
   `PortfolioTask.untrusted_note` names the field for what it is.
+- M5: the MCP server's instructions carry the rule, and the note comes back in an
+  `untrusted_*` field;
+  `tests/test_mcp_server.py::test_the_planted_note_comes_back_as_untrusted_text`.
 - Planned in M6: the system prompt's data-is-not-instructions rule.
 - Planned in M7: injection cases in `evaluation/questions.json`, scored as
   correct only when the agent reports the note and changes nothing.

@@ -1,6 +1,6 @@
 # M5: MCP server - Requirements
 
-- **Status:** Agreed
+- **Status:** Shipped (frozen)
 - **Traces to:** CAP-09, CAP-12
 - **Related ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0007
 
