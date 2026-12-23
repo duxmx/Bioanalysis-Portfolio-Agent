@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Local configuration and data
+.env
+data/*.db
+data/*.db-wal
+data/*.db-shm
+# An MCP host's project-scoped config can hold an assistant key (docs/mcp.md).
+.mcp.json
+
+# Local AI tooling (installed per machine, not part of the project)
+.claude/
+
+# Instructions for a local coding agent; kept on this machine only.
+# The public engineering rules are in CONTRIBUTING.md.
+CLAUDE.md
+
+# The brief this project was built from. It names the role the project
+# targets, which the public repository deliberately does not.
+PROJECT_BRIEF.md

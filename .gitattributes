@@ -1,0 +1,7 @@
+# LF everywhere, in the repository and the working tree. The suite and the
+# formatter then see the same bytes on Windows as they do in CI on Linux.
+* text=auto eol=lf
+
+*.png binary
+*.gif binary
+*.jpg binary
