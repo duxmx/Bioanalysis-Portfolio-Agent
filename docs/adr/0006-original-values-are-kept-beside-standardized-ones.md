@@ -32,10 +32,13 @@ meeting a regulatory requirement.
 Every standardized record carries its provenance, and every lossy mapping
 keeps the input:
 
-- Each `studies` and `milestones` row keeps `source_id`, the identifier the
-  source system used, and `snapshot_id`, the load it came from.
-- `cro_aliases` keeps every spelling seen, mapped to its canonical CRO, so
-  the mapping is a readable table rather than a decision buried in code.
+- Each standardized row keeps the identifier the source system used and
+  `snapshot_id`, the load it came from. The identifier is `source_id` in
+  `studies` and `sample_counts`, and `milestone_id` in `milestones`.
+- `cro_aliases` keeps every known spelling, mapped to its canonical CRO, so
+  the mapping is a readable table rather than a decision buried in code. An
+  unknown spelling goes to `quality_issues` instead, and joins the table only
+  when a person adds it.
 - `quality_issues` keeps `raw_value`: the value exactly as it arrived
   (ADR-0005).
 - `snapshots` records when each load happened and how many records it held,

@@ -22,13 +22,13 @@ Tests are in `test_db_schema.py` (S), `test_db_audit.py` (A),
 | M2-REQ-05b | yes | P `test_untidy_refs_join_and_mismatches_are_reported` |
 | M2-REQ-06a | yes | P `test_every_row_traces_to_the_record_as_it_arrived`, `test_a_rejected_record_is_stored_and_reported` |
 | M2-REQ-06b | yes | P `test_a_load_is_audited_once_per_snapshot`, `test_a_load_that_fails_leaves_nothing_behind` |
-| M2-REQ-06c | yes | A `test_an_entry_cannot_be_changed_or_removed` |
+| M2-REQ-06c | yes | A `test_an_entry_cannot_be_changed_or_removed`, `test_an_entry_cannot_be_replaced` |
 | M2-REQ-06d | yes | P `test_loading_again_adds_a_snapshot_and_the_views_show_the_newest` |
 | M2-REQ-07a | yes | C `test_standardize_loads_the_store_and_says_what_it_could_not_map` |
 | M2-REQ-07b | yes | P `test_the_standards_document_covers_every_problem_and_its_count` |
 | M2-REQ-08a | yes | G, the two tests citing M2-REQ-08a |
 
-138 tests pass, 97 per cent coverage. The fixtures load as 40 studies, 194
+140 tests pass, 97 per cent coverage. The fixtures load as 40 studies, 194
 milestones and 37 sample counts, with 13 issues: every planted defect that
 should be reported, and nothing else.
 
@@ -51,6 +51,15 @@ as `study_not_loaded`, which would have sent a reader to the wrong record.
 
 **4. The standards document is tested against the code.** Its table lists every
 problem type with its count in the fixtures, and a test compares both.
+
+**5. The audit log could be overwritten (found in review).** `INSERT OR
+REPLACE` removes the old row without firing the delete trigger, so an entry
+could be replaced under its own ID. Inherited from Countersign with the two
+triggers copied from it. A third trigger refuses an ID already in the log.
+
+**6. ADR-0006 described two columns wrongly (found in review).** Unknown CRO
+spellings go to `quality_issues`, not `cro_aliases`, and milestones keep the
+source's identifier as `milestone_id`, not `source_id`.
 
 ## Known gaps
 
