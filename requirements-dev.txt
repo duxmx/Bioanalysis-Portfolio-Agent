@@ -5,4 +5,4 @@ pytest>=9.2.0
 pytest-cov>=7.1.0
 # Pinned exactly: ruff's output is the check itself, so a new rule in a patch
 # release would fail CI on untouched code (M0-REQ-02b).
-ruff==0.17.7
+ruff==0.17.8
