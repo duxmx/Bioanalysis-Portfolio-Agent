@@ -7,11 +7,11 @@ completes it.
       ADR-0001 to ADR-0009, `docs/traceability.md` with every capability
       `planned`, `specs/README.md` and `specs/_templates/`, and this spec
       (M0-REQ-04, M0-REQ-06c)
-- [ ] **M0-T02** Package skeleton: `pyproject.toml` with the pinned ruff and
+- [x] **M0-T02** Package skeleton: `pyproject.toml` with the pinned ruff and
       explicit rule set, `requirements.txt`, `requirements-dev.txt`,
       `src/portfolio_agent/__init__.py` with `__version__` (M0-REQ-01a,
       M0-REQ-02b, M0-REQ-02c)
-- [ ] **M0-T03** The `bpa` command: `cli.py` with the subcommand registry,
+- [x] **M0-T03** The `bpa` command: `cli.py` with the subcommand registry,
       `__main__.py`, and `tests/test_cli.py` covering version, usage, help and
       an unknown subcommand (M0-REQ-01b, M0-REQ-01c, M0-REQ-01d)
 - [ ] **M0-T04** CI: `.github/workflows/ci.yml` (lint and test jobs, no
