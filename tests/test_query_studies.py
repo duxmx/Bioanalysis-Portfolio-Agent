@@ -7,6 +7,7 @@ from pydantic import BaseModel, ValidationError
 
 from portfolio_agent.generate import INJECTION_NOTE
 from portfolio_agent.query import (
+    MismatchError,
     UnknownValueError,
     data_quality_report,
     get_study,
@@ -184,3 +185,17 @@ def test_the_quality_report_covers_both_sources(store):
     assert report.count == len(report.issues) == sum(report.by_problem.values()) == 13
     one = data_quality_report(store, snapshot_id=2)
     assert one.by_problem == {"no_sample_record": 3, "unknown_study": 2}
+
+
+def test_a_study_and_a_cro_that_do_not_match_are_an_error(loaded, store):
+    """An empty result would read as a study with no samples.
+
+    Covers: M6-REQ-01b
+    """
+    study = sample_status(store, cro="CRO-01").records[0].study_id
+    assert sample_status(store, study_id=study, cro="CRO-01").count == 1
+    with pytest.raises(MismatchError, match="not by CRO-02"):
+        sample_status(store, study_id=study, cro="CRO-02")
+    loaded.execute("UPDATE studies SET cro_id = NULL WHERE study_id = ?", (study,))
+    with pytest.raises(MismatchError, match="is not known"):
+        sample_status(store, study_id=study, cro="CRO-01")

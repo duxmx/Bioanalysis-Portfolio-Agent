@@ -28,10 +28,17 @@ class UnknownValueError(QueryError):
 
 
 class DateNotCoveredError(QueryError):
-    """The question is about a date later than the data describes."""
+    """The question is about a date before the data begins or after it ends."""
 
-    def __init__(self, asked: str, covered: str) -> None:
+    def __init__(self, asked: str, first: str, last: str) -> None:
         super().__init__(
-            f"the data describes {covered} and says nothing about {asked};"
-            f" ask about {covered} or earlier"
+            f"the data covers {first} to {last} and says nothing about {asked};"
+            " ask about a date in that range"
         )
+
+
+class MismatchError(QueryError):
+    """Two filters name things that do not belong together.
+
+    An empty result would read as "nothing is wrong there".
+    """

@@ -17,8 +17,8 @@ only on the tools, at a known maximum cost, with a record of how it was reached.
   an error that says so, not an empty result. So is one whose own CRO is unknown.
 - **c** `forecast_slip` returns the highest risks up to a limit, 10 by default,
   with the total count and a note when more exist.
-- **d** It can leave out work already past its planned end, which would otherwise
-  fill a short list and hide what may become late.
+- **d** It can leave out work already past its planned end, which otherwise
+  takes most of a short list from what may become late.
 
 ### M6-REQ-02: Only this project's tools
 - **a** The model gets the eight tools and no built-in one, and nothing is loaded

@@ -5,14 +5,17 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
+from pydantic import ValidationError
 
 from portfolio_agent.forecast.history import State
 from portfolio_agent.query import (
+    MismatchError,
     StoreNotReadyError,
     UnknownValueError,
     forecast_slip,
     overdue_milestones,
 )
+from portfolio_agent.query.forecasts import MOST
 
 AS_OF = date(2026, 12, 1)
 
@@ -23,7 +26,7 @@ def _by_id(result):
 
 def test_every_open_milestone_is_forecast_or_explained(store):
     """Covers: M4-REQ-03a, M4-REQ-03d"""
-    result = forecast_slip(store)
+    result = forecast_slip(store, limit=MOST)
     still_open = {
         r[0]
         for r in store.execute(
@@ -44,7 +47,7 @@ def test_every_open_milestone_is_forecast_or_explained(store):
 
 def test_forecasts_are_dated_ahead_and_ordered_by_risk(store):
     """Covers: M4-REQ-03a, M4-REQ-03b"""
-    everything = forecast_slip(store).forecasts
+    everything = forecast_slip(store, limit=MOST).forecasts
     forecasts = [f for f in everything if not f.stalled]
     assert everything[-len(forecasts) :] == forecasts
     for f in forecasts:
@@ -57,7 +60,7 @@ def test_forecasts_are_dated_ahead_and_ordered_by_risk(store):
 
 def test_a_milestone_already_overdue_is_certain_to_be_late(store):
     """Covers: M4-REQ-03a"""
-    forecasts = _by_id(forecast_slip(store))
+    forecasts = _by_id(forecast_slip(store, limit=MOST))
     overdue = overdue_milestones(store).milestones
     assert overdue
     found = [forecasts[m.milestone_id] for m in overdue if m.milestone_id in forecasts]
@@ -79,7 +82,11 @@ def test_stalled_work_is_named_with_a_reason_and_no_date(store):
     assert result.not_forecast
     for waiting in result.not_forecast:
         assert f"waits on {stalled.milestone_id}" in waiting.reason
-    assert all(f.stalled_reason is None for f in forecast_slip(store).forecasts if not f.stalled)
+    assert all(
+        f.stalled_reason is None
+        for f in forecast_slip(store, limit=MOST).forecasts
+        if not f.stalled
+    )
 
 
 def test_stalled_work_not_yet_due_has_no_chance_of_being_late(loaded, store):
@@ -92,7 +99,9 @@ def test_stalled_work_not_yet_due_has_no_chance_of_being_late(loaded, store):
         " (julianday(planned_end) - julianday(planned_start)) * 0.2 AS INTEGER) || ' days')"
         " WHERE status = 'complete'"
     )
-    found = [f for f in forecast_slip(store).forecasts if f.stalled and not f.already_overdue]
+    found = [
+        f for f in forecast_slip(store, limit=MOST).forecasts if f.stalled and not f.already_overdue
+    ]
     assert found
     assert {f.late_chance for f in found} == {None}
 
@@ -131,12 +140,12 @@ def test_a_forecast_shows_what_it_rests_on(store):
 
 def test_stopped_studies_teach_nothing_and_get_no_forecast(loaded, store):
     """Covers: M4-REQ-02b, M4-REQ-03d"""
-    before = forecast_slip(store)
+    before = forecast_slip(store, limit=MOST)
     study = next(
         f.study_id for f in before.forecasts if f.state is State.UNDER_WAY and not f.stalled
     )
     loaded.execute("UPDATE studies SET status = 'stopped' WHERE study_id = ?", (study,))
-    after = forecast_slip(store)
+    after = forecast_slip(store, limit=MOST)
     assert after.trained_on_under_way == before.trained_on_under_way - 1
     assert after.trained_on_finished == before.trained_on_finished
     assert study not in {f.study_id for f in after.forecasts}
@@ -145,7 +154,7 @@ def test_stopped_studies_teach_nothing_and_get_no_forecast(loaded, store):
 
 def test_studies_on_hold_are_forecast_and_marked(store):
     """Covers: M4-REQ-02b"""
-    assert "on_hold" in {f.study_status for f in forecast_slip(store).forecasts}
+    assert "on_hold" in {f.study_status for f in forecast_slip(store, limit=MOST).forecasts}
 
 
 @pytest.mark.parametrize(
@@ -160,7 +169,9 @@ def test_studies_on_hold_are_forecast_and_marked(store):
 def test_a_milestone_that_cannot_be_forecast_says_why(loaded, store, change, reason):
     """Covers: M4-REQ-03d, ADR-0005"""
     chosen = next(
-        f.milestone_id for f in forecast_slip(store).forecasts if f.state is State.UNDER_WAY
+        f.milestone_id
+        for f in forecast_slip(store, limit=MOST).forecasts
+        if f.state is State.UNDER_WAY
     )
     loaded.execute(f"UPDATE milestones SET {change} WHERE milestone_id = ?", (chosen,))
     result = forecast_slip(store, milestone_id=chosen)
@@ -185,7 +196,9 @@ def test_a_finished_milestone_is_explained_only_when_asked_for(store):
     """Covers: M4-REQ-03d"""
     (asked,) = forecast_slip(store, milestone_id="TASK-00001").not_forecast
     assert asked.reason == "it is already finished"
-    assert "TASK-00001" not in {n.milestone_id for n in forecast_slip(store).not_forecast}
+    assert "TASK-00001" not in {
+        n.milestone_id for n in forecast_slip(store, limit=MOST).not_forecast
+    }
 
 
 def test_an_unknown_name_is_an_error(store):
@@ -199,4 +212,64 @@ def test_no_history_is_refused_rather_than_guessed(loaded, store):
     """Covers: M4-REQ-03a, ADR-0005"""
     loaded.execute("UPDATE milestones SET status = 'in_progress', actual_end = NULL")
     with pytest.raises(StoreNotReadyError, match="nothing to forecast"):
-        forecast_slip(store)
+        forecast_slip(store, limit=MOST)
+
+
+def test_the_list_is_short_by_default_and_says_so(store):
+    """Covers: M6-REQ-01c"""
+    whole, short = forecast_slip(store, limit=MOST), forecast_slip(store)
+    assert whole.more is None
+    assert whole.count == whole.shown == len(whole.forecasts) > 10
+    assert short.forecasts == whole.forecasts[:10]
+    assert (short.shown, short.count) == (10, whole.count)
+    assert (short.stalled_count, short.overdue_count) == (whole.stalled_count, whole.overdue_count)
+    assert f"{whole.count - 10} more exist" in short.more
+    assert short.not_forecast == whole.not_forecast[:10]
+    assert short.not_forecast_count == len(whole.not_forecast)
+    assert len(short.model_dump_json()) < len(whole.model_dump_json()) / 3
+
+
+def test_a_list_exactly_at_the_limit_is_whole(store):
+    """Covers: M6-REQ-01c"""
+    count = forecast_slip(store).count
+    assert forecast_slip(store, limit=count).more is None
+    assert "1 more exist" in forecast_slip(store, limit=count - 1).more
+
+
+@pytest.mark.parametrize("limit", [0, -1, MOST + 1])
+def test_a_limit_that_makes_no_sense_is_refused(store, limit):
+    """Covers: M6-REQ-01c"""
+    with pytest.raises(ValidationError):
+        forecast_slip(store, limit=limit)
+
+
+def test_work_already_late_can_be_left_out(store):
+    """By default it takes most of the short list from what may become late.
+
+    Covers: M6-REQ-01d
+    """
+    late = [f for f in forecast_slip(store).forecasts if f.already_overdue]
+    assert len(late) == 8
+    whole = forecast_slip(store, limit=MOST)
+    ahead = forecast_slip(store, include_overdue=False, limit=MOST)
+    assert ahead.forecasts == [f for f in whole.forecasts if not f.already_overdue]
+    assert (ahead.count, ahead.overdue_count) == (whole.count - whole.overdue_count, 0)
+    assert ahead.count > 0
+
+
+def test_filters_that_do_not_belong_together_are_an_error(loaded, store):
+    """Covers: M6-REQ-01b"""
+    milestone, study, cro = store.execute(
+        "SELECT milestone_id, study_id, cro_id FROM current_milestones"
+        " JOIN current_studies USING (study_id) WHERE cro_id = 'CRO-01' LIMIT 1"
+    ).fetchone()
+    for right in ({"study_id": study}, {"milestone_id": milestone}):
+        forecast_slip(store, cro=cro, **right)
+        with pytest.raises(MismatchError, match=f"{study} is run by Northbay .*not by CRO-02"):
+            forecast_slip(store, cro="CRO-02", **right)
+    with pytest.raises(MismatchError, match=f"{milestone} belongs to study {study}, not to ST-0"):
+        other = store.execute("SELECT max(study_id) FROM current_studies").fetchone()[0]
+        forecast_slip(store, milestone_id=milestone, study_id=other)
+    loaded.execute("UPDATE studies SET cro_id = NULL WHERE study_id = ?", (study,))
+    with pytest.raises(MismatchError, match=f"the CRO of study {study} is not known"):
+        forecast_slip(store, study_id=study, cro=cro)

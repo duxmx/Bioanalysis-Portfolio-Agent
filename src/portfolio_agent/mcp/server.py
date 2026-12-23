@@ -62,7 +62,7 @@ OneCro = Annotated[
 StudyId = Annotated[str | None, Field(description="A study ID, such as ST-001")]
 AsOf = Annotated[
     date | None,
-    Field(description="Measure as of this date. Default: the date of the data. Never later."),
+    Field(description="Measure as of this date. Default: the date of the data"),
 ]
 
 
@@ -187,11 +187,23 @@ def build_server(db_path: Path) -> MCPServer:
             str | None, Field(description="A milestone ID, such as TASK-00001")
         ] = None,
         cro: Cro = None,
+        include_overdue: Annotated[
+            bool,
+            Field(description="Set to false for what may become late, leaving out what is late"),
+        ] = True,
+        limit: Annotated[int, Field(ge=1, le=50, description="Show at most this many")] = 10,
     ) -> SlipForecasts:
         """For open milestones: a predicted finish, a range, the chance of being
         late, and the evidence. Stalled work comes first and has no date, then the
-        rest by risk. Unfiltered, the result is long, so give a study or a CRO if
-        the question names one."""
-        return ask("forecast_slip", study_id=study_id, milestone_id=milestone_id, cro=cro)
+        rest by risk. Counts cover everything that matches, and more says when the
+        list was cut short."""
+        return ask(
+            "forecast_slip",
+            study_id=study_id,
+            milestone_id=milestone_id,
+            cro=cro,
+            include_overdue=include_overdue,
+            limit=limit,
+        )
 
     return server

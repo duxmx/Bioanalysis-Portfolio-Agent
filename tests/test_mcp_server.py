@@ -104,7 +104,13 @@ def test_every_filter_reaches_the_question(server, monkeypatch):
 
         return question
 
-    values = {"group_by": "cro", "as_of": "2026-11-01", "snapshot_id": 1}
+    values = {
+        "group_by": "cro",
+        "as_of": "2026-11-01",
+        "snapshot_id": 1,
+        "include_overdue": False,
+        "limit": 3,
+    }
     for name, tool in tools(server).items():
         monkeypatch.setitem(query.QUERIES, name, record(name))
         sent = {a: values.get(a, f"value of {a}") for a in tool.input_schema["properties"]}
@@ -182,6 +188,8 @@ def test_an_unknown_argument_is_refused_and_not_ignored(server):
         ("list_studies", {"cro": "Northbay Bioanalytic"}, "Northbay Bioanalytics"),
         ("get_study", {"study_id": "ST-999"}, "ST-001"),
         ("overdue_milestones", {"as_of": "2027-01-15"}, "2026-12-01"),
+        ("overdue_milestones", {"as_of": "2001-01-15"}, "ask about a date in that range"),
+        ("forecast_slip", {"study_id": "ST-001", "cro": "CRO-02"}, "not by CRO-02"),
         ("portfolio_summary", {"group_by": "color"}, "'program', 'cro' or 'assay_type'"),
         ("get_study", {}, "study_id"),
         ("mark_complete", {"study_id": "ST-001"}, "Unknown tool"),

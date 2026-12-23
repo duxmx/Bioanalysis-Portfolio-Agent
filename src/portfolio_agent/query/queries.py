@@ -21,6 +21,7 @@ from portfolio_agent.query import models as m
 from portfolio_agent.query.connection import one_state
 from portfolio_agent.query.errors import (
     DateNotCoveredError,
+    MismatchError,
     StoreNotReadyError,
     UnknownValueError,
 )
@@ -107,10 +108,21 @@ def data_date(conn: sqlite3.Connection) -> date:
 
 
 def _measured_at(conn: sqlite3.Connection, asked: date | None) -> date:
-    covered = data_date(conn)
-    if asked is not None and asked > covered:
-        raise DateNotCoveredError(asked.isoformat(), covered.isoformat())
-    return asked or covered
+    """The date to measure at, refused outside what the data covers.
+
+    Before the first planned start every count is zero, which would read as a
+    portfolio with nothing late.
+    """
+    last = data_date(conn)
+    if asked is None:
+        return last
+    first = conn.execute(
+        "SELECT min(planned_start) FROM (SELECT planned_start FROM current_studies"
+        " UNION ALL SELECT planned_start FROM current_milestones)"
+    ).fetchone()[0]
+    if asked > last or (first is not None and asked < date.fromisoformat(first)):
+        raise DateNotCoveredError(asked.isoformat(), first or last.isoformat(), last.isoformat())
+    return asked
 
 
 def find_cro(conn: sqlite3.Connection, value: str) -> str:
@@ -133,6 +145,22 @@ def find_study(conn: sqlite3.Connection, value: str) -> str:
     if study_id not in known:
         raise UnknownValueError("study", value, known)
     return study_id
+
+
+def check_study_cro(conn: sqlite3.Connection, study_id: str, cro_id: str) -> None:
+    """Refuse a study and a CRO that do not belong together."""
+    own_id, own_name = conn.execute(
+        "SELECT s.cro_id, c.canonical_name FROM current_studies s LEFT JOIN cros c USING (cro_id)"
+        " WHERE s.study_id = ?",
+        (study_id,),
+    ).fetchone()
+    if own_id is None:
+        raise MismatchError(
+            f"the CRO of study {study_id} is not known, so it cannot be matched to {cro_id};"
+            " ask about the study without a CRO"
+        )
+    if own_id != cro_id:
+        raise MismatchError(f"study {study_id} is run by {own_name} ({own_id}), not by {cro_id}")
 
 
 # Column names come from this table and never from the caller.
@@ -272,11 +300,11 @@ def sample_status(
     """Sample counts and backlog for a study, a CRO, or everything."""
     with one_state(conn):
         as_of = data_date(conn)
-        totals, records, missing = _samples(
-            conn,
-            study_id=None if study_id is None else find_study(conn, study_id),
-            cro_id=None if cro is None else find_cro(conn, cro),
-        )
+        chosen_study = None if study_id is None else find_study(conn, study_id)
+        chosen_cro = None if cro is None else find_cro(conn, cro)
+        if chosen_study is not None and chosen_cro is not None:
+            check_study_cro(conn, chosen_study, chosen_cro)
+        totals, records, missing = _samples(conn, study_id=chosen_study, cro_id=chosen_cro)
     return m.SampleStatus(
         as_of=as_of,
         count=len(records),
