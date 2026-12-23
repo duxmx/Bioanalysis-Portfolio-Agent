@@ -152,6 +152,30 @@ def _load_query(parser: argparse.ArgumentParser) -> Runner:
     return run
 
 
+def _load_backtest(parser: argparse.ArgumentParser) -> Runner:
+    """Score past forecasts against what happened (M4)."""
+    parser.add_argument("--db", type=Path, default=Path("data/portfolio.db"), help="the store")
+
+    def run(args: argparse.Namespace) -> int:
+        import sys
+        from contextlib import closing
+
+        from portfolio_agent.forecast.backtest import run_backtest
+        from portfolio_agent.forecast.report import as_markdown
+        from portfolio_agent.query import QueryError, open_read_only
+        from portfolio_agent.query.queries import data_date
+
+        try:
+            with closing(open_read_only(args.db)) as conn:
+                print(as_markdown(run_backtest(conn, data_date(conn))))
+        except QueryError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        return 0
+
+    return run
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
@@ -168,6 +192,11 @@ SUBCOMMANDS: tuple[Subcommand, ...] = (
         "query",
         "ask the store one question, read-only, and print the answer as JSON",
         _load_query,
+    ),
+    Subcommand(
+        "backtest",
+        "score past forecasts against what happened, beside the plan",
+        _load_backtest,
     ),
 )
 
