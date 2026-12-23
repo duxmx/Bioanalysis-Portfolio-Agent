@@ -76,8 +76,10 @@ class Cro:
     slowness: dict[str, float]
 
 
-# Eight fictional CROs. Any resemblance to a real organization is accidental;
-# the names were built from generic geography and generic bioanalysis words.
+# Eight fictional CROs. Each distinctive word was searched against real
+# pharma, laboratory and CRO companies on 2026-12-23. Four first choices were
+# replaced because a real organization uses the word or one very close to it;
+# tests/test_generator.py keeps those out. A search is not a trademark check.
 CROS: tuple[Cro, ...] = (
     Cro(
         "CRO-01",
@@ -89,8 +91,8 @@ CROS: tuple[Cro, ...] = (
     ),
     Cro(
         "CRO-02",
-        "Calder Pharma Services",
-        ("Calder Pharma Services", "Calder Pharma Svcs"),
+        "Dunmarrow Pharma Services",
+        ("Dunmarrow Pharma Services", "Dunmarrow Pharma Svcs"),
         {"Method transfer": 1.02, "Sample analysis": 1.10, "Bioanalytical report": 1.35},
     ),
     Cro(
@@ -99,15 +101,15 @@ CROS: tuple[Cro, ...] = (
         ("Mereton Laboratories", "MERETON LABORATORIES"),
         {"Sample receipt": 1.25, "Sample analysis": 0.98},
     ),
-    Cro("CRO-04", "Orcasound Analytical", ("Orcasound Analytical",), {"Data QC": 1.40}),
+    Cro("CRO-04", "Ostrelby Analytical", ("Ostrelby Analytical",), {"Data QC": 1.40}),
     Cro(
         "CRO-05",
         "Pinehurst Bioassay Group",
         ("Pinehurst Bioassay Group", "Pinehurst Bioassay"),
         {"Method transfer": 1.15, "Bioanalytical report": 1.20},
     ),
-    Cro("CRO-06", "Vantor Clinical Labs", ("Vantor Clinical Labs",), {"Sample analysis": 1.55}),
-    Cro("CRO-07", "Ashfield Biometrics", ("Ashfield Biometrics",), {}),
+    Cro("CRO-06", "Torvane Clinical Labs", ("Torvane Clinical Labs",), {"Sample analysis": 1.55}),
+    Cro("CRO-07", "Brackwen Biometrics", ("Brackwen Biometrics",), {}),
     Cro(
         "CRO-08",
         "Quillon Bioanalysis",

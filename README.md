@@ -188,6 +188,12 @@ of done. [`CLAUDE.md`](CLAUDE.md) is the same ground stated for a coding
 assistant, because much of this project is built with one and the instructions
 it is given are part of the method rather than a private detail.
 
+## What I'd do next
+
+- **A real Workfront connector.** It would need a session, a check of the
+  custom-field response shape, and paging, because the API documentation
+  describes a limit of 2,000 results per request. The mock does none of these.
+
 ## Credit
 
 Architecture patterns reused from my [Countersign](https://github.com/duxmx)

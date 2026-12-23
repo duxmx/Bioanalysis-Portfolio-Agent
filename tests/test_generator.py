@@ -204,6 +204,12 @@ def test_no_real_organization_appears(projects, raw):
         "keytruda",
         "humira",
         "ozempic",
+        # First choices for the fictional CROs, dropped because a real
+        # organization uses the name or one very close to it.
+        "ashfield",
+        "calder",
+        "orcasound",
+        "vantor",
     )
     found = [name for name in real if name in text]
     assert not found, f"real organization or product named: {found}"

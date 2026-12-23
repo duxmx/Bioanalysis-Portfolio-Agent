@@ -63,6 +63,12 @@ flagless help. Fixed with `parse_known_args` for the first pass and
 `add_help=False` on the placeholders. M0's known gap was accurate, and this is
 it closing.
 
+**5. Four CRO names were replaced on review.** They were invented without
+checking them, and each turned out to match or nearly match a real
+organization. All eight were then searched, the four replaced, and
+`test_no_real_organization_appears` now rejects the old ones. Names only: the
+random draws, and so every date and status, are unchanged.
+
 ## What was learned
 
 **Verifying the Workfront shape changed one name and confirmed the rest.**

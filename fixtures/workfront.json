@@ -26,7 +26,7 @@
         "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-002)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
-          "DE:CRO": "Calder Pharma Services",
+          "DE:CRO": "Dunmarrow Pharma Services",
           "DE:Clinical Phase": "Phase 2",
           "DE:Study ID": "ST-002",
           "DE:Therapeutic Area": "Immunology"
@@ -62,7 +62,7 @@
         "name": "CVX-4120 Phase 1b PK bioanalysis (ST-004)",
         "parameterValues": {
           "DE:Assay Type": "PK",
-          "DE:CRO": "Orcasound Analytical",
+          "DE:CRO": "Ostrelby Analytical",
           "DE:Clinical Phase": "Phase 1b",
           "DE:Study ID": "ST-004",
           "DE:Therapeutic Area": "Cardiovascular"
@@ -98,7 +98,7 @@
         "name": "MTB-6080 Phase 3 Biomarker bioanalysis (ST-006)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
-          "DE:CRO": "Vantor Clinical Labs",
+          "DE:CRO": "Torvane Clinical Labs",
           "DE:Clinical Phase": "Phase 3",
           "DE:Study ID": "ST-006",
           "DE:Therapeutic Area": "Metabolic"
@@ -116,7 +116,7 @@
         "name": "ABX-1100 Phase 3 PK bioanalysis (ST-007)",
         "parameterValues": {
           "DE:Assay Type": "PK",
-          "DE:CRO": "Ashfield Biometrics",
+          "DE:CRO": "Brackwen Biometrics",
           "DE:Clinical Phase": "Phase 3",
           "DE:Study ID": "ST-007",
           "DE:Therapeutic Area": "Oncology"
@@ -170,7 +170,7 @@
         "name": "CVX-4120 Phase 2b PK bioanalysis (ST-010)",
         "parameterValues": {
           "DE:Assay Type": "PK",
-          "DE:CRO": "Calder Pharma Services",
+          "DE:CRO": "Dunmarrow Pharma Services",
           "DE:Clinical Phase": "Phase 2b",
           "DE:Study ID": "ST-010",
           "DE:Therapeutic Area": "Cardiovascular"
@@ -206,7 +206,7 @@
         "name": "MTB-6080 Phase 1 Biomarker bioanalysis (ST-012)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
-          "DE:CRO": "Orcasound Analytical",
+          "DE:CRO": "Ostrelby Analytical",
           "DE:Clinical Phase": "Phase 1",
           "DE:Study ID": "ST-012",
           "DE:Therapeutic Area": "Metabolic"
@@ -242,7 +242,7 @@
         "name": "ABX-2040 Phase 1 ADA bioanalysis (ST-014)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
-          "DE:CRO": "Vantor Clinical Labs",
+          "DE:CRO": "Torvane Clinical Labs",
           "DE:Clinical Phase": "Phase 1",
           "DE:Study ID": "ST-014",
           "DE:Therapeutic Area": "Immunology"
@@ -260,7 +260,7 @@
         "name": "BNT-3310 Phase 2b Biomarker bioanalysis (ST-015)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
-          "DE:CRO": "Ashfield Biometrics",
+          "DE:CRO": "Brackwen Biometrics",
           "DE:Clinical Phase": "Phase 2b",
           "DE:Study ID": "ST-015",
           "DE:Therapeutic Area": "Neurology"
@@ -314,7 +314,7 @@
         "name": "MTB-6080 Phase 1 Biomarker bioanalysis (ST-018)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
-          "DE:CRO": "Calder Pharma Svcs",
+          "DE:CRO": "Dunmarrow Pharma Svcs",
           "DE:Clinical Phase": "Phase 1",
           "DE:Study ID": "ST-018",
           "DE:Therapeutic Area": "Metabolic"
@@ -350,7 +350,7 @@
         "name": "ABX-2040 Phase 2b ADA bioanalysis (ST-020)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
-          "DE:CRO": "Orcasound Analytical",
+          "DE:CRO": "Ostrelby Analytical",
           "DE:Clinical Phase": "Phase 2b",
           "DE:Study ID": "ST-020",
           "DE:Therapeutic Area": "Immunology"
@@ -404,7 +404,7 @@
         "name": "DRM-5250 Phase 1b ADA bioanalysis (ST-023)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
-          "DE:CRO": "Ashfield Biometrics",
+          "DE:CRO": "Brackwen Biometrics",
           "DE:Clinical Phase": "Phase 1b",
           "DE:Study ID": "ST-023",
           "DE:Therapeutic Area": "Dermatology"
@@ -458,7 +458,7 @@
         "name": "ABX-2040 Phase 1b ADA bioanalysis (ST-026)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
-          "DE:CRO": "Calder Pharma Services",
+          "DE:CRO": "Dunmarrow Pharma Services",
           "DE:Clinical Phase": "Phase 1b",
           "DE:Study ID": "ST-026",
           "DE:Therapeutic Area": "Immunology"
@@ -494,7 +494,7 @@
         "name": "CVX-4120 Phase 1 PK bioanalysis (ST-028)",
         "parameterValues": {
           "DE:Assay Type": "PK",
-          "DE:CRO": "Orcasound Analytical",
+          "DE:CRO": "Ostrelby Analytical",
           "DE:Clinical Phase": "Phase 1",
           "DE:Study ID": "ST-028",
           "DE:Therapeutic Area": "Cardiovascular"
@@ -530,7 +530,7 @@
         "name": "MTB-6080 Phase 1b Biomarker bioanalysis (ST-030)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
-          "DE:CRO": "Vantor Clinical Labs",
+          "DE:CRO": "Torvane Clinical Labs",
           "DE:Clinical Phase": "Phase 1b",
           "DE:Study ID": "ST-030",
           "DE:Therapeutic Area": "Metabolic"
@@ -548,7 +548,7 @@
         "name": "ABX-1100 Phase 1b PK bioanalysis (ST-031)",
         "parameterValues": {
           "DE:Assay Type": "PK",
-          "DE:CRO": "Ashfield Biometrics",
+          "DE:CRO": "Brackwen Biometrics",
           "DE:Clinical Phase": "Phase 1b",
           "DE:Study ID": "ST-031",
           "DE:Therapeutic Area": "Oncology"
@@ -602,7 +602,7 @@
         "name": "CVX-4120 Phase 1b PK bioanalysis (ST-034)",
         "parameterValues": {
           "DE:Assay Type": "PK",
-          "DE:CRO": "Calder Pharma Services",
+          "DE:CRO": "Dunmarrow Pharma Services",
           "DE:Clinical Phase": "Phase 1b",
           "DE:Study ID": "ST-034",
           "DE:Therapeutic Area": "Cardiovascular"
@@ -638,7 +638,7 @@
         "name": "MTB-6080 Phase 3 Biomarker bioanalysis (ST-036)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
-          "DE:CRO": "Orcasound Analytical",
+          "DE:CRO": "Ostrelby Analytical",
           "DE:Clinical Phase": "Phase 3",
           "DE:Study ID": "ST-036",
           "DE:Therapeutic Area": "Metabolic"
@@ -674,7 +674,7 @@
         "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-038)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
-          "DE:CRO": "Vantor Clinical Labs",
+          "DE:CRO": "Torvane Clinical Labs",
           "DE:Clinical Phase": "Phase 2",
           "DE:Study ID": "ST-038",
           "DE:Therapeutic Area": "Immunology"
@@ -692,7 +692,7 @@
         "name": "BNT-3310 Phase 1b Biomarker bioanalysis (ST-039)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
-          "DE:CRO": "Ashfield Biometrics",
+          "DE:CRO": "Brackwen Biometrics",
           "DE:Clinical Phase": "Phase 1b",
           "DE:Study ID": "ST-039",
           "DE:Therapeutic Area": "Neurology"
