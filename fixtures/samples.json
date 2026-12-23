@@ -1,0 +1,357 @@
+{
+  "note": "Synthetic. A deliberately different shape from the portfolio system.",
+  "records": [
+    {
+      "last_shipment": "2027-05-07",
+      "record_id": "SMP-0001",
+      "samples_analyzed": 31,
+      "samples_expected": 70,
+      "samples_received": 42,
+      "study_ref": "ST-001",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2025-10-04",
+      "record_id": "SMP-0002",
+      "samples_analyzed": 281,
+      "samples_expected": 540,
+      "samples_received": 444,
+      "study_ref": "ST-002",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2026-08-03",
+      "record_id": "SMP-0003",
+      "samples_analyzed": 310,
+      "samples_expected": 390,
+      "samples_received": 386,
+      "study_ref": "ST-003",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2026-05-29",
+      "record_id": "SMP-0004",
+      "samples_analyzed": 76,
+      "samples_expected": 140,
+      "samples_received": 139,
+      "study_ref": "ST-004",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2026-05-29",
+      "record_id": "SMP-0006",
+      "samples_analyzed": 325,
+      "samples_expected": 470,
+      "samples_received": 399,
+      "study_ref": "ST-006",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2027-01-01",
+      "record_id": "SMP-0007",
+      "samples_analyzed": 395,
+      "samples_expected": 490,
+      "samples_received": 465,
+      "study_ref": " st-007 ",
+      "tracking_state": "analysis complete"
+    },
+    {
+      "last_shipment": "2026-11-29",
+      "record_id": "SMP-0008",
+      "samples_analyzed": 104,
+      "samples_expected": 300,
+      "samples_received": 260,
+      "study_ref": "ST-008",
+      "tracking_state": "in transit"
+    },
+    {
+      "last_shipment": null,
+      "record_id": "SMP-0009",
+      "samples_analyzed": 0,
+      "samples_expected": 250,
+      "samples_received": 0,
+      "study_ref": "ST-009",
+      "tracking_state": "awaiting shipment"
+    },
+    {
+      "last_shipment": null,
+      "record_id": "SMP-0010",
+      "samples_analyzed": 0,
+      "samples_expected": 310,
+      "samples_received": 0,
+      "study_ref": "ST-010",
+      "tracking_state": "awaiting shipment"
+    },
+    {
+      "last_shipment": "2027-04-20",
+      "record_id": "SMP-0011",
+      "samples_analyzed": 119,
+      "samples_expected": 230,
+      "samples_received": 229,
+      "study_ref": "ST011",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2026-11-12",
+      "record_id": "SMP-0012",
+      "samples_analyzed": 18,
+      "samples_expected": 50,
+      "samples_received": 30,
+      "study_ref": "ST-012",
+      "tracking_state": "in transit"
+    },
+    {
+      "last_shipment": "2026-09-05",
+      "record_id": "SMP-0013",
+      "samples_analyzed": 166,
+      "samples_expected": 550,
+      "samples_received": 346,
+      "study_ref": "ST-013",
+      "tracking_state": "in transit"
+    },
+    {
+      "last_shipment": "2024-11-29",
+      "record_id": "SMP-0014",
+      "samples_analyzed": 40,
+      "samples_expected": 80,
+      "samples_received": 56,
+      "study_ref": " st-014 ",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2025-08-27",
+      "record_id": "SMP-0015",
+      "samples_analyzed": 118,
+      "samples_expected": 270,
+      "samples_received": 210,
+      "study_ref": "ST-015",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2027-03-30",
+      "record_id": "SMP-0016",
+      "samples_analyzed": 170,
+      "samples_expected": 260,
+      "samples_received": 171,
+      "study_ref": "ST-016",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2027-04-08",
+      "record_id": "SMP-0017",
+      "samples_analyzed": 58,
+      "samples_expected": 70,
+      "samples_received": 62,
+      "study_ref": "ST-017",
+      "tracking_state": "analysis complete"
+    },
+    {
+      "last_shipment": "2026-10-12",
+      "record_id": "SMP-0018",
+      "samples_analyzed": 180,
+      "samples_expected": 590,
+      "samples_received": 412,
+      "study_ref": "ST-018",
+      "tracking_state": "in transit"
+    },
+    {
+      "last_shipment": "2027-10-08",
+      "record_id": "SMP-0020",
+      "samples_analyzed": 260,
+      "samples_expected": 530,
+      "samples_received": 477,
+      "study_ref": "ST-020",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2026-03-23",
+      "record_id": "SMP-0021",
+      "samples_analyzed": 394,
+      "samples_expected": 530,
+      "samples_received": 449,
+      "study_ref": " st-021 ",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2026-03-25",
+      "record_id": "SMP-0022",
+      "samples_analyzed": 482,
+      "samples_expected": 570,
+      "samples_received": 486,
+      "study_ref": "ST022",
+      "tracking_state": "analysis complete"
+    },
+    {
+      "last_shipment": "2027-02-09",
+      "record_id": "SMP-0023",
+      "samples_analyzed": 239,
+      "samples_expected": 480,
+      "samples_received": 461,
+      "study_ref": "ST-023",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2027-05-20",
+      "record_id": "SMP-0024",
+      "samples_analyzed": 230,
+      "samples_expected": 320,
+      "samples_received": 294,
+      "study_ref": "ST-024",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2025-02-24",
+      "record_id": "SMP-0025",
+      "samples_analyzed": 213,
+      "samples_expected": 360,
+      "samples_received": 306,
+      "study_ref": "ST-025",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2027-02-12",
+      "record_id": "SMP-0026",
+      "samples_analyzed": 34,
+      "samples_expected": 60,
+      "samples_received": 41,
+      "study_ref": "ST-026",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2026-09-29",
+      "record_id": "SMP-0027",
+      "samples_analyzed": 82,
+      "samples_expected": 100,
+      "samples_received": 85,
+      "study_ref": "ST-027",
+      "tracking_state": "analysis complete"
+    },
+    {
+      "last_shipment": "2027-02-26",
+      "record_id": "SMP-0028",
+      "samples_analyzed": 120,
+      "samples_expected": 180,
+      "samples_received": 157,
+      "study_ref": " st-028 ",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2026-11-29",
+      "record_id": "SMP-0029",
+      "samples_analyzed": 293,
+      "samples_expected": 420,
+      "samples_received": 302,
+      "study_ref": "ST-029",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2025-02-26",
+      "record_id": "SMP-0030",
+      "samples_analyzed": 152,
+      "samples_expected": 230,
+      "samples_received": 205,
+      "study_ref": "ST-030",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2026-01-09",
+      "record_id": "SMP-0032",
+      "samples_analyzed": 364,
+      "samples_expected": 430,
+      "samples_received": 371,
+      "study_ref": "ST-032",
+      "tracking_state": "analysis complete"
+    },
+    {
+      "last_shipment": "2025-05-12",
+      "record_id": "SMP-0033",
+      "samples_analyzed": 233,
+      "samples_expected": 390,
+      "samples_received": 261,
+      "study_ref": "ST033",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2026-07-21",
+      "record_id": "SMP-0034",
+      "samples_analyzed": 246,
+      "samples_expected": 490,
+      "samples_received": 314,
+      "study_ref": "ST-034",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": null,
+      "record_id": "SMP-0035",
+      "samples_analyzed": 0,
+      "samples_expected": 570,
+      "samples_received": 0,
+      "study_ref": " st-035 ",
+      "tracking_state": "awaiting shipment"
+    },
+    {
+      "last_shipment": "2025-10-30",
+      "record_id": "SMP-0036",
+      "samples_analyzed": 206,
+      "samples_expected": 320,
+      "samples_received": 221,
+      "study_ref": "ST-036",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2026-10-30",
+      "record_id": "SMP-0037",
+      "samples_analyzed": 228,
+      "samples_expected": 560,
+      "samples_received": 353,
+      "study_ref": "ST-037",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2026-02-06",
+      "record_id": "SMP-0038",
+      "samples_analyzed": 258,
+      "samples_expected": 550,
+      "samples_received": 385,
+      "study_ref": "ST-038",
+      "tracking_state": "received"
+    },
+    {
+      "last_shipment": "2027-06-16",
+      "record_id": "SMP-0039",
+      "samples_analyzed": 213,
+      "samples_expected": 570,
+      "samples_received": 484,
+      "study_ref": "ST-039",
+      "tracking_state": "in transit"
+    },
+    {
+      "last_shipment": null,
+      "record_id": "SMP-0040",
+      "samples_analyzed": 0,
+      "samples_expected": 560,
+      "samples_received": 0,
+      "study_ref": "ST-040",
+      "tracking_state": "awaiting shipment"
+    },
+    {
+      "last_shipment": "2026-06-15",
+      "record_id": "SMP-914",
+      "samples_analyzed": 40,
+      "samples_expected": 120,
+      "samples_received": 80,
+      "study_ref": "ST-914",
+      "tracking_state": "in analysis"
+    },
+    {
+      "last_shipment": "2026-06-15",
+      "record_id": "SMP-915",
+      "samples_analyzed": 40,
+      "samples_expected": 120,
+      "samples_received": 80,
+      "study_ref": "ST-915",
+      "tracking_state": "in analysis"
+    }
+  ],
+  "source": "mock-sample-tracker"
+}

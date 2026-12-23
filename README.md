@@ -7,11 +7,12 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M0 of 8.** The foundation is built: package, tests, CI, and the
-> nine decision records the rest of the work is held to. None of the data,
-> query, forecasting or assistant layers exist yet. The table under
-> [Milestones](#milestones) says exactly what is built and what is not, and is
-> accurate at every commit.
+> **Status: M1 of 8.** Built: the foundation (package, tests, CI, nine
+> decision records) and both source connectors over a deterministic synthetic
+> dataset. Not built: the standardization pipeline, the database, the query
+> layer, the forecaster, the MCP server, the assistant and the evaluation
+> harness. The table under [Milestones](#milestones) says exactly what is
+> built and what is not, and is accurate at every commit.
 
 ## The problem
 
@@ -50,8 +51,11 @@ not have to infer:
   are fictional
   ([ADR-0008](docs/adr/0008-synthetic-data-is-deterministic.md)).
 - **No live Workfront instance.** The connector is shaped from Adobe's public
-  API documentation and runs against a mock. There is no live integration, and
-  this project does not claim one.
+  API metadata and runs against a mock. There is no live integration, and this
+  project does not claim one.
+  [`docs/workfront-shape.md`](docs/workfront-shape.md) records exactly which
+  field names and status codes were verified and which were inferred: the
+  custom-field response shape is the one significant assumption.
 - **No writes to any source system.** The agent cannot create, update or
   delete anything, by design and by enforcement
   ([ADR-0001](docs/adr/0001-the-agent-reads-and-cannot-write.md)).
@@ -92,7 +96,7 @@ handle opened `mode=ro` fails the write in the driver. The reasoning is in
 | # | Milestone | Status |
 |---|---|---|
 | M0 | Foundation: package, CI, decision records, traceability | **built** |
-| M1 | Connectors and synthetic data | not started |
+| M1 | Connectors and synthetic data | **built** |
 | M2 | Standardization and store | not started |
 | M3 | Read-only query layer | not started |
 | M4 | Forecasting | not started |
@@ -130,6 +134,30 @@ project sets out to demonstrate to the code, tests and documents that show it.
 Rows read `planned` until a passing test or an openable file says otherwise.
 Most of them read `planned` today.
 
+## The data
+
+40 synthetic studies across 6 clinical programs, 8 fictional CROs and 3 assay
+types, each with 4 to 6 milestones, from one fixed seed
+([ADR-0008](docs/adr/0008-synthetic-data-is-deterministic.md)). Committed as
+fixtures so a reviewer can read them, and regenerated with `bpa generate`.
+
+The data is messy on purpose. `PLANTED_CASES` in
+[`src/portfolio_agent/generate.py`](src/portfolio_agent/generate.py) declares
+each deliberate defect, the generator plants from that declaration, and one
+test checks each is present, so a case cannot be documented and absent:
+
+| Planted | What it exercises |
+|---|---|
+| One CRO under three spellings, four more under two | Alias mapping that cannot be fixed by lower-casing |
+| Two projects complete with no completion date | Status contradicting the dates |
+| A completion date in the start field | A study that claims to start after its own milestones were due to finish |
+| Two projects with no planned end | A required date simply absent |
+| One study duplicated under two project IDs | Duplicate resolution, with values that differ |
+| A CRO spelling no alias covers | Reporting rather than guessing ([ADR-0005](docs/adr/0005-standardization-reports-what-it-cannot-map.md)) |
+| A prompt injection in a task note | Data is never instructions ([ADR-0003](docs/adr/0003-data-is-never-instructions.md)) |
+| Studies missing from the sample tracker, and tracker records for studies that do not exist | A cross-system join that has to report both kinds of mismatch |
+| Untidy study refs: whitespace, lower case, a missing hyphen | A normalized join key rather than equality |
+
 ## Running it
 
 Python 3.11 or later. No credentials, no network and no API key are needed for
@@ -159,6 +187,12 @@ invariants, the plan-first workflow, the commit convention and the definition
 of done. [`CLAUDE.md`](CLAUDE.md) is the same ground stated for a coding
 assistant, because much of this project is built with one and the instructions
 it is given are part of the method rather than a private detail.
+
+## What I'd do next
+
+- **A real Workfront connector.** It would need a session, a check of the
+  custom-field response shape, and paging, because the API documentation
+  describes a limit of 2,000 results per request. The mock does none of these.
 
 ## Credit
 

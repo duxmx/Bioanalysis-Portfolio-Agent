@@ -103,6 +103,27 @@ Stretch, only after M8: a small dashboard, a snapshot-to-snapshot change
 report, or an OpenAI tool-use version of the assistant scored on the same
 questions.
 
+### Reuse Countersign, and say so
+
+From M1 on, copy and adapt the modules from the Countersign project beside
+this one (`../countersign`) rather than rewriting them: `connectors/`, `db/`,
+`mcp/`, the assistant setup and the evaluation harness. It is read-only
+reference; never change anything in it.
+
+Every adapted module names its source in its docstring, like this:
+
+```python
+"""...
+
+Adapted from Countersign's ``src/countersign/connectors/errors.py``.
+"""
+```
+
+Adapt rather than transplant: this project is read-only, so anything in the
+original that exists to make a write safe has no counterpart here, and
+dropping it is a decision worth a line of comment. The README credits the
+reuse.
+
 ### Keep the specs lean
 
 M0's plan and analysis ran long. From M1 on, a spec is requirements and the

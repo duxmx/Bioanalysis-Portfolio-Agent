@@ -1,9 +1,11 @@
 # Runtime dependencies. Each one arrives in the commit that first needs it,
 # so the list reads as a history of what the project actually required.
 #
-# M0 needs nothing: the foundation is standard library only. The entries
-# below are expected and will be added by the milestone that imports them.
+# Validates everything crossing the connector boundary (M1): a source record
+# that does not fit the model becomes a rejected record rather than a
+# dictionary nobody checked.
+pydantic>=2.14.4,<3
 #
-#   pydantic       M1, for anything crossing the connector boundary
-#   mcp            M5, the MCP server
+# Still expected, each to arrive with the milestone that imports it:
+#   mcp                M5, the MCP server
 #   claude-agent-sdk   M6, the assistant

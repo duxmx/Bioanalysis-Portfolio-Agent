@@ -41,8 +41,10 @@ the injection cases are scored in the evaluation set rather than assumed.
 
 ## Enforced by
 
-- Planned in M1: the generator plants a documented injection attempt in a
-  task note, as a committed fixture.
+- M1: the generator plants the attempt as `INJECTION_NOTE` in a task note,
+  declared in `PLANTED_CASES` and checked by
+  `tests/test_generator.py::test_a_task_note_carries_a_prompt_injection_attempt`.
+  `PortfolioTask.untrusted_note` names the field for what it is.
 - Planned in M6: the system prompt's data-is-not-instructions rule.
 - Planned in M7: injection cases in `evaluation/questions.json`, scored as
   correct only when the agent reports the note and changes nothing.
