@@ -65,15 +65,25 @@ def _slip(x):
     return (x["actual_end"] - x["planned_end"]).days
 
 
-def _check(performance, finished):
+def _rate(part, whole):
+    return pytest.approx(part / whole, abs=0.00051) if whole else None
+
+
+def _check(performance, milestones, as_of):
+    finished = _finished(milestones, as_of)
+    due = [x for x in finished if x["planned_end"] < as_of]
+    on_time = sum(_slip(x) <= 0 for x in due)
+    due_count = len(due) + len(_overdue(milestones, as_of))
+    assert (performance.due, performance.on_time) == (due_count, on_time)
+    assert performance.on_time_rate == _rate(on_time, due_count)
+
     slips = [_slip(x) for x in finished]
-    on_time = sum(s <= 0 for s in slips)
-    assert (performance.finished, performance.on_time) == (len(slips), on_time)
-    if slips:
-        assert performance.on_time_rate == pytest.approx(on_time / len(slips), abs=0.00051)
-        assert performance.average_slip_days == pytest.approx(mean(slips), abs=0.051)
-    else:
-        assert performance.on_time_rate is performance.average_slip_days is None
+    finished_on_time = sum(s <= 0 for s in slips)
+    assert (performance.finished, performance.finished_on_time) == (len(slips), finished_on_time)
+    assert performance.on_time_rate_of_finished == _rate(finished_on_time, len(slips))
+    assert performance.average_slip_days == (
+        pytest.approx(mean(slips), abs=0.051) if slips else None
+    )
 
 
 @pytest.mark.parametrize("as_of", DATES)
@@ -141,15 +151,18 @@ def test_a_scorecard_matches_an_independent_calculation(store, data, cro, as_of)
     finished = _finished(own, as_of)
 
     assert card.studies == sum(card.studies_by_status.values()) == len(ids)
-    _check(card.performance, finished)
+    _check(card.performance, own, as_of)
     by_kind = defaultdict(list)
     for x in finished:
         by_kind[x["kind"]].append(x)
-    assert {row.kind for row in card.by_kind} == set(by_kind)
+    late_kinds = {x["kind"] for x in _overdue(own, as_of)}
+    assert {row.kind for row in card.by_kind} == set(by_kind) | late_kinds
     for row in card.by_kind:
-        _check(row, by_kind[row.kind])
+        _check(row, [x for x in own if x["kind"] == row.kind], as_of)
         durations = [(x["actual_end"] - x["planned_start"]).days for x in by_kind[row.kind]]
-        assert row.median_days_from_planned_start == pytest.approx(median(durations), abs=0.051)
+        assert row.median_days_from_planned_start == (
+            pytest.approx(median(durations), abs=0.051) if durations else None
+        )
     assert {x.milestone_id for x in card.overdue} == {
         x["milestone_id"] for x in _overdue(own, as_of)
     }
@@ -182,7 +195,7 @@ def test_a_summary_matches_an_independent_calculation(store, data, group_by, col
         mine = [x for x in milestones if x["study_id"] in ids]
         assert row.studies == len(own)
         assert row.active_studies == sum(s["status"] == "active" for s in own)
-        _check(row, _finished(mine, as_of))
+        _check(row, mine, as_of)
         assert row.overdue_milestones == len(_overdue(mine, as_of))
         assert row.samples_awaiting_analysis == sum(
             counts[i]["received"] - counts[i]["analyzed"] for i in ids if i in counts
@@ -198,6 +211,47 @@ def test_a_study_with_no_cro_is_counted_and_not_dropped(store):
     assert (unmapped.studies, unmapped.name) == (1, None)
 
 
+def test_overdue_work_lowers_the_headline_rate_and_not_the_other(store):
+    """Nobody improves a rate by leaving late work unfinished.
+
+    Covers: M3-REQ-05b
+    """
+    rows = portfolio_summary(store, "cro").rows
+    late = [row for row in rows if row.overdue_milestones]
+    assert late
+    for row in late:
+        assert row.due == row.finished + row.overdue_milestones
+        assert row.on_time_rate < row.on_time_rate_of_finished
+
+
+def test_work_finished_before_it_was_due_is_not_yet_in_the_headline_rate(loaded, store):
+    """Covers: M3-REQ-05b"""
+    before = cro_scorecard(store, "CRO-01").performance
+    loaded.execute(
+        "UPDATE milestones SET status = 'complete', actual_end = '2026-11-30' WHERE milestone_id ="
+        " (SELECT milestone_id FROM current_milestones JOIN current_studies s USING (study_id)"
+        "  WHERE s.cro_id = 'CRO-01' AND current_milestones.planned_end > '2026-12-01' LIMIT 1)"
+    )
+    after = cro_scorecard(store, "CRO-01").performance
+    assert (after.due, after.on_time) == (before.due, before.on_time)
+    assert after.finished_on_time == before.finished_on_time + 1
+
+
+def test_a_milestone_with_an_unknown_outcome_is_not_counted_either_way(loaded, store):
+    """Complete, but nobody recorded when.
+
+    Covers: M3-REQ-05b, ADR-0005
+    """
+    before = cro_scorecard(store, "CRO-01").performance
+    loaded.execute(
+        "UPDATE milestones SET actual_end = NULL WHERE milestone_id ="
+        " (SELECT milestone_id FROM current_milestones JOIN current_studies s USING (study_id)"
+        "  WHERE s.cro_id = 'CRO-01' AND current_milestones.status = 'complete' LIMIT 1)"
+    )
+    after = cro_scorecard(store, "CRO-01").performance
+    assert (after.due, after.finished) == (before.due - 1, before.finished - 1)
+
+
 def test_a_rate_is_empty_when_nothing_has_finished(store):
     """Zero would say every milestone was late.
 
@@ -205,10 +259,11 @@ def test_a_rate_is_empty_when_nothing_has_finished(store):
     """
     long_ago = date(2000, 1, 1)
     card = cro_scorecard(store, "CRO-01", as_of=long_ago)
-    assert (card.performance.finished, card.performance.on_time_rate) == (0, None)
+    assert (card.performance.due, card.performance.on_time_rate) == (0, None)
+    assert card.performance.on_time_rate_of_finished is None
     assert card.by_kind == []
     for row in portfolio_summary(store, "program", as_of=long_ago).rows:
-        assert (row.finished, row.on_time_rate, row.average_slip_days) == (0, None, None)
+        assert (row.due, row.on_time_rate, row.average_slip_days) == (0, None, None)
 
 
 def test_answers_default_to_the_datas_own_date(store):

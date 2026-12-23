@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from datetime import date
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Result(BaseModel):
@@ -85,15 +85,26 @@ class OverdueList(Result):
 
 
 class Performance(Result):
-    """How finished milestones compared with their plan.
+    """How milestones compared with their plan.
 
-    A rate is empty, not zero, when nothing has finished.
+    A rate is empty, not zero, when there is nothing to measure. The
+    descriptions reach the model with the figures, because the two rates
+    answer different questions.
     """
 
-    finished: int
-    on_time: int
-    on_time_rate: float | None
-    average_slip_days: float | None
+    due: int = Field(description="Milestones planned to end before the as-of date.")
+    on_time: int = Field(description="Of those due, how many finished by their planned end.")
+    on_time_rate: float | None = Field(
+        description="on_time / due. The headline rate: overdue work counts against it."
+    )
+    finished: int = Field(description="Milestones finished by the as-of date, early ones included.")
+    finished_on_time: int
+    on_time_rate_of_finished: float | None = Field(
+        description="finished_on_time / finished. Ignores overdue work, so it can flatter."
+    )
+    average_slip_days: float | None = Field(
+        description="Finished milestones only. Overdue work is not in it, so true slip is longer."
+    )
 
 
 class KindPerformance(Performance):

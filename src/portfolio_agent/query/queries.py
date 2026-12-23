@@ -1,7 +1,7 @@
 """Every question the store can answer, each one a function over SQL.
 
 Numbers are computed here and nowhere later (ADR-0002). The definitions of
-finished, on time, overdue and backlog are in
+due, finished, on time, overdue and backlog are in
 ``specs/m3-query-layer/design.md``.
 
 Arguments are validated on the way in, because from M5 a model supplies them.
@@ -37,15 +37,6 @@ SELECT s.study_id, s.program_id, s.phase, s.assay_type, s.therapeutic_area, s.cr
 FROM current_studies s LEFT JOIN cros c USING (cro_id)
 """
 
-# Finished milestones that can be compared with a plan.
-_FINISHED = """
-SELECT study_id, kind,
-       julianday(actual_end) - julianday(planned_end) AS slip,
-       julianday(actual_end) - julianday(planned_start) AS duration
-FROM current_milestones
-WHERE status = 'complete' AND actual_end <= :as_of AND planned_end IS NOT NULL
-"""
-
 # "IS NOT" rather than "<>", so a milestone or study whose status could not be
 # mapped is included. A milestone marked complete with no end date is a quality
 # issue, not an overdue one.
@@ -61,10 +52,27 @@ WHERE mi.planned_end < :as_of
   AND s.status IS NOT 'stopped'
 """
 
+# Every milestone with a known outcome: finished, or overdue. One whose
+# outcome is unknown, such as complete with no end date, is a quality issue
+# and in neither half.
+_OUTCOMES = f"""
+SELECT study_id, kind, planned_end < :as_of AS due,
+       julianday(actual_end) - julianday(planned_end) AS slip,
+       julianday(actual_end) - julianday(planned_start) AS duration
+FROM current_milestones
+WHERE status = 'complete' AND actual_end <= :as_of AND planned_end IS NOT NULL
+UNION ALL
+SELECT study_id, kind, 1, NULL, NULL FROM ({_OVERDUE})
+"""
+
+# slip is NULL for overdue work, so it counts as due and never as on time.
 _PERFORMANCE = """
+       count(CASE WHEN due THEN 1 END) AS due,
+       count(CASE WHEN due AND slip <= 0 THEN 1 END) AS on_time,
+       round(avg(CASE WHEN due THEN coalesce(slip <= 0, 0) END), 3) AS on_time_rate,
        count(slip) AS finished,
-       count(CASE WHEN slip <= 0 THEN 1 END) AS on_time,
-       round(avg(CASE WHEN slip IS NOT NULL THEN slip <= 0 END), 3) AS on_time_rate,
+       count(CASE WHEN slip <= 0 THEN 1 END) AS finished_on_time,
+       round(avg(slip <= 0), 3) AS on_time_rate_of_finished,
        round(avg(slip), 1) AS average_slip_days
 """
 
@@ -294,24 +302,24 @@ def cro_scorecard(conn: sqlite3.Connection, cro: str, *, as_of: date | None = No
             " FROM current_studies WHERE cro_id = :cro GROUP BY 1 ORDER BY 1",
             cro=cro_id,
         )
-        finished = (
-            f"WITH finished AS (SELECT f.* FROM ({_FINISHED}) f"
+        outcomes = (
+            f"WITH outcomes AS (SELECT o.* FROM ({_OUTCOMES}) o"
             " JOIN current_studies s USING (study_id) WHERE s.cro_id = :cro)"
         )
-        (performance,) = _rows(conn, f"{finished} SELECT {_PERFORMANCE} FROM finished", **chosen)
+        (performance,) = _rows(conn, f"{outcomes} SELECT {_PERFORMANCE} FROM outcomes", **chosen)
         # The median is the mean of the middle one or two durations.
         by_kind = _rows(
             conn,
-            f"{finished}, ranked AS ("
+            f"{outcomes}, ranked AS ("
             " SELECT kind, duration, row_number() OVER (PARTITION BY kind ORDER BY duration) AS r,"
-            " count(*) OVER (PARTITION BY kind) AS n FROM finished WHERE duration IS NOT NULL"
+            " count(*) OVER (PARTITION BY kind) AS n FROM outcomes WHERE duration IS NOT NULL"
             "), medians AS ("
             " SELECT kind, round(avg(duration), 1) AS days FROM ranked"
             " WHERE r IN ((n + 1) / 2, (n + 2) / 2) GROUP BY kind)"
             f" SELECT kind, {_PERFORMANCE},"
-            " (SELECT days FROM medians WHERE medians.kind IS finished.kind)"
+            " (SELECT days FROM medians WHERE medians.kind IS outcomes.kind)"
             " AS median_days_from_planned_start"
-            " FROM finished GROUP BY kind ORDER BY kind",
+            " FROM outcomes GROUP BY kind ORDER BY kind",
             **chosen,
         )
         overdue = _overdue(conn, measured, cro_id)
@@ -363,11 +371,12 @@ def portfolio_summary(
         rows = _rows(
             conn,
             f"""
-            WITH finished AS ({_FINISHED}),
-            per_study AS (
-                SELECT study_id, count(*) AS finished, total(slip <= 0) AS on_time,
+            WITH per_study AS (
+                SELECT study_id, total(due) AS due, count(slip) AS finished,
+                       count(CASE WHEN due AND slip <= 0 THEN 1 END) AS on_time,
+                       count(CASE WHEN slip <= 0 THEN 1 END) AS finished_on_time,
                        total(slip) AS slip
-                FROM finished GROUP BY study_id
+                FROM ({_OUTCOMES}) GROUP BY study_id
             ),
             late AS (SELECT study_id, count(*) AS n FROM ({_OVERDUE}) GROUP BY study_id),
             backlog AS (SELECT study_id, awaiting_analysis AS n FROM ({_SAMPLES})),
@@ -377,10 +386,14 @@ def portfolio_summary(
             SELECT s.{column} AS "group", {name} AS name,
                    count(*) AS studies,
                    count(CASE WHEN s.status = 'active' THEN 1 END) AS active_studies,
-                   total(p.finished) AS finished,
+                   total(p.due) AS due,
                    total(p.on_time) AS on_time,
-                   round(sum(p.on_time) / sum(p.finished), 3) AS on_time_rate,
-                   round(sum(p.slip) / sum(p.finished), 1) AS average_slip_days,
+                   round(sum(p.on_time) / total(p.due), 3) AS on_time_rate,
+                   total(p.finished) AS finished,
+                   total(p.finished_on_time) AS finished_on_time,
+                   round(sum(p.finished_on_time) / total(p.finished), 3)
+                       AS on_time_rate_of_finished,
+                   round(sum(p.slip) / total(p.finished), 1) AS average_slip_days,
                    total(late.n) AS overdue_milestones,
                    total(backlog.n) AS samples_awaiting_analysis,
                    total(issues.n) AS quality_issues

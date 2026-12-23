@@ -20,14 +20,22 @@ New code. Countersign has no counterpart to adapt, except its schema check.
 | Term | Meaning |
 |---|---|
 | Finished | status is complete, with an actual end on or before the as-of date |
+| Due | planned end before the as-of date, and either finished or overdue |
 | On time | finished on or before the planned end |
-| On-time rate | on time / finished milestones that have a planned end |
-| Slip | actual end minus planned end, in days. Early is negative |
+| `on_time_rate` | **the headline rate:** due and on time / due. Overdue work counts against it |
+| `on_time_rate_of_finished` | finished and on time / finished. Ignores overdue work, so it can flatter |
+| Slip | actual end minus planned end, in days. Early is negative. **Averages cover finished milestones only,** so they understate slip while late work is open |
 | Duration | actual end minus **planned** start. The source has no actual start |
 | Overdue | planned end before the as-of date and not finished. Excludes stopped studies, and includes studies on hold, marked as such |
 | Backlog | samples received and not yet analyzed |
 
+A milestone whose outcome is unknown, such as complete with no end date, is in
+neither rate. It is reported as a quality issue.
+
 ## Decisions
+
+- **The headline rate counts unfinished late work.** Measured over finished
+  milestones only, a CRO could raise its rate by leaving late work open.
 
 - **An unknown value is an error, not an empty list.** "No studies at Northbey"
   reads as a fact about the portfolio when it is a typo.

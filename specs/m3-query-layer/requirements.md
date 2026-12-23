@@ -38,8 +38,9 @@ every number from here, through a connection that cannot write.
 ### M3-REQ-05: Numbers can be trusted
 - **a** Counts, rates and totals are computed in SQL and match an independent
   calculation over the same rows.
-- **b** A rate comes with its numerator and denominator, and is empty when
-  nothing has finished, not zero.
+- **b** The headline on-time rate is over every milestone due, so overdue work
+  counts against it. Each rate comes with its numerator and denominator, and is
+  empty when there is nothing to measure, not zero.
 - **c** Results state the date they are measured at. It defaults to the data's
   own date, may be earlier, and may not be later.
 - **d** One answer reads one state of the store, even if a load commits midway.
