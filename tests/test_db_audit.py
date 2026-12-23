@@ -39,6 +39,23 @@ def test_an_entry_cannot_be_changed_or_removed(db, sql):
     assert list_audit(db) == [entry]
 
 
+@pytest.mark.parametrize("verb", ["INSERT OR REPLACE", "REPLACE"])
+def test_an_entry_cannot_be_replaced(db, verb):
+    """SQLite skips delete triggers when a REPLACE removes the old row.
+
+    Covers: M2-REQ-06c, ADR-0004
+    """
+    entry = _entry(db)
+    with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+        db.execute(
+            f"{verb} INTO audit_log (id, occurred_at, actor, action, entity_type, entity_id)"
+            " VALUES (?, 't', 'someone else', 'standardize', 'snapshot', 1)",
+            (entry.id,),
+        )
+    assert list_audit(db) == [entry]
+    assert _entry(db).id > entry.id
+
+
 def test_every_entry_names_who_acted(db):
     """Covers: M2-REQ-06b"""
     with pytest.raises(sqlite3.IntegrityError):

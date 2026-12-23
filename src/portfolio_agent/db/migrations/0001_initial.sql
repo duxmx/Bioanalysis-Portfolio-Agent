@@ -130,6 +130,14 @@ BEGIN
     SELECT RAISE(ABORT, 'audit_log is append-only');
 END;
 
+-- INSERT OR REPLACE removes the old row without firing the delete trigger,
+-- unless recursive_triggers is on, and that is a setting of the connection.
+CREATE TRIGGER audit_log_no_replace BEFORE INSERT ON audit_log
+WHEN EXISTS (SELECT 1 FROM audit_log WHERE id = NEW.id)
+BEGIN
+    SELECT RAISE(ABORT, 'audit_log is append-only');
+END;
+
 -- The newest snapshot of each source. The query layer reads these.
 CREATE VIEW current_snapshots AS
     SELECT * FROM snapshots

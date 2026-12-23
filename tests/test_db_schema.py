@@ -40,7 +40,11 @@ def _count(conn):
 def test_an_empty_database_gets_the_current_schema(db):
     """Covers: M2-REQ-01a"""
     assert _names(db, "table") >= TABLES
-    assert _names(db, "trigger") == {"audit_log_no_update", "audit_log_no_delete"}
+    assert _names(db, "trigger") == {
+        "audit_log_no_update",
+        "audit_log_no_delete",
+        "audit_log_no_replace",
+    }
     assert db.execute("PRAGMA user_version").fetchone()[0] == schema_version()
 
 

@@ -44,9 +44,11 @@ practice is supposed to produce.
 ## Enforced by
 
 - M2: `BEFORE UPDATE` and `BEFORE DELETE` triggers in
-  `db/migrations/0001_initial.sql`;
-  `tests/test_db_audit.py::test_an_entry_cannot_be_changed_or_removed`.
-- Planned in M6: the same triggers on `query_log`, with the assistant writing
+  `db/migrations/0001_initial.sql`, and a `BEFORE INSERT` trigger that refuses
+  an ID already in the log, because `INSERT OR REPLACE` skips the delete
+  trigger. `tests/test_db_audit.py::test_an_entry_cannot_be_changed_or_removed`
+  and `::test_an_entry_cannot_be_replaced`.
+- Planned in M6: the same three triggers on `query_log`, with the assistant writing
   one entry per question.
 
 ## Known gaps
