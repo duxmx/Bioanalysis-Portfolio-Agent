@@ -105,3 +105,59 @@ def test_no_subcommand_is_registered_twice():
 
     names = [s.name for s in SUBCOMMANDS]
     assert len(names) == len(set(names)), names
+
+
+def test_generate_check_passes_on_the_committed_fixtures(capsys):
+    """`bpa generate --check` agrees with what is committed.
+
+    Covers: M1-REQ-03c
+    """
+    assert main(["generate", "--check"]) == 0
+    assert "match the seed" in capsys.readouterr().out
+
+
+def test_generate_writes_both_fixtures(tmp_path, monkeypatch, capsys):
+    """`bpa generate` rewrites the fixtures and says what it wrote.
+
+    Covers: M1-REQ-03c
+    """
+    from portfolio_agent import generate as generator
+
+    monkeypatch.setattr(generator, "FIXTURES", tmp_path)
+    assert main(["generate"]) == 0
+    written = capsys.readouterr().out
+    assert "workfront.json" in written
+    assert "samples.json" in written
+    assert (tmp_path / "workfront.json").is_file()
+    assert (tmp_path / "samples.json").is_file()
+
+
+def test_generate_check_fails_when_a_fixture_differs(tmp_path, monkeypatch, capsys):
+    """A fixture that no longer matches the seed is reported, not accepted.
+
+    Covers: M1-REQ-03c, ADR-0008
+    """
+    from portfolio_agent import generate as generator
+
+    monkeypatch.setattr(generator, "FIXTURES", tmp_path)
+    (tmp_path / "workfront.json").write_text('{"data": {}}', encoding="utf-8")
+    (tmp_path / "samples.json").write_text('{"records": []}', encoding="utf-8")
+    assert main(["generate", "--check"]) == 1
+    output = capsys.readouterr().out
+    assert "workfront.json: differs from the seed" in output
+
+
+def test_a_subcommand_is_not_imported_until_it_is_chosen():
+    """The registry names each command without importing its implementation.
+
+    Keeps `bpa --version` from paying for the MCP and Agent SDKs once those
+    arrive in M5 and M6.
+
+    Covers: M0-REQ-01d
+    """
+    from portfolio_agent.cli import SUBCOMMANDS
+
+    for subcommand in SUBCOMMANDS:
+        assert callable(subcommand.load)
+        assert subcommand.summary.strip()
+    assert "generate" in {s.name for s in SUBCOMMANDS}

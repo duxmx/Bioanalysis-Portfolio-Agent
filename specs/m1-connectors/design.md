@@ -22,6 +22,16 @@ tests/
 
 ## Decisions
 
+**Adapted from Countersign, not rewritten.** `errors.py` and the frozen
+pydantic base in `models.py` are near-copies; `base.py`, `mock.py` and the
+contract-test harness follow its structure with this project's objects. Each
+module names its source file in its docstring.
+
+One thing is deliberately dropped: Countersign's `OutcomeUnknown`, raised when
+a call that changes something fails without saying whether the change landed.
+Nothing here changes anything, so there is no uncertain outcome to represent
+(ADR-0001). Its absence is the read-only rule showing up in the error model.
+
 **The generator writes fixtures; the mocks only read them.** The alternative,
 generating at test time, would make the fixtures invisible and let a change to
 the generator silently rewrite every gold answer in M7. Committed fixtures can
