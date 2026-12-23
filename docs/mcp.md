@@ -82,7 +82,7 @@ answers it reads are sent to that model's provider. The data here is synthetic.
 
 ## Limits
 
-- **Calls are not recorded.** The query log arrives with the assistant in M6, and
-  will cover questions asked through it, not calls from another host.
+- **Calls from another host are not recorded.** The query log covers questions asked
+  through [`bpa assistant`](assistant.md).
 - **`forecast_slip` shows the 10 highest risks** unless asked for more, up to 50.
   Its counts cover everything that matches, and `more` says when the list was cut.

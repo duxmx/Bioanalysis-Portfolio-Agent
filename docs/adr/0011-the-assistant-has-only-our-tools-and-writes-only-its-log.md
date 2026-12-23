@@ -21,8 +21,8 @@ ADR-0001 gives the assistant no connection that can.
 settings, skills, plugins or other servers are loaded, and anything not allowed is
 denied without asking. The session runs in empty temporary folders.
 
-**What a question may cost.** Every question has a turn limit, a cost limit and a
-limit on the length of one response.
+**What a question may cost.** Every question has a turn limit, a cost limit, a time
+limit and a limit on the length of one response.
 
 **Who writes the log.** The assistant's process, not the model and not the MCP
 server. Its connection carries a SQLite authorizer that allows one thing beyond
@@ -44,8 +44,10 @@ machine is not used.
 
 ## Enforced by
 
-- Planned in M6: tests of the session's options, the log connection's refusals and
-  the triggers, and a check that runs the real SDK against a scripted API.
+- `assistant.py` and `db/query_log.py`; `tests/test_assistant.py`, and
+  `tests/test_db_query_log.py::test_the_log_connection_can_do_nothing_but_append`.
+- `scripts/assistant_dry_check.py`, run by hand, checks the same with the real SDK
+  against a scripted API.
 
 ## Known gaps
 

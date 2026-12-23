@@ -1,6 +1,6 @@
 # M6: Assistant - Requirements
 
-- **Status:** Agreed
+- **Status:** Shipped (frozen)
 - **Traces to:** CAP-06, CAP-08, CAP-09, CAP-10, CAP-12
 - **Related ADRs:** ADR-0001 to ADR-0004, ADR-0007, ADR-0011
 

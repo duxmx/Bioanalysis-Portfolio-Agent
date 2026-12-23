@@ -46,9 +46,10 @@ real constraint on design, and a deliberate one.
 
 - M3: aggregation is SQL in `query/queries.py`, and
   `tests/test_query_oversight.py` works out each figure again without it.
-- Planned in M6: the system prompt, and the query log recording every tool
-  call behind every answer, so any figure can be traced to the call that
-  produced it.
+- M6: the system prompt states the rule, and `query_log` keeps every tool call
+  behind every answer with its full result, so a figure can be traced to the call
+  that produced it;
+  `tests/test_assistant.py::test_every_call_is_logged_whether_or_not_it_worked`.
 - Planned in M7: evaluation scores answers against gold values computed from
   the fixtures by code, so an invented number fails.
 
