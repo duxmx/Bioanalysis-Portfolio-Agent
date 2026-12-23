@@ -252,6 +252,29 @@ def _study_id(n: int) -> str:
     return f"ST-{n:03d}"
 
 
+def _hold_to_as_of(study_tasks: list[dict[str, Any]]) -> None:
+    """Undo progress dated after ``AS_OF``, in milestone order.
+
+    Nothing can have finished, or be under way, after the dataset's own today.
+    Works on the finished records and draws nothing at random, so the rest of
+    the dataset does not depend on it.
+    """
+    waiting = False
+    for task in study_tasks:
+        start = datetime.fromisoformat(task["plannedStartDate"])
+        end = task["actualCompletionDate"]
+        if not waiting and end and datetime.fromisoformat(end) <= AS_OF:
+            continue
+        task["actualCompletionDate"] = None
+        if waiting or start > AS_OF:
+            task["status"], task["percentComplete"] = "NEW", 0.0
+        elif end:
+            planned = datetime.fromisoformat(task["plannedCompletionDate"]) - start
+            task["status"] = "INP"
+            task["percentComplete"] = min(95.0, round(100 * ((AS_OF - start) / planned), 1))
+        waiting = True
+
+
 def generate() -> tuple[dict[str, Any], dict[str, Any]]:
     """Build both source payloads. Deterministic for a fixed ``SEED``.
 
@@ -416,6 +439,12 @@ def generate() -> tuple[dict[str, Any], dict[str, Any]]:
             )
             cursor = actual_finish if task_status == "CPL" else planned_finish
 
+        study_tasks = tasks[-len(kinds) :]
+        _hold_to_as_of(study_tasks)
+        if project["actualCompletionDate"]:
+            # A completed study ends when its last milestone does.
+            project["actualCompletionDate"] = study_tasks[-1]["actualCompletionDate"]
+
         # The sample tracker's own record, in its own shape.
         if n not in no_sample_record:
             expected = rng.randrange(40, 600, 10)
@@ -436,7 +465,9 @@ def generate() -> tuple[dict[str, Any], dict[str, Any]]:
                     "samples_received": received,
                     "samples_analyzed": analyzed,
                     "last_shipment": (
-                        (start + timedelta(days=rng.randrange(10, 400))).date().isoformat()
+                        min(start + timedelta(days=rng.randrange(10, 400)), AS_OF)
+                        .date()
+                        .isoformat()
                         if received
                         else None
                     ),

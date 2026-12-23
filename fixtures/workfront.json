@@ -22,7 +22,7 @@
       },
       {
         "ID": "PROJ-0002",
-        "actualCompletionDate": "2025-08-22T00:00:00+00:00",
+        "actualCompletionDate": "2025-08-20T00:00:00+00:00",
         "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-002)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
@@ -58,7 +58,7 @@
       },
       {
         "ID": "PROJ-0004",
-        "actualCompletionDate": "2026-03-29T00:00:00+00:00",
+        "actualCompletionDate": "2026-02-11T00:00:00+00:00",
         "name": "CVX-4120 Phase 1b PK bioanalysis (ST-004)",
         "parameterValues": {
           "DE:Assay Type": "PK",
@@ -76,7 +76,7 @@
       },
       {
         "ID": "PROJ-0005",
-        "actualCompletionDate": "2026-04-22T00:00:00+00:00",
+        "actualCompletionDate": "2026-04-03T00:00:00+00:00",
         "name": "DRM-5250 Phase 2 ADA bioanalysis (ST-005)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
@@ -202,7 +202,7 @@
       },
       {
         "ID": "PROJ-0012",
-        "actualCompletionDate": "2026-05-10T00:00:00+00:00",
+        "actualCompletionDate": "2026-03-14T00:00:00+00:00",
         "name": "MTB-6080 Phase 1 Biomarker bioanalysis (ST-012)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
@@ -238,7 +238,7 @@
       },
       {
         "ID": "PROJ-0014",
-        "actualCompletionDate": "2025-07-26T00:00:00+00:00",
+        "actualCompletionDate": "2025-05-05T00:00:00+00:00",
         "name": "ABX-2040 Phase 1 ADA bioanalysis (ST-014)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
@@ -256,7 +256,7 @@
       },
       {
         "ID": "PROJ-0015",
-        "actualCompletionDate": "2025-08-08T00:00:00+00:00",
+        "actualCompletionDate": "2025-08-03T00:00:00+00:00",
         "name": "BNT-3310 Phase 2b Biomarker bioanalysis (ST-015)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
@@ -364,7 +364,7 @@
       },
       {
         "ID": "PROJ-0021",
-        "actualCompletionDate": "2026-08-31T00:00:00+00:00",
+        "actualCompletionDate": "2026-08-14T00:00:00+00:00",
         "name": "BNT-3310 Phase 1b Biomarker bioanalysis (ST-021)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
@@ -382,7 +382,7 @@
       },
       {
         "ID": "PROJ-0022",
-        "actualCompletionDate": "2026-03-09T00:00:00+00:00",
+        "actualCompletionDate": "2026-01-11T00:00:00+00:00",
         "name": "CVX-4120 Phase 1 PK bioanalysis (ST-022)",
         "parameterValues": {
           "DE:Assay Type": "PK",
@@ -436,7 +436,7 @@
       },
       {
         "ID": "PROJ-0025",
-        "actualCompletionDate": "2025-09-27T00:00:00+00:00",
+        "actualCompletionDate": "2025-08-15T00:00:00+00:00",
         "name": "ABX-1100 Phase 3 PK bioanalysis (ST-025)",
         "parameterValues": {
           "DE:Assay Type": "PK",
@@ -526,7 +526,7 @@
       },
       {
         "ID": "PROJ-0030",
-        "actualCompletionDate": "2025-07-29T00:00:00+00:00",
+        "actualCompletionDate": "2025-05-23T00:00:00+00:00",
         "name": "MTB-6080 Phase 1b Biomarker bioanalysis (ST-030)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
@@ -544,7 +544,7 @@
       },
       {
         "ID": "PROJ-0031",
-        "actualCompletionDate": "2026-01-04T00:00:00+00:00",
+        "actualCompletionDate": "2026-01-06T00:00:00+00:00",
         "name": "ABX-1100 Phase 1b PK bioanalysis (ST-031)",
         "parameterValues": {
           "DE:Assay Type": "PK",
@@ -562,7 +562,7 @@
       },
       {
         "ID": "PROJ-0032",
-        "actualCompletionDate": "2026-01-18T00:00:00+00:00",
+        "actualCompletionDate": "2026-01-04T00:00:00+00:00",
         "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-032)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
@@ -580,7 +580,7 @@
       },
       {
         "ID": "PROJ-0033",
-        "actualCompletionDate": "2025-12-26T00:00:00+00:00",
+        "actualCompletionDate": "2025-11-09T00:00:00+00:00",
         "name": "BNT-3310 Phase 3 Biomarker bioanalysis (ST-033)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
@@ -598,7 +598,7 @@
       },
       {
         "ID": "PROJ-0034",
-        "actualCompletionDate": "2026-04-22T00:00:00+00:00",
+        "actualCompletionDate": "2026-03-06T00:00:00+00:00",
         "name": "CVX-4120 Phase 1b PK bioanalysis (ST-034)",
         "parameterValues": {
           "DE:Assay Type": "PK",
@@ -634,7 +634,7 @@
       },
       {
         "ID": "PROJ-0036",
-        "actualCompletionDate": "2026-01-22T00:00:00+00:00",
+        "actualCompletionDate": "2025-11-06T00:00:00+00:00",
         "name": "MTB-6080 Phase 3 Biomarker bioanalysis (ST-036)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
@@ -670,7 +670,7 @@
       },
       {
         "ID": "PROJ-0038",
-        "actualCompletionDate": "2025-12-07T00:00:00+00:00",
+        "actualCompletionDate": "2025-10-23T00:00:00+00:00",
         "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-038)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
@@ -724,7 +724,7 @@
       },
       {
         "ID": "PROJ-9014",
-        "actualCompletionDate": "2025-07-26T00:00:00+00:00",
+        "actualCompletionDate": "2025-05-05T00:00:00+00:00",
         "name": "ABX-2040 Phase 1 ADA bioanalysis (ST-014)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
@@ -1168,11 +1168,11 @@
         "description": "",
         "milestoneID": "MS-01",
         "name": "Method transfer",
-        "percentComplete": 61.4,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-06-15T00:00:00+00:00",
         "plannedStartDate": "2027-05-01T00:00:00+00:00",
         "projectID": "PROJ-0009",
-        "status": "INP"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00037",
@@ -1240,11 +1240,11 @@
         "description": "",
         "milestoneID": "MS-01",
         "name": "Method transfer",
-        "percentComplete": 21.2,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-03-04T00:00:00+00:00",
         "plannedStartDate": "2027-01-18T00:00:00+00:00",
         "projectID": "PROJ-0010",
-        "status": "INP"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00043",
@@ -1800,39 +1800,39 @@
       },
       {
         "ID": "TASK-00089",
-        "actualCompletionDate": "2026-12-14T00:00:00+00:00",
+        "actualCompletionDate": null,
         "description": "",
         "milestoneID": "MS-02",
         "name": "Sample receipt",
-        "percentComplete": 100.0,
+        "percentComplete": 30.0,
         "plannedCompletionDate": "2026-12-15T00:00:00+00:00",
         "plannedStartDate": "2026-11-25T00:00:00+00:00",
         "projectID": "PROJ-0020",
-        "status": "CPL"
+        "status": "INP"
       },
       {
         "ID": "TASK-00090",
-        "actualCompletionDate": "2027-02-14T00:00:00+00:00",
+        "actualCompletionDate": null,
         "description": "",
         "milestoneID": "MS-03",
         "name": "Sample analysis",
-        "percentComplete": 100.0,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-02-12T00:00:00+00:00",
         "plannedStartDate": "2026-12-14T00:00:00+00:00",
         "projectID": "PROJ-0020",
-        "status": "CPL"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00091",
-        "actualCompletionDate": "2027-03-22T00:00:00+00:00",
+        "actualCompletionDate": null,
         "description": "",
         "milestoneID": "MS-04",
         "name": "Data QC",
-        "percentComplete": 100.0,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-03-11T00:00:00+00:00",
         "plannedStartDate": "2027-02-14T00:00:00+00:00",
         "projectID": "PROJ-0020",
-        "status": "CPL"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00092",
@@ -1840,11 +1840,11 @@
         "description": "",
         "milestoneID": "MS-05",
         "name": "Bioanalytical report",
-        "percentComplete": 49.9,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-04-21T00:00:00+00:00",
         "plannedStartDate": "2027-03-22T00:00:00+00:00",
         "projectID": "PROJ-0020",
-        "status": "INP"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00093",
@@ -2208,15 +2208,15 @@
       },
       {
         "ID": "TASK-00123",
-        "actualCompletionDate": "2026-12-11T00:00:00+00:00",
+        "actualCompletionDate": null,
         "description": "",
         "milestoneID": "MS-05",
         "name": "Bioanalytical report",
-        "percentComplete": 100.0,
+        "percentComplete": 90.0,
         "plannedCompletionDate": "2026-12-04T00:00:00+00:00",
         "plannedStartDate": "2026-11-04T00:00:00+00:00",
         "projectID": "PROJ-0026",
-        "status": "CPL"
+        "status": "INP"
       },
       {
         "ID": "TASK-00124",
@@ -2224,11 +2224,11 @@
         "description": "",
         "milestoneID": "MS-06",
         "name": "Study closeout",
-        "percentComplete": 68.7,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2026-12-26T00:00:00+00:00",
         "plannedStartDate": "2026-12-11T00:00:00+00:00",
         "projectID": "PROJ-0026",
-        "status": "INP"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00125",
@@ -2352,27 +2352,27 @@
       },
       {
         "ID": "TASK-00135",
-        "actualCompletionDate": "2026-12-16T00:00:00+00:00",
+        "actualCompletionDate": null,
         "description": "",
         "milestoneID": "MS-03",
         "name": "Sample analysis",
-        "percentComplete": 100.0,
+        "percentComplete": 85.0,
         "plannedCompletionDate": "2026-12-10T00:00:00+00:00",
         "plannedStartDate": "2026-10-11T00:00:00+00:00",
         "projectID": "PROJ-0029",
-        "status": "CPL"
+        "status": "INP"
       },
       {
         "ID": "TASK-00136",
-        "actualCompletionDate": "2027-01-12T00:00:00+00:00",
+        "actualCompletionDate": null,
         "description": "",
         "milestoneID": "MS-04",
         "name": "Data QC",
-        "percentComplete": 100.0,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-01-10T00:00:00+00:00",
         "plannedStartDate": "2026-12-16T00:00:00+00:00",
         "projectID": "PROJ-0029",
-        "status": "CPL"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00137",
@@ -2380,11 +2380,11 @@
         "description": "",
         "milestoneID": "MS-05",
         "name": "Bioanalytical report",
-        "percentComplete": 58.4,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-02-11T00:00:00+00:00",
         "plannedStartDate": "2027-01-12T00:00:00+00:00",
         "projectID": "PROJ-0029",
-        "status": "INP"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00138",
@@ -2728,11 +2728,11 @@
         "description": "",
         "milestoneID": "MS-01",
         "name": "Method transfer",
-        "percentComplete": 19.4,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-03-28T00:00:00+00:00",
         "plannedStartDate": "2027-02-11T00:00:00+00:00",
         "projectID": "PROJ-0035",
-        "status": "INP"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00167",
@@ -3028,11 +3028,11 @@
         "description": "",
         "milestoneID": "MS-01",
         "name": "Method transfer",
-        "percentComplete": 16.0,
+        "percentComplete": 0.0,
         "plannedCompletionDate": "2027-01-31T00:00:00+00:00",
         "plannedStartDate": "2026-12-17T00:00:00+00:00",
         "projectID": "PROJ-0040",
-        "status": "INP"
+        "status": "NEW"
       },
       {
         "ID": "TASK-00192",
