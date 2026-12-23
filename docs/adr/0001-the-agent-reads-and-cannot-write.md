@@ -29,7 +29,8 @@ All three, in that order of trust, and the database is the one that counts.
 
 - Every connection the query layer, the MCP server and the assistant use is
   opened with `file:<path>?mode=ro`. A write through it raises
-  `sqlite3.OperationalError`.
+  `sqlite3.OperationalError`. It also allows no attached database, because
+  `ATTACH`, even of the same file, would open a handle that can write.
 - No write tool is registered, of any kind. There is no "safe" write.
 - Every registered tool carries `readOnlyHint=True`, as an honest
   declaration to the host of what the connection already guarantees.
@@ -51,8 +52,9 @@ loading data is a human action with an audit entry, not a conversational one.
 - M1: neither connector protocol declares a method that changes anything, so
   there is nothing for a caller to call;
   `tests/test_connector_contract.py::test_neither_source_can_write`.
-- Planned in M3: a test that every query function's connection rejects
-  `INSERT`, `UPDATE` and `DELETE`.
+- M3: `query/connection.py`;
+  `tests/test_query_connection.py::test_a_write_through_the_query_connection_fails`
+  and `::test_no_other_file_can_be_opened_for_writing`.
 - Planned in M5: a test that enumerates every registered MCP tool and fails
   if any lacks `readOnlyHint=True`, so a future tool cannot be added without
   tripping it.

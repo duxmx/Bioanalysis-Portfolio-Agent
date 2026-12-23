@@ -1,6 +1,6 @@
 # M3: Read-only query layer - Requirements
 
-- **Status:** Agreed
+- **Status:** Shipped (frozen)
 - **Traces to:** CAP-02, CAP-03, CAP-09, CAP-11
 - **Related ADRs:** ADR-0001, ADR-0002, ADR-0003, ADR-0005
 

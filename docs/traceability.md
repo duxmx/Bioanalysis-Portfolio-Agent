@@ -50,16 +50,16 @@ CAP-nn (capability)
 | ID | Status | Evidence | Milestone |
 |---|---|---|---|
 | CAP-01 | done | `standardize/`, `quality_issues`, `docs/data-standards.md`, `tests/test_standardize_mapping.py`, `tests/test_standardize_pipeline.py` | M2 |
-| CAP-02 | planned | program and portfolio hierarchy, `portfolio_summary(group_by)` | M1, M3 |
-| CAP-03 | planned | `cro_scorecard`, `overdue_milestones`, sample backlog | M3 |
+| CAP-02 | done | `portfolio_summary` by program, CRO or assay type, `list_studies`, `get_study`; `tests/test_query_studies.py`, `tests/test_query_oversight.py` | M1, M3 |
+| CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py` | M3 |
 | CAP-04 | planned | forecaster, baseline, backtest, `docs/forecasting.md` | M4 |
 | CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
 | CAP-06 | planned | Claude Agent SDK assistant, `bpa assistant` | M6 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
 | CAP-08 | partial | ADR-0004, ADR-0006, `audit_log` and its triggers, `source_records`, `tests/test_db_audit.py`. `query_log` is M6. | M2, M6 |
-| CAP-09 | partial | ADR-0001, ADR-0003; read-only connector protocols and the planted injection note. `mode=ro` and the tool tests are M3 and M5. | M1, M3, M5, M7 |
+| CAP-09 | partial | ADR-0001, ADR-0003; read-only connector protocols, the planted injection note, and a connection that cannot write (`tests/test_query_connection.py`). The tool tests are M5, and refusals are scored in M7. | M1, M3, M5, M7 |
 | CAP-10 | planned | decision-shaped questions with evidence, the weekly oversight brief | M6 |
-| CAP-11 | planned | hand-written SQL in the query layer | M3 |
+| CAP-11 | done | hand-written SQL in `query/queries.py`, checked against an independent calculation in `tests/test_query_oversight.py` | M3 |
 | CAP-12 | planned | MCP server with annotated tools, Agent SDK session | M5, M6 |
 | CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
 | CAP-14 | partial | program, phase, assay type and milestone kind in `generate.py` and the fixtures; glossary is M8 | M1, M8 |
@@ -69,8 +69,8 @@ CAP-nn (capability)
 
 | ID | Decision | Status | Enforced from |
 |---|---|---|---|
-| ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3, M5 |
-| ADR-0002 | The model never computes a number | Accepted | M3, M6, M7 |
+| ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3 (enforced), M5 |
+| ADR-0002 | The model never computes a number | Accepted | M3 (enforced), M6, M7 |
 | ADR-0003 | Text inside the data is data, never instructions | Accepted | M1 (fixture), M6, M7 |
 | ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2 (enforced), M6 |
 | ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 (enforced) |

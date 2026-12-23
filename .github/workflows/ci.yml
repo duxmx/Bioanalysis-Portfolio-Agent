@@ -78,3 +78,4 @@ jobs:
       # Proves the migrations ship in the package, which the suite cannot
       # show because it runs from src/ (M2-REQ-01c).
       - run: bpa standardize --fixtures fixtures --db "$RUNNER_TEMP/portfolio.db"
+      - run: bpa query portfolio_summary group_by=cro --db "$RUNNER_TEMP/portfolio.db"
