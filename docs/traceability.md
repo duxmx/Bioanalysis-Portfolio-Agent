@@ -63,7 +63,7 @@ CAP-nn (capability)
 | CAP-12 | planned | MCP server with annotated tools, Agent SDK session | M5, M6 |
 | CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
 | CAP-14 | planned | programme, phase, assay type and milestone kind in the data model; glossary | M1, M8 |
-| CAP-15 | partial | ADR-0009, `specs/`, `CONTRIBUTING.md`, CI on every push | M0 |
+| CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
 
 ## Decisions
 

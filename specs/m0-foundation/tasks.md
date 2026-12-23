@@ -23,4 +23,4 @@ completes it.
 - [x] **M0-T06** `README.md` with the pitch, goals, non-goals, status table
       and the Countersign credit; `CONTRIBUTING.md` with the invariants,
       workflow and definition of done (M0-REQ-05, M0-REQ-06a)
-- [ ] **M0-T07** `results.md`, then the pull request (ADR-0009)
+- [x] **M0-T07** `results.md`, then the pull request (ADR-0009)

@@ -1,6 +1,6 @@
 # M0: Foundation - Requirements
 
-- **Status:** Agreed
+- **Status:** Shipped (frozen)
 - **Traces to:** CAP-05, CAP-07, CAP-08, CAP-13, CAP-15
 - **Related ADRs:** ADR-0001 to ADR-0009
 
