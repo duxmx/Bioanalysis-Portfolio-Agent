@@ -7,7 +7,7 @@ Agent SDK, and a missing optional dependency breaks one subcommand instead of
 the whole command (specs/m0-foundation/design.md).
 
 The surface arrives milestone by milestone: ``generate`` in M1,
-``standardize`` in M2, ``query`` in M3, ``forecast`` in M4, ``mcp`` in M5,
+``standardize`` in M2, ``query`` in M3, ``backtest`` in M4, ``mcp`` in M5,
 ``assistant`` in M6, ``evaluate`` in M7.
 """
 
@@ -203,6 +203,28 @@ def _load_backtest(parser: argparse.ArgumentParser) -> Runner:
     return run
 
 
+def _load_mcp(parser: argparse.ArgumentParser) -> Runner:
+    """Serve the questions to a model's host over stdin and stdout (M5)."""
+    parser.add_argument("--db", type=Path, default=Path("data/portfolio.db"), help="the store")
+
+    def run(args: argparse.Namespace) -> int:
+        import sys
+
+        from portfolio_agent.mcp.server import build_server
+        from portfolio_agent.query import QueryError
+
+        try:
+            server = build_server(args.db)
+        except QueryError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        # From here stdout carries the protocol. The SDK logs to stderr.
+        server.run("stdio")
+        return 0
+
+    return run
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
@@ -224,6 +246,11 @@ SUBCOMMANDS: tuple[Subcommand, ...] = (
         "backtest",
         "score past forecasts against what happened, beside the plan",
         _load_backtest,
+    ),
+    Subcommand(
+        "mcp",
+        "serve the questions as read-only tools to a model's host, over stdio",
+        _load_mcp,
     ),
 )
 
