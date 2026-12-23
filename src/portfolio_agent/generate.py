@@ -123,9 +123,9 @@ PROGRAMS: tuple[tuple[str, str, str], ...] = (
     ("PRG-01", "QXV-1100", "Oncology"),
     ("PRG-02", "QXV-2040", "Immunology"),
     ("PRG-03", "VQJ-3310", "Neurology"),
-    ("PRG-04", "CVX-4120", "Cardiovascular"),
-    ("PRG-05", "DRM-5250", "Dermatology"),
-    ("PRG-06", "MTB-6080", "Metabolic"),
+    ("PRG-04", "ZKW-4120", "Cardiovascular"),
+    ("PRG-05", "ZKW-5250", "Dermatology"),
+    ("PRG-06", "VQJ-6080", "Metabolic"),
 )
 
 PHASES = ("Phase 1", "Phase 1b", "Phase 2", "Phase 2b", "Phase 3")

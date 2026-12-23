@@ -7,11 +7,11 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M2 of 8.** Built: the foundation (package, tests, CI, nine
+> **Status: M3 of 8.** Built: the foundation (package, tests, CI, nine
 > decision records), both source connectors over a deterministic synthetic
-> dataset, and the pipeline that standardizes them into SQLite. Not built: the
-> read-only query layer, the forecaster, the MCP server, the assistant and the
-> evaluation harness. The table under [Milestones](#milestones) says exactly what is
+> dataset, the pipeline that standardizes them into SQLite, and the read-only
+> query layer over it. Not built: the forecaster, the MCP server, the assistant
+> and the evaluation harness. The table under [Milestones](#milestones) says exactly what is
 > built and what is not, and is accurate at every commit.
 
 ## The problem
@@ -88,7 +88,8 @@ data-quality report          read-only query + forecast functions
 The read-only rule is carried by the connection, not by the prompt and not by
 a tool annotation. `readOnlyHint` is a hint a server declares about itself, so
 a tool that wrote and claimed to be read-only would be believed; a SQLite
-handle opened `mode=ro` fails the write in the driver. The reasoning is in
+handle opened `mode=ro`, with attached databases disabled, fails the write in
+the driver. The reasoning is in
 [ADR-0001](docs/adr/0001-the-agent-reads-and-cannot-write.md).
 
 ## Milestones
@@ -98,7 +99,7 @@ handle opened `mode=ro` fails the write in the driver. The reasoning is in
 | M0 | Foundation: package, CI, decision records, traceability | **built** |
 | M1 | Connectors and synthetic data | **built** |
 | M2 | Standardization and store | **built** |
-| M3 | Read-only query layer | not started |
+| M3 | Read-only query layer | **built** |
 | M4 | Forecasting | not started |
 | M5 | MCP server | not started |
 | M6 | Assistant | not started |
@@ -132,7 +133,7 @@ superseding record, never an edit.
 [`docs/traceability.md`](docs/traceability.md) maps each capability this
 project sets out to demonstrate to the code, tests and documents that show it.
 Rows read `planned` until a passing test or an openable file says otherwise.
-Most of them read `planned` today.
+Several still read `planned` today.
 
 ## The data
 
@@ -179,12 +180,20 @@ For the `bpa` command itself, install the package:
 pip install -e .
 bpa --version
 bpa standardize     # loads fixtures/ into data/portfolio.db
+bpa query cro_scorecard cro="NorthBay Bio"
+bpa query overdue_milestones as_of=2026-11-01
 ```
 
 `bpa standardize` loads 40 studies, 194 milestones and 37 sample counts, and
 lists 13 values it reported rather than guessed.
 [`docs/data-standards.md`](docs/data-standards.md) explains each kind and the
 source convention that would prevent it.
+
+`bpa query` prints one answer as JSON. The questions are `list_studies`,
+`get_study`, `cro_scorecard`, `sample_status`, `overdue_milestones`,
+`portfolio_summary` and `data_quality_report`. Terms such as on time and
+overdue are defined in
+[`specs/m3-query-layer/design.md`](specs/m3-query-layer/design.md#definitions).
 
 ## How this repository is worked
 

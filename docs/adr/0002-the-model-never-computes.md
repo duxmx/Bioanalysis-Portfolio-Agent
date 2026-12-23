@@ -44,7 +44,8 @@ real constraint on design, and a deliberate one.
 
 ## Enforced by
 
-- Planned in M3: aggregation is SQL in the query layer, with its own tests.
+- M3: aggregation is SQL in `query/queries.py`, and
+  `tests/test_query_oversight.py` works out each figure again without it.
 - Planned in M6: the system prompt, and the query log recording every tool
   call behind every answer, so any figure can be traced to the call that
   produced it.
