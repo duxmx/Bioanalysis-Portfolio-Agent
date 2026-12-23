@@ -131,8 +131,10 @@ The commit history is part of the deliverable. A reviewer will read it.
    and **push before writing code**.
 2. One task at a time. Commit at every working checkpoint where tests pass,
    and **push after every commit**. Never batch a milestone into one commit.
-3. Write `results.md`, commit and push, then open the pull request. Leave it
-   for the author to review and merge; do not merge it.
+3. Write `results.md`, commit and push, then open the pull request. The
+   author reviews it. Merge only once the author has approved that pull
+   request, never on your own judgment that the work looks finished, and
+   always with a merge commit so the branch stays visible in the history.
 
 Branch prefixes: `feat/`, `fix/`, `docs/`, `test/`, `refactor/`, `chore/`.
 
