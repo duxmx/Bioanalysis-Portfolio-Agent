@@ -1,6 +1,6 @@
 # M4: Forecasting - Requirements
 
-- **Status:** Agreed
+- **Status:** Shipped (frozen)
 - **Traces to:** CAP-04, CAP-10
 - **Related ADRs:** ADR-0002, ADR-0010
 

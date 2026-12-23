@@ -32,9 +32,11 @@ the price of using the unfinished milestones at all.
 
 ## Enforced by
 
-- Planned in M4: tests on data with a known answer, and a test that changing
-  anything after a cutoff leaves that cutoff's forecasts unchanged.
+- M4: `tests/test_forecast_model.py`, on data with a known answer, including
+  `::test_ignoring_unfinished_work_makes_slips_look_shorter`; and
+  `tests/test_forecast_backtest.py::test_changing_everything_after_a_cutoff_changes_no_forecast`.
 
 ## Known gaps
 
-See `docs/forecasting.md`, from M4.
+See [`docs/forecasting.md`](../forecasting.md#limits). The main one: work that
+is very late is forecast to finish soon, when it may have stalled.

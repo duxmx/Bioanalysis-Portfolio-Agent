@@ -9,8 +9,10 @@
 src/portfolio_agent/forecast/
   history.py    what was known on a date: finished, under way, not yet started
   model.py      the fit and its distribution; standard library only
-  forecast.py   forecast_slip, registered beside the M3 questions
   backtest.py   the monthly cutoffs and scores
+  report.py     the table the document records
+src/portfolio_agent/query/
+  forecasts.py  forecast_slip, beside the M3 questions
 ```
 
 `log(actual days / planned days) = overall + CRO effect + type effect + noise`

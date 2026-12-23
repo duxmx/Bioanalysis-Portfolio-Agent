@@ -139,6 +139,15 @@ def test_the_document_records_exactly_what_the_backtest_prints(loaded, tmp_path,
     assert printed in doc.read_text(encoding="utf-8")
 
 
+def test_the_figures_quoted_in_prose_match_the_backtest(store):
+    """Covers: M4-REQ-04d"""
+    result = run_backtest(store, AS_OF)
+    full = next(s for s in result.scores if s.method == FULL)
+    quoted = f"scoring {full.late_score} against {result.base_late_score}"
+    readme = Path(__file__).parent.parent / "README.md"
+    assert quoted in " ".join(readme.read_text(encoding="utf-8").split())
+
+
 def test_backtest_needs_a_store(tmp_path, capsys):
     """Covers: M4-REQ-04d"""
     assert main(["backtest", "--db", str(tmp_path / "none.db")]) == 1
