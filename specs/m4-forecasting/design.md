@@ -1,0 +1,60 @@
+# M4: Forecasting - Design
+
+- **Status:** Agreed
+- **Implements:** M4-REQ-01 to M4-REQ-04
+
+## Approach
+
+```
+src/portfolio_agent/forecast/
+  history.py    what was known on a date: finished, under way, not yet started
+  model.py      the fit and its distribution; standard library only
+  forecast.py   forecast_slip, registered beside the M3 questions
+  backtest.py   the monthly cutoffs and scores
+```
+
+`log(actual days / planned days) = overall + CRO effect + type effect + noise`
+
+Unfinished work enters as "at least this long" (a censored observation). The
+fit alternates two steps until it settles: fill in each unfinished milestone's
+expected value given that it is at least that long, then re-estimate the effects.
+
+## What is known on a date
+
+| At the cutoff | Used as |
+|---|---|
+| Finished by then | its duration |
+| The earliest unfinished milestone of a study, planned to have started | under way: at least this long so far |
+| Later milestones whose planned start has passed | nothing. They wait on the one before, so their clock has not started |
+| Planned start after the cutoff | **nothing, not even the plan** |
+
+The last row matters. In this data a milestone's planned start is the day the
+one before it actually finished, so reading a later plan would reveal the
+answer.
+
+## Decisions
+
+- **Separate effects,** because 36 of the 47 CRO and type pairs with history
+  have three or fewer finished examples. This replaces the pair ratios first
+  planned. The cost: a CRO slow at one type only is averaged.
+- **Constants, fixed in advance:** each effect is shrunk as if it had 5 more
+  average examples; ranges are the middle 50 per cent; a cutoff needs 20
+  finished milestones.
+- **Delays within a study move together.** One quantile is followed through a
+  study's remaining milestones. It is simple and exact to compute, and gives
+  wider ranges than treating them as independent.
+- **The plan baseline** predicts the planned end, or the cutoff if that has passed.
+
+## Alternatives considered
+
+| Option | Why not |
+|---|---|
+| Ratio per CRO and type pair | Too few examples |
+| Drop unfinished milestones | Learns only from work quick enough to finish |
+| Count them as finishing today | Still too short, and looks like data |
+| A statistics library | A heavy dependency for about 60 lines |
+
+## Verification
+
+`test_forecast_model.py` (REQ-01, 02), `test_forecast_slip.py` (REQ-03),
+`test_forecast_backtest.py` (REQ-04).
