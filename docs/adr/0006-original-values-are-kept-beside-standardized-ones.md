@@ -7,7 +7,7 @@
 ## Context
 
 Standardization is lossy by construction. Three spellings become one CRO ID;
-a date typed into the wrong field moves to the right one; a contradictory
+a date that cannot be right is left out; a contradictory
 status is recorded as contradictory. Each of those is a judgment this code
 made about someone else's record, and each could be wrong.
 
