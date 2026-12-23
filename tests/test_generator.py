@@ -23,6 +23,7 @@ from portfolio_agent.generate import (
     MILESTONES_PER_STUDY,
     PLANTED_CASES,
     PROGRAMS,
+    STATUS_MIX,
     STUDY_COUNT,
     fixtures_match_seed,
     generate,
@@ -67,6 +68,27 @@ def test_regenerating_reproduces_the_committed_fixtures():
         f"{differences} differ from the seed. If the change was intended, run "
         "`bpa generate` and commit the fixtures with the generator change."
     )
+
+
+def test_another_seed_or_size_gives_another_portfolio_of_the_same_shape():
+    """Covers: M4-REQ-04f, ADR-0008"""
+    default, _ = generate()
+    other, _ = generate(9000)
+    larger, _ = generate(9000, 120)
+    assert other != default
+    assert generate(9000)[0] == other
+
+    def statuses(payload):
+        return Counter(p["status"] for p in payload["data"]["projects"] if p["ID"] != "PROJ-9014")
+
+    for payload, scale in ((default, 1), (other, 1), (larger, 3)):
+        counts = statuses(payload)
+        assert counts.total() == 40 * scale
+        # Two planted defects force a study to complete, whatever it was dealt.
+        for status, count in STATUS_MIX:
+            assert abs(counts[status] - count * scale) <= 2
+    with pytest.raises(ValueError, match="multiple of 40"):
+        generate(1, 50)
 
 
 def test_two_runs_of_the_generator_agree():

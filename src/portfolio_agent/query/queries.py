@@ -28,7 +28,7 @@ from portfolio_agent.standardize.mapping import study_key, tidy
 
 GroupBy = Literal["program", "cro", "assay_type"]
 
-_checked = validate_call(config=ConfigDict(arbitrary_types_allowed=True))
+checked = validate_call(config=ConfigDict(arbitrary_types_allowed=True))
 
 _STUDY = """
 SELECT s.study_id, s.program_id, s.phase, s.assay_type, s.therapeutic_area, s.cro_id,
@@ -98,7 +98,7 @@ def _rows(conn: sqlite3.Connection, sql: str, **values: object) -> list[dict[str
     return [dict(row) for row in conn.execute(sql, values)]
 
 
-def _data_date(conn: sqlite3.Connection) -> date:
+def data_date(conn: sqlite3.Connection) -> date:
     """The date the portfolio data describes."""
     row = conn.execute("SELECT as_of FROM current_snapshots WHERE kind = 'portfolio'").fetchone()
     if row is None:
@@ -107,13 +107,13 @@ def _data_date(conn: sqlite3.Connection) -> date:
 
 
 def _measured_at(conn: sqlite3.Connection, asked: date | None) -> date:
-    covered = _data_date(conn)
+    covered = data_date(conn)
     if asked is not None and asked > covered:
         raise DateNotCoveredError(asked.isoformat(), covered.isoformat())
     return asked or covered
 
 
-def _find_cro(conn: sqlite3.Connection, value: str) -> str:
+def find_cro(conn: sqlite3.Connection, value: str) -> str:
     """The ID for a CRO given by ID or known spelling. Never the nearest one."""
     wanted = tidy(value)
     row = conn.execute(
@@ -127,7 +127,7 @@ def _find_cro(conn: sqlite3.Connection, value: str) -> str:
     return row["cro_id"]
 
 
-def _find_study(conn: sqlite3.Connection, value: str) -> str:
+def find_study(conn: sqlite3.Connection, value: str) -> str:
     known = [r["study_id"] for r in conn.execute("SELECT study_id FROM current_studies")]
     study_id = study_key(value)
     if study_id not in known:
@@ -156,7 +156,7 @@ def _check_filter(conn: sqlite3.Connection, name: str, value: str) -> None:
         raise UnknownValueError(name.replace("_", " "), value, known)
 
 
-@_checked
+@checked
 def list_studies(
     conn: sqlite3.Connection,
     *,
@@ -168,7 +168,7 @@ def list_studies(
 ) -> m.StudyList:
     """Studies matching every filter given, or all of them."""
     with one_state(conn):
-        as_of = _data_date(conn)
+        as_of = data_date(conn)
         filters = {"program": program, "phase": phase, "assay_type": assay_type, "status": status}
         for name, value in filters.items():
             if value is not None:
@@ -181,17 +181,17 @@ def list_studies(
             " AND (:status IS NULL OR s.status = :status)"
             " AND (:cro IS NULL OR s.cro_id = :cro) ORDER BY s.study_id",
             **filters,
-            cro=None if cro is None else _find_cro(conn, cro),
+            cro=None if cro is None else find_cro(conn, cro),
         )
     return m.StudyList(as_of=as_of, count=len(found), studies=found)
 
 
-@_checked
+@checked
 def get_study(conn: sqlite3.Connection, study_id: str) -> m.StudyDetail:
     """One study with its milestones and what could not be mapped in it."""
     with one_state(conn):
-        as_of = _data_date(conn)
-        found = _find_study(conn, study_id)
+        as_of = data_date(conn)
+        found = find_study(conn, study_id)
         (study,) = _rows(conn, _STUDY + " WHERE s.study_id = :id", id=found)
         (source,) = _rows(
             conn,
@@ -226,14 +226,14 @@ def _overdue(conn: sqlite3.Connection, as_of: date, cro_id: str | None) -> list[
     return [m.OverdueMilestone(**row) for row in found]
 
 
-@_checked
+@checked
 def overdue_milestones(
     conn: sqlite3.Connection, *, as_of: date | None = None, cro: str | None = None
 ) -> m.OverdueList:
     """Unfinished milestones past their planned end, longest overdue first."""
     with one_state(conn):
         measured = _measured_at(conn, as_of)
-        found = _overdue(conn, measured, None if cro is None else _find_cro(conn, cro))
+        found = _overdue(conn, measured, None if cro is None else find_cro(conn, cro))
     return m.OverdueList(as_of=measured, count=len(found), milestones=found)
 
 
@@ -265,17 +265,17 @@ def _samples(
     )
 
 
-@_checked
+@checked
 def sample_status(
     conn: sqlite3.Connection, *, study_id: str | None = None, cro: str | None = None
 ) -> m.SampleStatus:
     """Sample counts and backlog for a study, a CRO, or everything."""
     with one_state(conn):
-        as_of = _data_date(conn)
+        as_of = data_date(conn)
         totals, records, missing = _samples(
             conn,
-            study_id=None if study_id is None else _find_study(conn, study_id),
-            cro_id=None if cro is None else _find_cro(conn, cro),
+            study_id=None if study_id is None else find_study(conn, study_id),
+            cro_id=None if cro is None else find_cro(conn, cro),
         )
     return m.SampleStatus(
         as_of=as_of,
@@ -286,12 +286,12 @@ def sample_status(
     )
 
 
-@_checked
+@checked
 def cro_scorecard(conn: sqlite3.Connection, cro: str, *, as_of: date | None = None) -> m.Scorecard:
     """Everything an oversight conversation with one CRO would start from."""
     with one_state(conn):
         measured = _measured_at(conn, as_of)
-        cro_id = _find_cro(conn, cro)
+        cro_id = find_cro(conn, cro)
         chosen = {"cro": cro_id, "as_of": measured.isoformat()}
         name = conn.execute(
             "SELECT canonical_name FROM cros WHERE cro_id = ?", (cro_id,)
@@ -355,7 +355,7 @@ _GROUPS: dict[GroupBy, str] = {
 }
 
 
-@_checked
+@checked
 def portfolio_summary(
     conn: sqlite3.Connection, group_by: GroupBy, *, as_of: date | None = None
 ) -> m.Summary:
@@ -412,13 +412,13 @@ def portfolio_summary(
     return m.Summary(as_of=measured, group_by=group_by, studies=studies, rows=rows)
 
 
-@_checked
+@checked
 def data_quality_report(
     conn: sqlite3.Connection, *, snapshot_id: int | None = None
 ) -> m.QualityReport:
     """What standardization could not map, in the newest load or one snapshot."""
     with one_state(conn):
-        as_of = _data_date(conn)
+        as_of = data_date(conn)
         snapshots = _rows(conn, "SELECT snapshot_id FROM current_snapshots ORDER BY snapshot_id")
         chosen = [row["snapshot_id"] for row in snapshots]
         if snapshot_id is not None:
@@ -448,8 +448,8 @@ def data_quality_report(
     )
 
 
-# Every question by name. The command reads this, and so will the MCP server.
-QUERIES: dict[str, Callable[..., m.Result]] = {
+# The questions answered in SQL. The package adds forecast_slip.
+SQL_QUERIES: dict[str, Callable[..., m.Result]] = {
     f.__name__: f
     for f in (
         list_studies,

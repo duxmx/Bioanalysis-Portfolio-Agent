@@ -52,7 +52,7 @@ CAP-nn (capability)
 | CAP-01 | done | `standardize/`, `quality_issues`, `docs/data-standards.md`, `tests/test_standardize_mapping.py`, `tests/test_standardize_pipeline.py` | M2 |
 | CAP-02 | done | `portfolio_summary` by program, CRO or assay type, `list_studies`, `get_study`; `tests/test_query_studies.py`, `tests/test_query_oversight.py` | M1, M3 |
 | CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py` | M3 |
-| CAP-04 | planned | forecaster, baseline, backtest, `docs/forecasting.md` | M4 |
+| CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py` | M4 |
 | CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
 | CAP-06 | planned | Claude Agent SDK assistant, `bpa assistant` | M6 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
@@ -78,3 +78,4 @@ CAP-nn (capability)
 | ADR-0007 | The project runs and is tested with zero credentials | Accepted | M0 |
 | ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 (enforced) |
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |
+| ADR-0010 | Forecasts use shrunken effects and learn from unfinished work | Accepted | M4 (enforced) |

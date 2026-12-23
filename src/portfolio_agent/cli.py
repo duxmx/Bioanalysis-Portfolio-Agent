@@ -152,6 +152,57 @@ def _load_query(parser: argparse.ArgumentParser) -> Runner:
     return run
 
 
+def _load_backtest(parser: argparse.ArgumentParser) -> Runner:
+    """Score past forecasts against what happened (M4)."""
+    parser.add_argument("--db", type=Path, default=Path("data/portfolio.db"), help="the store")
+    parser.add_argument(
+        "--seeds",
+        metavar="FIRST-LAST",
+        help="use newly generated portfolios instead of the store, such as 5000-5029",
+    )
+    parser.add_argument("--studies", type=int, default=40, help="studies in each, with --seeds")
+    parser.add_argument(
+        "--check", type=Path, metavar="FILE", help="fail unless FILE holds exactly this result"
+    )
+
+    def run(args: argparse.Namespace) -> int:
+        import re
+        import sys
+        from contextlib import closing
+
+        from portfolio_agent.forecast.backtest import run_backtest
+        from portfolio_agent.forecast.report import many_portfolios, one_portfolio
+        from portfolio_agent.forecast.validation import run_seeds
+        from portfolio_agent.query import QueryError, open_read_only
+        from portfolio_agent.query.queries import data_date
+
+        if args.seeds:
+            match = re.fullmatch(r"(\d+)-(\d+)", args.seeds)
+            if not match or int(match[1]) > int(match[2]):
+                print(f"expected FIRST-LAST, got {args.seeds!r}", file=sys.stderr)
+                return 2
+            seeds = range(int(match[1]), int(match[2]) + 1)
+            try:
+                text = many_portfolios(seeds, args.studies, run_seeds(seeds, args.studies))
+            except ValueError as exc:
+                print(exc, file=sys.stderr)
+                return 2
+        else:
+            try:
+                with closing(open_read_only(args.db)) as conn:
+                    text = one_portfolio(run_backtest(conn, data_date(conn)))
+            except QueryError as exc:
+                print(exc, file=sys.stderr)
+                return 1
+        print(text)
+        if args.check and text not in args.check.read_text(encoding="utf-8"):
+            print(f"{args.check} does not hold this result", file=sys.stderr)
+            return 1
+        return 0
+
+    return run
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
@@ -168,6 +219,11 @@ SUBCOMMANDS: tuple[Subcommand, ...] = (
         "query",
         "ask the store one question, read-only, and print the answer as JSON",
         _load_query,
+    ),
+    Subcommand(
+        "backtest",
+        "score past forecasts against what happened, beside the plan",
+        _load_backtest,
     ),
 )
 
