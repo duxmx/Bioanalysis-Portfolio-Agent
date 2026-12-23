@@ -75,3 +75,6 @@ jobs:
         run: |
           installed=$(python -c "import portfolio_agent; print(portfolio_agent.__version__)")
           test "$(bpa --version)" = "bpa ${installed}"
+      # Proves the migrations ship in the package, which the suite cannot
+      # show because it runs from src/ (M2-REQ-01c).
+      - run: bpa standardize --fixtures fixtures --db "$RUNNER_TEMP/portfolio.db"

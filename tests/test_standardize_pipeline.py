@@ -7,9 +7,11 @@ their own records check cases the fixtures do not contain.
 from __future__ import annotations
 
 import json
+import re
 import sqlite3
 from collections import Counter
 from datetime import date
+from pathlib import Path
 
 import pytest
 
@@ -337,3 +339,14 @@ def test_a_load_that_fails_leaves_nothing_behind(db, tmp_path, monkeypatch):
         _load(db, tmp_path, [_project()], [_task()], [_sample()])
     for table in ("snapshots", "source_records", "studies", "quality_issues", "cros"):
         assert db.execute(f"SELECT count(*) FROM {table}").fetchone()[0] == 0, table
+
+
+def test_the_standards_document_covers_every_problem_and_its_count(loaded):
+    """The document is a table a reader trusts, so it cannot drift.
+
+    Covers: M2-REQ-07b
+    """
+    doc = Path(__file__).parent.parent / "docs" / "data-standards.md"
+    rows = re.findall(r"^\| `(\w+)` \|.*\| (\d+) \|$", doc.read_text(encoding="utf-8"), re.M)
+    found = Counter(r["problem"] for r in _issues(loaded))
+    assert {name: int(count) for name, count in rows} == {p.value: found[p] for p in Problem}
