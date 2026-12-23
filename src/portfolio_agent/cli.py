@@ -6,9 +6,9 @@ is actually invoked, so ``bpa --version`` never pays for the MCP SDK or the
 Agent SDK, and a missing optional dependency breaks one subcommand instead of
 the whole command (specs/m0-foundation/design.md).
 
-M0 registers none: the surface arrives milestone by milestone
-(``standardize`` in M2, ``query`` in M3, ``forecast`` in M4, ``mcp`` in M5,
-``assistant`` in M6, ``evaluate`` in M7).
+The surface arrives milestone by milestone: ``generate`` in M1,
+``standardize`` in M2, ``query`` in M3, ``forecast`` in M4, ``mcp`` in M5,
+``assistant`` in M6, ``evaluate`` in M7.
 """
 
 from __future__ import annotations
@@ -50,8 +50,40 @@ class Subcommand:
     load: Loader
 
 
-# Populated by later milestones. Order here is the order in --help.
-SUBCOMMANDS: tuple[Subcommand, ...] = ()
+def _load_generate(parser: argparse.ArgumentParser) -> Runner:
+    """Rewrite the committed fixtures from the seed (M1)."""
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="do not write; fail if the fixtures differ from the seed",
+    )
+
+    def run(args: argparse.Namespace) -> int:
+        from portfolio_agent.generate import FIXTURES, fixtures_match_seed, write_fixtures
+
+        if args.check:
+            differences = fixtures_match_seed()
+            if differences:
+                for name in differences:
+                    print(f"{name}: differs from the seed")
+                return 1
+            print("fixtures match the seed")
+            return 0
+        for path in write_fixtures():
+            print(f"wrote {path.relative_to(FIXTURES.parent)}")
+        return 0
+
+    return run
+
+
+# Order here is the order in --help.
+SUBCOMMANDS: tuple[Subcommand, ...] = (
+    Subcommand(
+        "generate",
+        "rewrite the synthetic fixtures from the project's seed",
+        _load_generate,
+    ),
+)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -67,7 +99,10 @@ def build_parser() -> argparse.ArgumentParser:
     # message and exit code rather than argparse's, which differ (M0-REQ-01c).
     commands = parser.add_subparsers(dest="command", metavar="<command>")
     for subcommand in SUBCOMMANDS:
-        commands.add_parser(subcommand.name, help=subcommand.summary)
+        # add_help=False so that `bpa <command> --help` falls through to the
+        # real parser built in main(). This placeholder knows only the name,
+        # so its help would list no flags and be actively misleading.
+        commands.add_parser(subcommand.name, help=subcommand.summary, add_help=False)
     return parser
 
 
@@ -78,7 +113,10 @@ def main(argv: Sequence[str] | None = None) -> int:
     and read the code (tests/test_cli.py).
     """
     parser = build_parser()
-    args = parser.parse_args(argv)
+    # First pass only finds the command. A subcommand's own flags are
+    # unknown here, because build_parser attaches each command's name and
+    # summary without importing it; the second pass below validates them.
+    args, rest = parser.parse_known_args(argv)
 
     if args.command is None:
         # No subcommand: usage on stderr and a non-zero code, because a bare
@@ -92,7 +130,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return 2
 
     chosen = next(s for s in SUBCOMMANDS if s.name == args.command)
-    # Re-parse under the chosen subcommand, now that its arguments are known.
-    parser = build_parser()
-    run = chosen.load(parser)
-    return run(args)
+    # Second pass: the command's loader attaches its arguments, then they are
+    # parsed. Importing the implementation happens here and nowhere earlier.
+    full = argparse.ArgumentParser(prog=f"{PROGRAM} {chosen.name}", description=chosen.summary)
+    run = chosen.load(full)
+    return run(full.parse_args(rest))

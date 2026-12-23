@@ -37,10 +37,13 @@ settleable by opening the file.
 
 ## Enforced by
 
-- Planned in M1: a test that regenerating from the seed reproduces the
-  committed fixtures byte for byte.
-- Planned in M8: the README's non-goals state that all data is synthetic and
-  all CRO names fictional.
+- M1: `tests/test_generator.py::test_regenerating_reproduces_the_committed_fixtures`,
+  `::test_two_runs_of_the_generator_agree`,
+  `::test_writing_fixtures_elsewhere_produces_the_same_bytes`, and
+  `::test_no_real_organization_appears`. `bpa generate --check` runs the same
+  comparison by hand.
+- M0: the README's non-goals state that all data is synthetic and all CRO
+  names fictional; `tests/test_project.py::test_the_readme_states_every_non_goal`.
 
 ## Known gaps
 
