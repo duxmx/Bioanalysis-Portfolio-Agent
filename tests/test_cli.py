@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -172,3 +173,44 @@ def test_standardize_loads_the_store_and_says_what_it_could_not_map(tmp_path, ca
     assert "13 values reported rather than guessed" in output
     assert "1  unmapped_value" in output
     assert store.is_file()
+
+
+@pytest.fixture
+def store_path(loaded, tmp_path):
+    return str(tmp_path / "portfolio.db")
+
+
+def test_query_prints_an_answer_as_json(store_path, capsys):
+    """Covers: M3-REQ-07a"""
+    arguments = ["overdue_milestones", "cro=NorthBay Bio", "as_of=2026-11-01"]
+    assert main(["query", *arguments, "--db", store_path]) == 0
+    answer = json.loads(capsys.readouterr().out)
+    assert answer["as_of"] == "2026-11-01"
+    assert {x["cro_id"] for x in answer["milestones"]} == {"CRO-01"}
+
+
+@pytest.mark.parametrize(
+    ("arguments", "code", "message"),
+    [
+        (["everything"], 2, "portfolio_summary"),
+        (["get_study", "ST-001"], 2, "key=value"),
+        (["get_study"], 2, "study_id"),
+        (["portfolio_summary", "group_by=color"], 2, "group_by"),
+        (["overdue_milestones", "as_of=soon"], 2, "as_of"),
+        (["list_studies", "cro=Nobody"], 1, "Northbay Bioanalytics"),
+    ],
+)
+def test_query_says_what_to_ask_instead(store_path, capsys, arguments, code, message):
+    """Covers: M3-REQ-07a"""
+    assert main(["query", *arguments, "--db", store_path]) == code
+    captured = capsys.readouterr()
+    assert message in captured.err
+    assert captured.out == ""
+
+
+def test_query_does_not_create_a_missing_store(tmp_path, capsys):
+    """Covers: M3-REQ-01b, M3-REQ-07a"""
+    path = tmp_path / "none.db"
+    assert main(["query", "list_studies", "--db", str(path)]) == 1
+    assert "bpa standardize" in capsys.readouterr().err
+    assert not path.exists()

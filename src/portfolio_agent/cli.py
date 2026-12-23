@@ -112,6 +112,46 @@ def _load_standardize(parser: argparse.ArgumentParser) -> Runner:
     return run
 
 
+def _load_query(parser: argparse.ArgumentParser) -> Runner:
+    """Ask the store one question and print the answer as JSON (M3)."""
+    parser.add_argument("name", help="the question, such as overdue_milestones")
+    parser.add_argument(
+        "arguments", nargs="*", metavar="key=value", help="such as cro=CRO-01 as_of=2026-11-01"
+    )
+    parser.add_argument("--db", type=Path, default=Path("data/portfolio.db"), help="the store")
+
+    def run(args: argparse.Namespace) -> int:
+        import sys
+        from contextlib import closing
+
+        from pydantic import ValidationError
+
+        from portfolio_agent.query import QUERIES, QueryError, open_read_only
+
+        if args.name not in QUERIES:
+            print(f"unknown question {args.name!r}; one of: {', '.join(QUERIES)}", file=sys.stderr)
+            return 2
+        malformed = [a for a in args.arguments if "=" not in a]
+        if malformed:
+            print(f"expected key=value, got {malformed[0]!r}", file=sys.stderr)
+            return 2
+        arguments = dict(a.split("=", 1) for a in args.arguments)
+        try:
+            with closing(open_read_only(args.db)) as conn:
+                result = QUERIES[args.name](conn, **arguments)
+        except QueryError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        except ValidationError as exc:
+            for error in exc.errors():
+                print(f"{error['loc'][-1]}: {error['msg']}", file=sys.stderr)
+            return 2
+        print(result.model_dump_json(indent=2))
+        return 0
+
+    return run
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
@@ -123,6 +163,11 @@ SUBCOMMANDS: tuple[Subcommand, ...] = (
         "standardize",
         "load both sources into the store and report what could not be mapped",
         _load_standardize,
+    ),
+    Subcommand(
+        "query",
+        "ask the store one question, read-only, and print the answer as JSON",
+        _load_query,
     ),
 )
 
