@@ -1,6 +1,6 @@
 # M2: Standardization and store - Requirements
 
-- **Status:** Agreed
+- **Status:** Shipped (frozen)
 - **Traces to:** CAP-01, CAP-07, CAP-08
 - **Related ADRs:** ADR-0004, ADR-0005, ADR-0006
 

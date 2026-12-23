@@ -21,7 +21,7 @@ CAP-nn (capability)
 - IDs are permanent. Never renumbered, never reused.
 - A status changes only with evidence: a passing test or a file a reviewer can
   open, named in the Evidence column. `planned` and `partial` are honest
-  states, and most rows below are `planned` because most of the project is
+  states, and many rows below are `planned` because much of the project is
   not built yet.
 - Nothing in the README or the docs claims what the code does not do.
 
@@ -49,14 +49,14 @@ CAP-nn (capability)
 
 | ID | Status | Evidence | Milestone |
 |---|---|---|---|
-| CAP-01 | planned | standardization pipeline, `quality_issues`, `docs/data-standards.md` | M2 |
+| CAP-01 | done | `standardize/`, `quality_issues`, `docs/data-standards.md`, `tests/test_standardize_mapping.py`, `tests/test_standardize_pipeline.py` | M2 |
 | CAP-02 | planned | program and portfolio hierarchy, `portfolio_summary(group_by)` | M1, M3 |
 | CAP-03 | planned | `cro_scorecard`, `overdue_milestones`, sample backlog | M3 |
 | CAP-04 | planned | forecaster, baseline, backtest, `docs/forecasting.md` | M4 |
 | CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
 | CAP-06 | planned | Claude Agent SDK assistant, `bpa assistant` | M6 |
-| CAP-07 | partial | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py` (12 tests over both). The join itself is M2. | M1, M2 |
-| CAP-08 | planned | ADR-0004, ADR-0006, `audit_log`, `query_log`, `source_id` provenance | M2, M6 |
+| CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
+| CAP-08 | partial | ADR-0004, ADR-0006, `audit_log` and its triggers, `source_records`, `tests/test_db_audit.py`. `query_log` is M6. | M2, M6 |
 | CAP-09 | partial | ADR-0001, ADR-0003; read-only connector protocols and the planted injection note. `mode=ro` and the tool tests are M3 and M5. | M1, M3, M5, M7 |
 | CAP-10 | planned | decision-shaped questions with evidence, the weekly oversight brief | M6 |
 | CAP-11 | planned | hand-written SQL in the query layer | M3 |
@@ -72,9 +72,9 @@ CAP-nn (capability)
 | ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3, M5 |
 | ADR-0002 | The model never computes a number | Accepted | M3, M6, M7 |
 | ADR-0003 | Text inside the data is data, never instructions | Accepted | M1 (fixture), M6, M7 |
-| ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2, M6 |
-| ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 |
-| ADR-0006 | Original values are kept beside standardized ones | Accepted | M2 |
+| ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2 (enforced), M6 |
+| ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 (enforced) |
+| ADR-0006 | Original values are kept beside standardized ones | Accepted | M2 (enforced) |
 | ADR-0007 | The project runs and is tested with zero credentials | Accepted | M0 |
 | ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 (enforced) |
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |

@@ -7,11 +7,11 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M1 of 8.** Built: the foundation (package, tests, CI, nine
-> decision records) and both source connectors over a deterministic synthetic
-> dataset. Not built: the standardization pipeline, the database, the query
-> layer, the forecaster, the MCP server, the assistant and the evaluation
-> harness. The table under [Milestones](#milestones) says exactly what is
+> **Status: M2 of 8.** Built: the foundation (package, tests, CI, nine
+> decision records), both source connectors over a deterministic synthetic
+> dataset, and the pipeline that standardizes them into SQLite. Not built: the
+> read-only query layer, the forecaster, the MCP server, the assistant and the
+> evaluation harness. The table under [Milestones](#milestones) says exactly what is
 > built and what is not, and is accurate at every commit.
 
 ## The problem
@@ -97,7 +97,7 @@ handle opened `mode=ro` fails the write in the driver. The reasoning is in
 |---|---|---|
 | M0 | Foundation: package, CI, decision records, traceability | **built** |
 | M1 | Connectors and synthetic data | **built** |
-| M2 | Standardization and store | not started |
+| M2 | Standardization and store | **built** |
 | M3 | Read-only query layer | not started |
 | M4 | Forecasting | not started |
 | M5 | MCP server | not started |
@@ -178,7 +178,13 @@ For the `bpa` command itself, install the package:
 ```bash
 pip install -e .
 bpa --version
+bpa standardize     # loads fixtures/ into data/portfolio.db
 ```
+
+`bpa standardize` loads 40 studies, 194 milestones and 37 sample counts, and
+lists 13 values it reported rather than guessed.
+[`docs/data-standards.md`](docs/data-standards.md) explains each kind and the
+source convention that would prevent it.
 
 ## How this repository is worked
 

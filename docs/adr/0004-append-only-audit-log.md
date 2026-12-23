@@ -43,8 +43,9 @@ practice is supposed to produce.
 
 ## Enforced by
 
-- Planned in M2: `BEFORE UPDATE` and `BEFORE DELETE` triggers in the initial
-  migration, with tests that an update and a delete each raise.
+- M2: `BEFORE UPDATE` and `BEFORE DELETE` triggers in
+  `db/migrations/0001_initial.sql`;
+  `tests/test_db_audit.py::test_an_entry_cannot_be_changed_or_removed`.
 - Planned in M6: the same triggers on `query_log`, with the assistant writing
   one entry per question.
 

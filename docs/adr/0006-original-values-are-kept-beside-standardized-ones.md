@@ -52,9 +52,10 @@ record, which at this scale is nothing.
 
 ## Enforced by
 
-- Planned in M2: `source_id` and `snapshot_id` are `NOT NULL` on the
-  standardized tables; tests that every `quality_issues` row carries the raw
-  value it rejected.
+- M2: every source record is stored in `source_records`, and `record_id` and
+  `snapshot_id` are `NOT NULL` on the standardized tables;
+  `tests/test_standardize_pipeline.py::test_every_row_traces_to_the_record_as_it_arrived`
+  and `::test_a_rejected_record_is_stored_and_reported`.
 - Planned in M8: `docs/adr` and the README state the no-compliance-claim
   position in the same words.
 
