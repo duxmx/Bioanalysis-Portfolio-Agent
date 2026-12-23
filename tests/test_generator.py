@@ -171,6 +171,32 @@ def test_there_are_overdue_milestones_to_find(tasks):
     assert len(overdue) >= 10, f"only {len(overdue)} overdue milestones"
 
 
+def test_nothing_happens_after_the_datasets_own_today(projects, tasks, records):
+    """BUG-001: some milestones were completed, and shipments sent, after AS_OF.
+
+    Covers: M2-REQ-08a
+    """
+    today = AS_OF.isoformat()
+    assert [t["ID"] for t in tasks if (t["actualCompletionDate"] or "") > today] == []
+    assert [p["ID"] for p in projects if (p["actualCompletionDate"] or "") > today] == []
+    assert [r["record_id"] for r in records if (r["last_shipment"] or "") > today[:10]] == []
+    under_way = [t for t in tasks if t["status"] == "INP"]
+    assert under_way
+    assert [t["ID"] for t in under_way if t["plannedStartDate"] > today] == []
+
+
+def test_a_completed_study_ends_with_its_last_milestone(projects, tasks):
+    """Covers: M2-REQ-08a"""
+    ends: dict[str, list[str | None]] = {}
+    for task in tasks:
+        ends.setdefault(task["projectID"], []).append(task["actualCompletionDate"])
+    finished = [p for p in projects if p["actualCompletionDate"] and p["ID"] in ends]
+    assert finished
+    for project in finished:
+        assert None not in ends[project["ID"]], project["ID"]
+        assert project["actualCompletionDate"] == max(ends[project["ID"]]), project["ID"]
+
+
 # Nothing real (ADR-0008) ------------------------------------------------------
 
 
@@ -210,6 +236,9 @@ def test_no_real_organization_appears(projects, raw):
         "calder",
         "orcasound",
         "vantor",
+        # Prefixes real companies use for their own compounds.
+        "abx-",
+        "bnt-",
     )
     found = [name for name in real if name in text]
     assert not found, f"real organization or product named: {found}"

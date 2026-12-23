@@ -161,3 +161,14 @@ def test_a_subcommand_is_not_imported_until_it_is_chosen():
         assert callable(subcommand.load)
         assert subcommand.summary.strip()
     assert "generate" in {s.name for s in SUBCOMMANDS}
+
+
+def test_standardize_loads_the_store_and_says_what_it_could_not_map(tmp_path, capsys):
+    """Covers: M2-REQ-07a"""
+    store = tmp_path / "new" / "portfolio.db"
+    assert main(["standardize", "--db", str(store)]) == 0
+    output = capsys.readouterr().out
+    assert "loaded 40 studies, 194 milestones and 37 sample counts" in output
+    assert "13 values reported rather than guessed" in output
+    assert "1  unmapped_value" in output
+    assert store.is_file()

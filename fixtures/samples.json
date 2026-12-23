@@ -2,7 +2,7 @@
   "note": "Synthetic. A deliberately different shape from the portfolio system.",
   "records": [
     {
-      "last_shipment": "2027-05-07",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0001",
       "samples_analyzed": 31,
       "samples_expected": 70,
@@ -47,7 +47,7 @@
       "tracking_state": "in analysis"
     },
     {
-      "last_shipment": "2027-01-01",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0007",
       "samples_analyzed": 395,
       "samples_expected": 490,
@@ -83,7 +83,7 @@
       "tracking_state": "awaiting shipment"
     },
     {
-      "last_shipment": "2027-04-20",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0011",
       "samples_analyzed": 119,
       "samples_expected": 230,
@@ -128,7 +128,7 @@
       "tracking_state": "received"
     },
     {
-      "last_shipment": "2027-03-30",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0016",
       "samples_analyzed": 170,
       "samples_expected": 260,
@@ -137,7 +137,7 @@
       "tracking_state": "in analysis"
     },
     {
-      "last_shipment": "2027-04-08",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0017",
       "samples_analyzed": 58,
       "samples_expected": 70,
@@ -155,7 +155,7 @@
       "tracking_state": "in transit"
     },
     {
-      "last_shipment": "2027-10-08",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0020",
       "samples_analyzed": 260,
       "samples_expected": 530,
@@ -182,7 +182,7 @@
       "tracking_state": "analysis complete"
     },
     {
-      "last_shipment": "2027-02-09",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0023",
       "samples_analyzed": 239,
       "samples_expected": 480,
@@ -191,7 +191,7 @@
       "tracking_state": "received"
     },
     {
-      "last_shipment": "2027-05-20",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0024",
       "samples_analyzed": 230,
       "samples_expected": 320,
@@ -209,7 +209,7 @@
       "tracking_state": "received"
     },
     {
-      "last_shipment": "2027-02-12",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0026",
       "samples_analyzed": 34,
       "samples_expected": 60,
@@ -227,7 +227,7 @@
       "tracking_state": "analysis complete"
     },
     {
-      "last_shipment": "2027-02-26",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0028",
       "samples_analyzed": 120,
       "samples_expected": 180,
@@ -317,7 +317,7 @@
       "tracking_state": "received"
     },
     {
-      "last_shipment": "2027-06-16",
+      "last_shipment": "2026-12-01",
       "record_id": "SMP-0039",
       "samples_analyzed": 213,
       "samples_expected": 570,

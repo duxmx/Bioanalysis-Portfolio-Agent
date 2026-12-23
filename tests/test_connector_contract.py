@@ -276,6 +276,19 @@ def test_an_unparseable_sample_record_is_rejected_with_a_reason(samples):
     assert batch.rejected[0].source_id == "SMP-0002"
 
 
+def test_every_record_keeps_what_the_source_sent(portfolio, samples, fixtures: Path):
+    """Parsing rewrites dates, so the original travels with the parsed record.
+
+    Covers: M2-REQ-06a, ADR-0006
+    """
+    sent = json.loads((fixtures / "workfront.json").read_text(encoding="utf-8"))["data"]
+    batch = portfolio.source.fetch_portfolio()
+    assert [p.source_record for p in batch.projects] == sent["projects"]
+    assert [t.source_record for t in batch.tasks] == sent["tasks"]
+    counts = json.loads((fixtures / "samples.json").read_text(encoding="utf-8"))["records"]
+    assert [r.source_record for r in samples.source.fetch_samples().records] == counts
+
+
 def test_neither_source_can_write(portfolio, samples):
     """The protocols declare no method that changes anything (ADR-0001).
 

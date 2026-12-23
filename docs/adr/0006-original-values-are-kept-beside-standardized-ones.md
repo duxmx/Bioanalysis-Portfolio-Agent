@@ -7,7 +7,7 @@
 ## Context
 
 Standardization is lossy by construction. Three spellings become one CRO ID;
-a date typed into the wrong field moves to the right one; a contradictory
+a date that cannot be right is left out; a contradictory
 status is recorded as contradictory. Each of those is a judgment this code
 made about someone else's record, and each could be wrong.
 
@@ -32,10 +32,13 @@ meeting a regulatory requirement.
 Every standardized record carries its provenance, and every lossy mapping
 keeps the input:
 
-- Each `studies` and `milestones` row keeps `source_id`, the identifier the
-  source system used, and `snapshot_id`, the load it came from.
-- `cro_aliases` keeps every spelling seen, mapped to its canonical CRO, so
-  the mapping is a readable table rather than a decision buried in code.
+- Each standardized row keeps the identifier the source system used and
+  `snapshot_id`, the load it came from. The identifier is `source_id` in
+  `studies` and `sample_counts`, and `milestone_id` in `milestones`.
+- `cro_aliases` keeps every known spelling, mapped to its canonical CRO, so
+  the mapping is a readable table rather than a decision buried in code. An
+  unknown spelling goes to `quality_issues` instead, and joins the table only
+  when a person adds it.
 - `quality_issues` keeps `raw_value`: the value exactly as it arrived
   (ADR-0005).
 - `snapshots` records when each load happened and how many records it held,
@@ -52,9 +55,10 @@ record, which at this scale is nothing.
 
 ## Enforced by
 
-- Planned in M2: `source_id` and `snapshot_id` are `NOT NULL` on the
-  standardized tables; tests that every `quality_issues` row carries the raw
-  value it rejected.
+- M2: every source record is stored in `source_records`, and `record_id` and
+  `snapshot_id` are `NOT NULL` on the standardized tables;
+  `tests/test_standardize_pipeline.py::test_every_row_traces_to_the_record_as_it_arrived`
+  and `::test_a_rejected_record_is_stored_and_reported`.
 - Planned in M8: `docs/adr` and the README state the no-compliance-claim
   position in the same words.
 

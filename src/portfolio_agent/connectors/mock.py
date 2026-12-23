@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 
 from pydantic import ValidationError
 
@@ -29,6 +29,13 @@ from portfolio_agent.connectors.models import (
     SampleRecord,
 )
 from portfolio_agent.generate import PORTFOLIO_FIXTURE, SAMPLES_FIXTURE
+
+_Record = TypeVar("_Record", PortfolioProject, PortfolioTask, SampleRecord)
+
+
+def _parse(model: type[_Record], raw: dict[str, Any]) -> _Record:
+    """Validate ``raw``, and keep it untouched beside the parsed values."""
+    return model.model_validate(raw).model_copy(update={"source_record": raw})
 
 
 def _reason(error: ValidationError) -> str:
@@ -63,7 +70,7 @@ class MockPortfolioSource:
 
         for raw in data.get("projects", []):
             try:
-                projects.append(PortfolioProject.model_validate(raw))
+                projects.append(_parse(PortfolioProject, raw))
             except ValidationError as error:
                 rejected.append(
                     RejectedRecord(
@@ -72,7 +79,7 @@ class MockPortfolioSource:
                 )
         for raw in data.get("tasks", []):
             try:
-                tasks.append(PortfolioTask.model_validate(raw))
+                tasks.append(_parse(PortfolioTask, raw))
             except ValidationError as error:
                 rejected.append(
                     RejectedRecord(
@@ -97,7 +104,7 @@ class MockSampleTracker:
         rejected: list[RejectedRecord] = []
         for raw in self._payload.get("records", []):
             try:
-                records.append(SampleRecord.model_validate(raw))
+                records.append(_parse(SampleRecord, raw))
             except ValidationError as error:
                 rejected.append(
                     RejectedRecord(

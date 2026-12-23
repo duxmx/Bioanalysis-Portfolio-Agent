@@ -36,6 +36,16 @@ class _Model(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", populate_by_name=True)
 
 
+class _SourceRecord(_Model):
+    """A record that parsed, with the original beside it.
+
+    Parsing rewrites a value (a date string becomes a datetime), so the parsed
+    fields cannot say what the source system actually sent (ADR-0006).
+    """
+
+    source_record: dict[str, object] = Field(default_factory=dict, repr=False)
+
+
 class ProjectStatus(StrEnum):
     """Workfront's built-in project status codes (``ProjectStatusEnum``).
 
@@ -70,7 +80,7 @@ class TaskStatus(StrEnum):
     COMPLETE_PENDING_ISSUES = "CPI"
 
 
-class PortfolioProject(_Model):
+class PortfolioProject(_SourceRecord):
     """One study, as the project-management system holds it.
 
     ``parameter_values`` holds the custom form fields under ``DE:``-prefixed
@@ -91,7 +101,7 @@ class PortfolioProject(_Model):
     parameter_values: dict[str, str | None] = Field(default_factory=dict, alias="parameterValues")
 
 
-class PortfolioTask(_Model):
+class PortfolioTask(_SourceRecord):
     """One milestone within a study.
 
     ``untrusted_note`` is free text someone typed into the source system. It
@@ -111,7 +121,7 @@ class PortfolioTask(_Model):
     untrusted_note: str = Field(default="", alias="description")
 
 
-class SampleRecord(_Model):
+class SampleRecord(_SourceRecord):
     """Per-study sample counts, from the sample-tracking system.
 
     A different shape on purpose: snake_case, its own identifier, and its own

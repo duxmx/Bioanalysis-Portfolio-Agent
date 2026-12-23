@@ -47,9 +47,10 @@ the artifact `docs/data-standards.md` proposes putting at the source instead.
 
 ## Enforced by
 
-- Planned in M2: a test per documented kind of mess, each asserting the
-  expected `quality_issues` row; a test that no CRO alias resolves by
-  similarity.
+- M2: `tests/test_standardize_mapping.py::test_a_near_miss_is_not_matched`, and
+  in `tests/test_standardize_pipeline.py`,
+  `::test_every_planted_case_is_reported_and_nothing_else_is` and
+  `::test_one_defect_gives_one_issue`.
 
 ## Known gaps
 

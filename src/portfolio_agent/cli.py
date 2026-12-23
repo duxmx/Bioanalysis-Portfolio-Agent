@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from pathlib import Path
 
 from portfolio_agent import __version__
 
@@ -76,12 +77,52 @@ def _load_generate(parser: argparse.ArgumentParser) -> Runner:
     return run
 
 
+def _load_standardize(parser: argparse.ArgumentParser) -> Runner:
+    """Load both sources into the store (M2)."""
+    parser.add_argument("--db", type=Path, default=Path("data/portfolio.db"), help="the store")
+    parser.add_argument("--fixtures", type=Path, help="folder holding both source files")
+    parser.add_argument("--actor", default="bpa", help="who the audit log says loaded it")
+
+    def run(args: argparse.Namespace) -> int:
+        from contextlib import closing
+
+        from portfolio_agent.connectors.mock import MockPortfolioSource, MockSampleTracker
+        from portfolio_agent.db import connect
+        from portfolio_agent.generate import AS_OF, FIXTURES
+        from portfolio_agent.standardize import load
+
+        folder = args.fixtures or FIXTURES
+        with closing(connect(args.db)) as conn:
+            result = load(
+                conn,
+                MockPortfolioSource(folder),
+                MockSampleTracker(folder),
+                as_of=AS_OF.date(),
+                actor=args.actor,
+            )
+        print(
+            f"loaded {result.studies} studies, {result.milestones} milestones and "
+            f"{result.sample_counts} sample counts into {args.db}"
+        )
+        print(f"{sum(result.issues.values())} values reported rather than guessed:")
+        for problem, count in sorted(result.issues.items()):
+            print(f"  {count:>3}  {problem}")
+        return 0
+
+    return run
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
         "generate",
         "rewrite the synthetic fixtures from the project's seed",
         _load_generate,
+    ),
+    Subcommand(
+        "standardize",
+        "load both sources into the store and report what could not be mapped",
+        _load_standardize,
     ),
 )
 
