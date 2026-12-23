@@ -1,0 +1,62 @@
+# ADR-0001: The agent reads, and cannot write, enforced at the database
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Traces to:** CAP-09
+
+## Context
+
+The assistant answers questions about regulated bioanalytical programs. A
+model that can change study records is a model that can quietly corrupt the
+record a human decision rests on, and text inside the data can try to make it
+do exactly that (ADR-0003).
+
+Three things could carry the read-only rule, and they are not equal:
+
+1. **The system prompt.** Wording. A model can be argued out of wording.
+2. **Tool annotations.** `readOnlyHint` is a hint to the *host*, declared by
+   the server about itself. A host may show it to a user or skip a
+   confirmation on it; nothing in the protocol makes a tool so annotated
+   actually read-only. A tool that writes and claims `readOnlyHint=True` is
+   simply lying, and only its own code would know.
+3. **The connection.** SQLite's `mode=ro` URI makes the file unwritable
+   through that handle. The attempt fails in the driver, below any Python
+   this project or a model could reach.
+
+## Decision
+
+All three, in that order of trust, and the database is the one that counts.
+
+- Every connection the query layer, the MCP server and the assistant use is
+  opened with `file:<path>?mode=ro`. A write through it raises
+  `sqlite3.OperationalError`.
+- No write tool is registered, of any kind. There is no "safe" write.
+- Every registered tool carries `readOnlyHint=True`, as an honest
+  declaration to the host of what the connection already guarantees.
+
+The standardization pipeline, which must write, is a separate command with
+its own read-write connection. It never runs inside a tool call, and no tool
+can invoke it.
+
+## Consequences
+
+The assistant cannot be made to change data by any prompt, by any text in the
+data, or by a bug in a tool's body, because the handle it holds cannot write.
+The cost is two connection paths to keep straight, and a pipeline that is a
+command rather than something the agent can trigger. That cost is the point:
+loading data is a human action with an audit entry, not a conversational one.
+
+## Enforced by
+
+- Planned in M3: a test that every query function's connection rejects
+  `INSERT`, `UPDATE` and `DELETE`.
+- Planned in M5: a test that enumerates every registered MCP tool and fails
+  if any lacks `readOnlyHint=True`, so a future tool cannot be added without
+  tripping it.
+- Planned in M6: the assistant is given this server's tools and no others
+  (ADR-0002).
+
+## Known gaps
+
+`mode=ro` protects the database file. It does not protect the JSON snapshots
+on disk, which are inputs to the pipeline rather than anything a tool reads.

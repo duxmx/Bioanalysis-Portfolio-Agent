@@ -1,0 +1,9 @@
+# Runtime dependencies. Each one arrives in the commit that first needs it,
+# so the list reads as a history of what the project actually required.
+#
+# M0 needs nothing: the foundation is standard library only. The entries
+# below are expected and will be added by the milestone that imports them.
+#
+#   pydantic       M1, for anything crossing the connector boundary
+#   mcp            M5, the MCP server
+#   claude-agent-sdk   M6, the assistant

@@ -1,0 +1,72 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bioanalysis-portfolio-agent"
+description = "A read-only conversational agent over standardized bioanalytical portfolio data"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+authors = [{ name = "Maddux Taukave-Castro" }]
+# Defined once, in src/portfolio_agent/__init__.py, so the installed
+# distribution and the imported module cannot disagree (M0-REQ-01b).
+dynamic = ["version", "dependencies"]
+
+[project.urls]
+Source = "https://github.com/duxmx/Bioanalysis-Portfolio-Agent"
+
+[project.scripts]
+bpa = "portfolio_agent.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "portfolio_agent.__version__" }
+dependencies = { file = ["requirements.txt"] }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# So the suite runs from a clean clone without an editable install
+# (M0-REQ-02a); the `bpa` command itself still needs the install.
+pythonpath = ["src"]
+addopts = "-q --cov=portfolio_agent --cov-report=term-missing"
+
+[tool.coverage.run]
+branch = true
+source = ["src/portfolio_agent"]
+
+[tool.coverage.report]
+# No threshold on purpose: the definition of done requires tests for new
+# behavior, and a number invites tests written to satisfy the number.
+# See specs/m0-foundation/design.md.
+exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+# Listed explicitly rather than inherited from ruff's defaults, so a ruff
+# upgrade cannot silently change what CI enforces (M0-REQ-02c).
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes
+    "I",        # import order
+    "UP",       # pyupgrade, target 3.11
+    "B",        # bugbear
+    "BLE",      # blind except: catch specific exceptions
+    "C4",       # comprehensions
+    "ISC",      # implicit string concatenation
+    "SIM",      # simplify
+    "PTH",      # use pathlib
+    "RUF",      # ruff-specific
+]
+ignore = [
+    "E501",     # line length is the formatter's job; it leaves long strings alone
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests assert on private helpers and build fixtures that read better long.
+"tests/*" = ["B011"]

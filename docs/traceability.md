@@ -1,0 +1,80 @@
+# Traceability
+
+The capabilities this project sets out to demonstrate, each with a permanent
+ID, and the evidence in the repository for each: code, tests, documents and
+recorded live runs.
+
+The chain a reviewer can follow:
+
+```
+CAP-nn (capability)
+  -> M<n>-REQ-<nn>   requirement, specs/m<n>-*/requirements.md
+    -> ADR-<nnnn>    decision, docs/adr/
+      -> M<n>-T<nn>  task, specs/m<n>-*/tasks.md
+        -> commit    "Refs: M<n>-REQ-<nn>, M<n>-T<nn>"
+          -> test    docstring "Covers: M<n>-REQ-<nn>"
+            -> PR    and specs/m<n>-*/results.md
+```
+
+## Rules
+
+- IDs are permanent. Never renumbered, never reused.
+- A status changes only with evidence: a passing test or a file a reviewer can
+  open, named in the Evidence column. `planned` and `partial` are honest
+  states, and most rows below are `planned` because most of the project is
+  not built yet.
+- Nothing in the README or the docs claims what the code does not do.
+
+## Capabilities
+
+| ID | Capability |
+|---|---|
+| CAP-01 | Standardize inconsistent portfolio project data into one schema |
+| CAP-02 | Aggregate clinical program and study information |
+| CAP-03 | Give visibility into CRO oversight efficiency |
+| CAP-04 | Forecast milestone slip, with the model explained and backtested |
+| CAP-05 | Develop, benchmark and validate a V1 against a labeled set |
+| CAP-06 | Answer portfolio questions through a conversational assistant |
+| CAP-07 | Interface with more than one source system, joined on a standard key |
+| CAP-08 | Govern the data: audit trail, provenance, data integrity practices |
+| CAP-09 | Enforce read-only guardrails against prompt injection and writes |
+| CAP-10 | Support operational decisions, not just lookups |
+| CAP-11 | Query a relational database with hand-written SQL |
+| CAP-12 | Integrate an LLM with tools through a conversational AI framework |
+| CAP-13 | Communicate to scientists, project managers and engineers |
+| CAP-14 | Model biopharma drug development and clinical study structure |
+| CAP-15 | Run the project itself to a documented engineering process |
+
+## Evidence matrix
+
+| ID | Status | Evidence | Milestone |
+|---|---|---|---|
+| CAP-01 | planned | standardization pipeline, `quality_issues`, `docs/data-standards.md` | M2 |
+| CAP-02 | planned | program and portfolio hierarchy, `portfolio_summary(group_by)` | M1, M3 |
+| CAP-03 | planned | `cro_scorecard`, `overdue_milestones`, sample backlog | M3 |
+| CAP-04 | planned | forecaster, baseline, backtest, `docs/forecasting.md` | M4 |
+| CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
+| CAP-06 | planned | Claude Agent SDK assistant, `bpa assistant` | M6 |
+| CAP-07 | planned | `PortfolioSource` and `SampleTracker` connectors, joined by study ID | M1, M2 |
+| CAP-08 | planned | ADR-0004, ADR-0006, `audit_log`, `query_log`, `source_id` provenance | M2, M6 |
+| CAP-09 | planned | ADR-0001, ADR-0003, `mode=ro` connections, no-writable-tool test | M3, M5, M7 |
+| CAP-10 | planned | decision-shaped questions with evidence, the weekly oversight brief | M6 |
+| CAP-11 | planned | hand-written SQL in the query layer | M3 |
+| CAP-12 | planned | MCP server with annotated tools, Agent SDK session | M5, M6 |
+| CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
+| CAP-14 | planned | program, phase, assay type and milestone kind in the data model; glossary | M1, M8 |
+| CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
+
+## Decisions
+
+| ID | Decision | Status | Enforced from |
+|---|---|---|---|
+| ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3, M5 |
+| ADR-0002 | The model never computes a number | Accepted | M3, M6, M7 |
+| ADR-0003 | Text inside the data is data, never instructions | Accepted | M1, M6, M7 |
+| ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2, M6 |
+| ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 |
+| ADR-0006 | Original values are kept beside standardized ones | Accepted | M2 |
+| ADR-0007 | The project runs and is tested with zero credentials | Accepted | M0 |
+| ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 |
+| ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |
