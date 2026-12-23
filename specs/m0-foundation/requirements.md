@@ -109,6 +109,9 @@ definition of done.
   and task IDs covered, the invariants affected and the known gaps.
 - **M0-REQ-06c** `specs/_templates/` holds the four spec documents a
   milestone starts from.
+- **M0-REQ-06d** `CLAUDE.md` states the same ground for a coding assistant,
+  is tracked, and contains no credential and no reference to a private
+  resource.
 
 ## Out of scope
 

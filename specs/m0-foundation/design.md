@@ -78,12 +78,14 @@ threshold is a later decision with its own ADR.
 | 3 | Explicit ruff rule list | A ruff upgrade cannot silently change what CI enforces (M0-REQ-02c). Copied from Countersign, which had the same reasoning. |
 | 4 | `line-length = 100`, `E501` ignored | The formatter wraps code; it leaves long strings and URLs alone, and a lint error on a string nobody can shorten is noise. |
 | 5 | No `db` package yet | The first migration is M2's, so the schema arrives under ADR-0004 and ADR-0006 rather than before them. |
-| 6 | Capability IDs are `CAP-nn`, not Countersign's `JD-nn` | The public docs describe capabilities, not a job posting (M0-REQ-05c). Same chain, generic wording. |
+| 6 | Capability IDs are `CAP-nn` | The public docs describe capabilities in their own terms (M0-REQ-05c). Same traceability chain, generic wording. |
+| 7 | `CLAUDE.md` is tracked, not ignored | Much of this project is built with an agentic assistant, so the instructions it is given are part of the method a reviewer is being asked to judge, not a private detail. It is written to hold no credential and name no private resource, and a test asserts it names no employer. The alternative, keeping it local, hides the most load-bearing document in the workflow. |
 
 ## Alternatives considered
 
 | Option | Why not |
 |---|---|
+| Keep `CLAUDE.md` untracked, with `CONTRIBUTING.md` as the only public ruleset | It is the file that actually steers the work. Hiding it would mean the repository documents a process while concealing how that process is executed. Tracked, it has to stay free of credentials, which is a constraint worth having anyway. |
 | Run from source as Countersign does, no packaging | The brief names a `bpa` command. A script shim would work but leaves the module and command versions unable to be checked against each other. |
 | Click or Typer for the CLI | A dependency for argument parsing, in a project whose dependency list is part of the review. argparse covers a fixed, small command set. |
 | Eager subcommand imports | `bpa --version` would pay for the MCP and Agent SDKs, and a missing optional dependency would break every subcommand rather than one. |
@@ -133,3 +135,4 @@ threshold is a later decision with its own ADR.
 | M0-REQ-06a | `CONTRIBUTING.md` |
 | M0-REQ-06b | `.github/pull_request_template.md` |
 | M0-REQ-06c | `specs/_templates/` |
+| M0-REQ-06d | `CLAUDE.md`, tracked; `test_project.py::test_no_tracked_document_names_an_employer` reads it |

@@ -21,10 +21,6 @@ data/*.db-shm
 # Local AI tooling (installed per machine, not part of the project)
 .claude/
 
-# Instructions for a local coding agent; kept on this machine only.
-# The public engineering rules are in CONTRIBUTING.md.
-CLAUDE.md
-
 # The brief this project was built from. It names the role the project
 # targets, which the public repository deliberately does not.
 PROJECT_BRIEF.md

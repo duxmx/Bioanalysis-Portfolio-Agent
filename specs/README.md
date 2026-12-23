@@ -35,7 +35,7 @@ specs/
 | Requirement | `M<n>-REQ-<nn>` | `M2-REQ-03` | `requirements.md` |
 | Acceptance criterion | `M<n>-REQ-<nn><letter>` | `M2-REQ-03a` | `requirements.md` |
 | Task | `M<n>-T<nn>` | `M2-T04` | `tasks.md` |
-| Decision | `ADR-<nnnn>` | `ADR-0010` | `docs/adr/` |
+| Decision | `ADR-<nnnn>` | `ADR-0004` | `docs/adr/` |
 | Bug | `BUG-<nnn>` | `BUG-001` | GitHub issue title |
 
 IDs are permanent: never renumbered, never reused.
