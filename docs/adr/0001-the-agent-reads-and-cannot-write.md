@@ -55,9 +55,10 @@ loading data is a human action with an audit entry, not a conversational one.
 - M3: `query/connection.py`;
   `tests/test_query_connection.py::test_a_write_through_the_query_connection_fails`
   and `::test_no_other_file_can_be_opened_for_writing`.
-- Planned in M5: a test that enumerates every registered MCP tool and fails
-  if any lacks `readOnlyHint=True`, so a future tool cannot be added without
-  tripping it.
+- M5: `mcp/server.py`; `tests/test_mcp_server.py::test_every_registered_tool_is_read_only`
+  lists every registered tool and fails if one lacks `readOnlyHint=True`, and
+  `::test_a_tool_that_tried_to_write_would_fail` shows the connection refuses a
+  write from inside each one.
 - Planned in M6: the assistant is given this server's tools and no others
   (ADR-0002).
 
