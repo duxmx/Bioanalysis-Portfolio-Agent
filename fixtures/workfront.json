@@ -5,7 +5,7 @@
       {
         "ID": "PROJ-0001",
         "actualCompletionDate": null,
-        "name": "ABX-1100 Phase 1 PK bioanalysis (ST-001)",
+        "name": "QXV-1100 Phase 1 PK bioanalysis (ST-001)",
         "parameterValues": {
           "DE:Assay Type": "PK",
           "DE:CRO": "northbay bioanalytics inc.",
@@ -23,7 +23,7 @@
       {
         "ID": "PROJ-0002",
         "actualCompletionDate": "2025-08-20T00:00:00+00:00",
-        "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-002)",
+        "name": "QXV-2040 Phase 2 ADA bioanalysis (ST-002)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "Dunmarrow Pharma Services",
@@ -41,7 +41,7 @@
       {
         "ID": "PROJ-0003",
         "actualCompletionDate": null,
-        "name": "BNT-3310 Phase 2b Biomarker bioanalysis (ST-003)",
+        "name": "VQJ-3310 Phase 2b Biomarker bioanalysis (ST-003)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
           "DE:CRO": "MERETON LABORATORIES",
@@ -113,7 +113,7 @@
       {
         "ID": "PROJ-0007",
         "actualCompletionDate": null,
-        "name": "ABX-1100 Phase 3 PK bioanalysis (ST-007)",
+        "name": "QXV-1100 Phase 3 PK bioanalysis (ST-007)",
         "parameterValues": {
           "DE:Assay Type": "PK",
           "DE:CRO": "Brackwen Biometrics",
@@ -131,7 +131,7 @@
       {
         "ID": "PROJ-0008",
         "actualCompletionDate": null,
-        "name": "ABX-2040 Phase 1 ADA bioanalysis (ST-008)",
+        "name": "QXV-2040 Phase 1 ADA bioanalysis (ST-008)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "Quillon Bioanalysis Ltd",
@@ -149,7 +149,7 @@
       {
         "ID": "PROJ-0009",
         "actualCompletionDate": null,
-        "name": "BNT-3310 Phase 2b Biomarker bioanalysis (ST-009)",
+        "name": "VQJ-3310 Phase 2b Biomarker bioanalysis (ST-009)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
           "DE:CRO": "Northbay Bioanalytics",
@@ -221,7 +221,7 @@
       {
         "ID": "PROJ-0013",
         "actualCompletionDate": null,
-        "name": "ABX-1100 Phase 1 PK bioanalysis (ST-013)",
+        "name": "QXV-1100 Phase 1 PK bioanalysis (ST-013)",
         "parameterValues": {
           "DE:Assay Type": "PK",
           "DE:CRO": "Pinehurst Bioassay Group",
@@ -239,7 +239,7 @@
       {
         "ID": "PROJ-0014",
         "actualCompletionDate": "2025-05-05T00:00:00+00:00",
-        "name": "ABX-2040 Phase 1 ADA bioanalysis (ST-014)",
+        "name": "QXV-2040 Phase 1 ADA bioanalysis (ST-014)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "Torvane Clinical Labs",
@@ -257,7 +257,7 @@
       {
         "ID": "PROJ-0015",
         "actualCompletionDate": "2025-08-03T00:00:00+00:00",
-        "name": "BNT-3310 Phase 2b Biomarker bioanalysis (ST-015)",
+        "name": "VQJ-3310 Phase 2b Biomarker bioanalysis (ST-015)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
           "DE:CRO": "Brackwen Biometrics",
@@ -329,7 +329,7 @@
       {
         "ID": "PROJ-0019",
         "actualCompletionDate": null,
-        "name": "ABX-1100 Phase 2b PK bioanalysis (ST-019)",
+        "name": "QXV-1100 Phase 2b PK bioanalysis (ST-019)",
         "parameterValues": {
           "DE:Assay Type": "PK",
           "DE:CRO": "Mereton Laboratories",
@@ -347,7 +347,7 @@
       {
         "ID": "PROJ-0020",
         "actualCompletionDate": null,
-        "name": "ABX-2040 Phase 2b ADA bioanalysis (ST-020)",
+        "name": "QXV-2040 Phase 2b ADA bioanalysis (ST-020)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "Ostrelby Analytical",
@@ -365,7 +365,7 @@
       {
         "ID": "PROJ-0021",
         "actualCompletionDate": "2026-08-14T00:00:00+00:00",
-        "name": "BNT-3310 Phase 1b Biomarker bioanalysis (ST-021)",
+        "name": "VQJ-3310 Phase 1b Biomarker bioanalysis (ST-021)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
           "DE:CRO": "Pinehurst Bioassay Group",
@@ -437,7 +437,7 @@
       {
         "ID": "PROJ-0025",
         "actualCompletionDate": "2025-08-15T00:00:00+00:00",
-        "name": "ABX-1100 Phase 3 PK bioanalysis (ST-025)",
+        "name": "QXV-1100 Phase 3 PK bioanalysis (ST-025)",
         "parameterValues": {
           "DE:Assay Type": "PK",
           "DE:CRO": "Northbay Bioanalytics",
@@ -455,7 +455,7 @@
       {
         "ID": "PROJ-0026",
         "actualCompletionDate": null,
-        "name": "ABX-2040 Phase 1b ADA bioanalysis (ST-026)",
+        "name": "QXV-2040 Phase 1b ADA bioanalysis (ST-026)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "Dunmarrow Pharma Services",
@@ -473,7 +473,7 @@
       {
         "ID": "PROJ-0027",
         "actualCompletionDate": null,
-        "name": "BNT-3310 Phase 2b Biomarker bioanalysis (ST-027)",
+        "name": "VQJ-3310 Phase 2b Biomarker bioanalysis (ST-027)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
           "DE:CRO": "Mereton Laboratories",
@@ -545,7 +545,7 @@
       {
         "ID": "PROJ-0031",
         "actualCompletionDate": "2026-01-06T00:00:00+00:00",
-        "name": "ABX-1100 Phase 1b PK bioanalysis (ST-031)",
+        "name": "QXV-1100 Phase 1b PK bioanalysis (ST-031)",
         "parameterValues": {
           "DE:Assay Type": "PK",
           "DE:CRO": "Brackwen Biometrics",
@@ -563,7 +563,7 @@
       {
         "ID": "PROJ-0032",
         "actualCompletionDate": "2026-01-04T00:00:00+00:00",
-        "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-032)",
+        "name": "QXV-2040 Phase 2 ADA bioanalysis (ST-032)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "Quillon Bioanalysis",
@@ -581,7 +581,7 @@
       {
         "ID": "PROJ-0033",
         "actualCompletionDate": "2025-11-09T00:00:00+00:00",
-        "name": "BNT-3310 Phase 3 Biomarker bioanalysis (ST-033)",
+        "name": "VQJ-3310 Phase 3 Biomarker bioanalysis (ST-033)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
           "DE:CRO": "northbay bioanalytics inc.",
@@ -653,7 +653,7 @@
       {
         "ID": "PROJ-0037",
         "actualCompletionDate": null,
-        "name": "ABX-1100 Phase 1 PK bioanalysis (ST-037)",
+        "name": "QXV-1100 Phase 1 PK bioanalysis (ST-037)",
         "parameterValues": {
           "DE:Assay Type": "PK",
           "DE:CRO": "Pinehurst Bioassay",
@@ -671,7 +671,7 @@
       {
         "ID": "PROJ-0038",
         "actualCompletionDate": "2025-10-23T00:00:00+00:00",
-        "name": "ABX-2040 Phase 2 ADA bioanalysis (ST-038)",
+        "name": "QXV-2040 Phase 2 ADA bioanalysis (ST-038)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "Torvane Clinical Labs",
@@ -689,7 +689,7 @@
       {
         "ID": "PROJ-0039",
         "actualCompletionDate": null,
-        "name": "BNT-3310 Phase 1b Biomarker bioanalysis (ST-039)",
+        "name": "VQJ-3310 Phase 1b Biomarker bioanalysis (ST-039)",
         "parameterValues": {
           "DE:Assay Type": "Biomarker",
           "DE:CRO": "Brackwen Biometrics",
@@ -725,7 +725,7 @@
       {
         "ID": "PROJ-9014",
         "actualCompletionDate": "2025-05-05T00:00:00+00:00",
-        "name": "ABX-2040 Phase 1 ADA bioanalysis (ST-014)",
+        "name": "QXV-2040 Phase 1 ADA bioanalysis (ST-014)",
         "parameterValues": {
           "DE:Assay Type": "ADA",
           "DE:CRO": "NorthBay Bio",

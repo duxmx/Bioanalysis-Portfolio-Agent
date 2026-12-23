@@ -236,6 +236,9 @@ def test_no_real_organization_appears(projects, raw):
         "calder",
         "orcasound",
         "vantor",
+        # Prefixes real companies use for their own compounds.
+        "abx-",
+        "bnt-",
     )
     found = [name for name in real if name in text]
     assert not found, f"real organization or product named: {found}"

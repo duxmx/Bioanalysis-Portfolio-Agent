@@ -120,9 +120,9 @@ CROS: tuple[Cro, ...] = (
 
 # Six clinical programs, each a made-up therapeutic area and molecule code.
 PROGRAMS: tuple[tuple[str, str, str], ...] = (
-    ("PRG-01", "ABX-1100", "Oncology"),
-    ("PRG-02", "ABX-2040", "Immunology"),
-    ("PRG-03", "BNT-3310", "Neurology"),
+    ("PRG-01", "QXV-1100", "Oncology"),
+    ("PRG-02", "QXV-2040", "Immunology"),
+    ("PRG-03", "VQJ-3310", "Neurology"),
     ("PRG-04", "CVX-4120", "Cardiovascular"),
     ("PRG-05", "DRM-5250", "Dermatology"),
     ("PRG-06", "MTB-6080", "Metabolic"),
