@@ -17,7 +17,7 @@ src/portfolio_agent/
   cli.py             argparse parser, subcommand registry, main()
 tests/
   test_package.py    version, imports, layout
-  test_cli.py        the command's behaviour and exit codes
+  test_cli.py        the command's behavior and exit codes
   test_project.py    the repository's own invariants (CI, ADR citations)
 ```
 
@@ -65,7 +65,7 @@ traceability argument rests on them resolving.
 
 `pytest-cov`, reported as a terminal summary with missing lines, with no
 minimum threshold. A threshold invites writing tests to satisfy a number;
-the definition of done already requires tests for new behaviour, and a
+the definition of done already requires tests for new behavior, and a
 reviewer can read the report. If coverage becomes something to argue about, a
 threshold is a later decision with its own ADR.
 
@@ -92,7 +92,7 @@ threshold is a later decision with its own ADR.
 | Hatchling or Poetry | setuptools reads `__version__` from the package with no plugin and no extra concepts. Nothing here needs more. |
 | A coverage threshold in CI | Encourages tests written for the number. The definition of done covers the intent; the report covers the visibility. |
 | Write the ADRs as each milestone needs them | They would then describe decisions already taken in code. ADR-0001 and ADR-0004 have to constrain M2's schema and M3's connections, so they precede both. |
-| Commit M0 straight to `main` | The branch discipline is part of the deliverable (ADR-0009), so it starts at M0. `main` gets a bootstrap commit (licence, ignore list, line endings) and M0 arrives by pull request like every milestone after it. |
+| Commit M0 straight to `main` | The branch discipline is part of the deliverable (ADR-0009), so it starts at M0. `main` gets a bootstrap commit (license, ignore list, line endings) and M0 arrives by pull request like every milestone after it. |
 
 ## Risks and open questions
 

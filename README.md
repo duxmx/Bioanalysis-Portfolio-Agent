@@ -2,9 +2,9 @@
 
 A governed, read-only LLM agent that standardizes Workfront-shaped study data
 and answers portfolio and CRO-oversight questions, with every answer traceable
-to the data and measured against a labelled benchmark.
+to the data and measured against a labeled benchmark.
 
-**All data in this repository is synthetic.** Every study, programme, CRO,
+**All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
 > **Status: M0 of 8.** The foundation is built: package, tests, CI, and the
@@ -17,7 +17,7 @@ person and date is invented, and every CRO name is fictional.
 
 Bioanalytical groups run much of their regulated work (pharmacokinetic,
 immunogenicity and biomarker assays) through contract research organizations,
-and track each clinical programme and study in a portfolio management system.
+and track each clinical program and study in a portfolio management system.
 Two problems recur:
 
 - **The portfolio data is inconsistent.** The same CRO is spelled three ways,
@@ -38,7 +38,7 @@ Two problems recur:
    ([ADR-0002](docs/adr/0002-the-model-never-computes.md)).
 3. **Forecasts** which milestones are likely to slip, with a simple
    statistical model that is backtested against a baseline and explained.
-4. **Benchmarks and validates** the agent on a labelled question set before
+4. **Benchmarks and validates** the agent on a labeled question set before
    anyone relies on it, including refusal and prompt-injection cases.
 
 ## Non-goals
@@ -78,7 +78,7 @@ data-quality report          read-only query + forecast functions
                                       │
                      Claude Agent SDK assistant (no built-in tools)
                                       │
-                         evaluation harness (labelled questions)
+                         evaluation harness (labeled questions)
 ```
 
 The read-only rule is carried by the connection, not by the prompt and not by
@@ -165,9 +165,9 @@ it is given are part of the method rather than a private detail.
 Architecture patterns reused from my [Countersign](https://github.com/duxmx)
 project: the connector protocol with a mock and shared contract tests, the
 append-only audit log enforced by database triggers, the MCP tool surface, the
-Agent SDK restrictions, the evaluation-on-a-labelled-set approach, and the
+Agent SDK restrictions, the evaluation-on-a-labeled-set approach, and the
 plan-first spec workflow. Countersign itself is only read here, never changed.
 
-## Licence
+## License
 
 [MIT](LICENSE).

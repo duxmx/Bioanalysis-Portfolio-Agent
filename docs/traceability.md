@@ -30,10 +30,10 @@ CAP-nn (capability)
 | ID | Capability |
 |---|---|
 | CAP-01 | Standardize inconsistent portfolio project data into one schema |
-| CAP-02 | Aggregate clinical programme and study information |
+| CAP-02 | Aggregate clinical program and study information |
 | CAP-03 | Give visibility into CRO oversight efficiency |
 | CAP-04 | Forecast milestone slip, with the model explained and backtested |
-| CAP-05 | Develop, benchmark and validate a V1 against a labelled set |
+| CAP-05 | Develop, benchmark and validate a V1 against a labeled set |
 | CAP-06 | Answer portfolio questions through a conversational assistant |
 | CAP-07 | Interface with more than one source system, joined on a standard key |
 | CAP-08 | Govern the data: audit trail, provenance, data integrity practices |
@@ -50,7 +50,7 @@ CAP-nn (capability)
 | ID | Status | Evidence | Milestone |
 |---|---|---|---|
 | CAP-01 | planned | standardization pipeline, `quality_issues`, `docs/data-standards.md` | M2 |
-| CAP-02 | planned | programme and portfolio hierarchy, `portfolio_summary(group_by)` | M1, M3 |
+| CAP-02 | planned | program and portfolio hierarchy, `portfolio_summary(group_by)` | M1, M3 |
 | CAP-03 | planned | `cro_scorecard`, `overdue_milestones`, sample backlog | M3 |
 | CAP-04 | planned | forecaster, baseline, backtest, `docs/forecasting.md` | M4 |
 | CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
@@ -62,7 +62,7 @@ CAP-nn (capability)
 | CAP-11 | planned | hand-written SQL in the query layer | M3 |
 | CAP-12 | planned | MCP server with annotated tools, Agent SDK session | M5, M6 |
 | CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
-| CAP-14 | planned | programme, phase, assay type and milestone kind in the data model; glossary | M1, M8 |
+| CAP-14 | planned | program, phase, assay type and milestone kind in the data model; glossary | M1, M8 |
 | CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
 
 ## Decisions

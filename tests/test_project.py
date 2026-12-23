@@ -236,3 +236,70 @@ def test_the_assistant_instructions_are_tracked_and_hold_no_credential():
     )
     found = secret.search(text)
     assert found is None, f"CLAUDE.md appears to hold a credential: {found.group(0)!r}"
+
+
+# British spellings and their US forms. The audience is a US team
+# (CONTRIBUTING.md), and seven milestones of documents are still to be
+# written, so the rule is a test rather than a habit.
+BRITISH_SPELLINGS = {
+    "programme": "program",
+    "labelled": "labeled",
+    "labelling": "labeling",
+    "behaviour": "behavior",
+    "judgement": "judgment",
+    "analyse": "analyze",
+    "licence": "license",
+    "centre": "center",
+    "modelling": "modeling",
+    "organise": "organize",
+    "recognise": "recognize",
+    "prioritise": "prioritize",
+    "summarise": "summarize",
+    "normalise": "normalize",
+    "authorise": "authorize",
+    "defence": "defense",
+    "artefact": "artifact",
+    "catalogue": "catalog",
+    "whilst": "while",
+    "amongst": "among",
+    "learnt": "learned",
+    "cancelled": "canceled",
+    "fulfil": "fulfill",
+    "favour": "favor",
+    "colour": "color",
+    "honour": "honor",
+    "rigour": "rigor",
+    "practise": "practice",
+}
+
+# The MIT text is quoted verbatim and is not ours to re-spell.
+SPELLING_EXEMPT = frozenset({"LICENSE"})
+
+
+def _tracked_text_files() -> list[Path]:
+    """Every tracked document and source file, found without calling git."""
+    found: list[Path] = []
+    for pattern in ("*.md", "docs/**/*.md", "specs/**/*.md", "src/**/*.py", "tests/**/*.py"):
+        found += [p for p in REPOSITORY.glob(pattern) if p.is_file()]
+    found += [REPOSITORY / "pyproject.toml", REPOSITORY / ".github" / "workflows" / "ci.yml"]
+    return sorted({p for p in found if p.is_file()})
+
+
+def test_the_repository_uses_us_spelling():
+    """No British spelling in any tracked document, comment or identifier.
+
+    Covers: M0-REQ-05c
+    """
+    pattern = re.compile(rf"\b({'|'.join(BRITISH_SPELLINGS)})\b", re.IGNORECASE)
+    offenders: dict[str, list[str]] = {}
+    for path in _tracked_text_files():
+        if path.name in SPELLING_EXEMPT:
+            continue
+        # This test names the British forms in order to look for them.
+        if path.name == Path(__file__).name:
+            continue
+        for found in pattern.findall(path.read_text(encoding="utf-8")):
+            word = found.lower()
+            entry = f"{path.relative_to(REPOSITORY)}: {found} -> {BRITISH_SPELLINGS[word]}"
+            offenders.setdefault(word, []).append(entry)
+    assert not offenders, f"British spellings found: {offenders}"

@@ -39,7 +39,7 @@ source = ["src/portfolio_agent"]
 
 [tool.coverage.report]
 # No threshold on purpose: the definition of done requires tests for new
-# behaviour, and a number invites tests written to satisfy the number.
+# behavior, and a number invites tests written to satisfy the number.
 # See specs/m0-foundation/design.md.
 exclude_also = ["if TYPE_CHECKING:", "raise NotImplementedError"]
 

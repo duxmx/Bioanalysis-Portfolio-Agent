@@ -126,7 +126,7 @@ definition of done.
 
 ## Invariants touched
 
-M0 writes ADR-0001 to ADR-0009 and breaks none of them, having no behaviour
+M0 writes ADR-0001 to ADR-0009 and breaks none of them, having no behavior
 to break them with. Two are load-bearing on this milestone's own output:
 
 - **ADR-0007 (zero credentials)** is established here. The CI workflow

@@ -54,5 +54,5 @@ the artifact `docs/data-standards.md` proposes putting at the source instead.
 ## Known gaps
 
 The alias table is built from the known variants in the fixtures. Real input
-would contain spellings nobody anticipated, which is the behaviour this ADR
+would contain spellings nobody anticipated, which is the behavior this ADR
 is designed for: they become issues, not wrong answers.

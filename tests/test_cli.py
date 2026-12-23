@@ -1,4 +1,4 @@
-"""The ``bpa`` command's behaviour and exit codes."""
+"""The ``bpa`` command's behavior and exit codes."""
 
 from __future__ import annotations
 

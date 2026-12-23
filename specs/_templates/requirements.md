@@ -12,7 +12,7 @@ What is missing and why it matters. Name the capability it serves.
 
 ### M<n>-REQ-01: <short name>
 
-WHEN <trigger> THE SYSTEM SHALL <behaviour>.
+WHEN <trigger> THE SYSTEM SHALL <behavior>.
 
 - **M<n>-REQ-01a** <acceptance criterion a test can check>
 

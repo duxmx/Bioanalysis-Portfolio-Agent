@@ -9,7 +9,7 @@ experiment, keep the log, then write the analysis.
 | 1. Plan (the hypothesis) | `requirements.md`, `design.md`, `tasks.md` | `docs(specs): plan M<n> ...`, pushed **before any code** |
 | 2. Build (the experiment) | code and tests, one task at a time | one or more commits per task, pushed after each |
 | 3. Log | test output and the CI run for every push | automatic |
-| 4. Analyse | `results.md`: what matched the plan, what did not, what changed and why | `docs(specs): record M<n> results`, then the pull request |
+| 4. Analyze | `results.md`: what matched the plan, what did not, what changed and why | `docs(specs): record M<n> results`, then the pull request |
 
 Pushing the plan first means the history shows what was intended before it
 shows what was built, so drift between the two is visible rather than quietly
@@ -50,7 +50,7 @@ feat(store): record every value standardization could not map
 Refs: M2-REQ-05, M2-T07
 ```
 
-Tests are named for the behaviour they show, and their docstring carries a
+Tests are named for the behavior they show, and their docstring carries a
 `Covers:` line:
 
 ```python

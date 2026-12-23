@@ -79,7 +79,7 @@ history is not enough.
 ## Tests
 
 - Every bug fix comes with a regression test in the same commit.
-- Tests are named for the behaviour they show, for example
+- Tests are named for the behavior they show, for example
   `test_three_spellings_of_one_cro_resolve_to_one_id`.
 - Spec tests carry a `Covers:` line in their docstring.
 - No network, no API key and no live system in any test. The suite only grows.
@@ -88,6 +88,11 @@ history is not enough.
 
 [`docs/traceability.md`](docs/traceability.md) changes when a status does, and
 a decision record's `Enforced by` section when its milestone lands.
+
+US spelling throughout, in prose, code, comments and identifiers: `program`,
+`labeled`, `behavior`, `judgment`, `analyze`, `license`, `center`, and the
+`-ize` and `-yze` endings. `BRITISH_SPELLINGS` in `tests/test_project.py` is
+the authoritative list, and the test fails on any of them.
 
 ## Commands
 
@@ -102,7 +107,7 @@ ruff format .
 ## Definition of done
 
 1. `pytest`, `ruff check .` and `ruff format --check .` pass.
-2. New behaviour has tests, including failure cases, with `Covers:` lines.
+2. New behavior has tests, including failure cases, with `Covers:` lines.
 3. It still runs with zero credentials, no network and no live system.
 4. No invariant is broken, or a superseding record explains the change.
 5. The README, the docs, the relevant `Enforced by` sections and

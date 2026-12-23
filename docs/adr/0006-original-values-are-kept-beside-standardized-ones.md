@@ -8,10 +8,10 @@
 
 Standardization is lossy by construction. Three spellings become one CRO ID;
 a date typed into the wrong field moves to the right one; a contradictory
-status is recorded as contradictory. Each of those is a judgement this code
+status is recorded as contradictory. Each of those is a judgment this code
 made about someone else's record, and each could be wrong.
 
-If only the result is stored, the judgement cannot be reviewed. A project
+If only the result is stored, the judgment cannot be reviewed. A project
 manager who disagrees that `"NorthBay Bio"` is the same organization as
 `"Northbay Bioanalytics"` has nothing to point at, and no way to check what
 the record said before this pipeline touched it.

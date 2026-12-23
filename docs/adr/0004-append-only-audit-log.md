@@ -38,7 +38,7 @@ be invisible.
 
 A mistake in the log is corrected by appending, which means the log grows and
 never shrinks. Reading a record's history means reading forward through its
-entries. Both are acceptable at this scale, and both are the behaviour the
+entries. Both are acceptable at this scale, and both are the behavior the
 practice is supposed to produce.
 
 ## Enforced by

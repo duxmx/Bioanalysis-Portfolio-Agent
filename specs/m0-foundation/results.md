@@ -66,7 +66,19 @@ exercise, because nothing in `pytest` ever goes through the installed
 distribution's entry point. The `install` job closes that hole in seven
 seconds.
 
-**4. The action versions were checked, not assumed.** The workflow was first
+**4. US spelling, after review.** The documents were written in British
+spelling and switched across the repository on review: the audience is a US
+team. The rule is now in `CLAUDE.md` and `CONTRIBUTING.md`, with
+`BRITISH_SPELLINGS` in `tests/test_project.py` as the authoritative list, so
+it holds through the seven milestones of documents still to be written rather
+than relying on care.
+
+It hit the same self-reference as the citation check: a rule that spelled out
+the forms it bans tripped its own test. The prose now lists only the US forms
+and points at the test, which also leaves the mapping in one place instead of
+three.
+
+**5. The action versions were checked, not assumed.** The workflow was first
 written with `actions/checkout@v5` and `actions/setup-python@v6` from memory.
 A web search returned only third-party mirrors and could not settle it;
 `git ls-remote --tags` showed both are at v7. The lesson generalizes to M1,
@@ -132,6 +144,11 @@ without a milestone behind it stands out.
 - **M0-REQ-05c is only partly testable.** The test greps for application
   framing it knows to look for. "Names no company" is ultimately a review
   property, not a grep.
+- **Specs from M1 on are deliberately shorter.** M0's plan and analysis ran
+  to roughly 2,300 lines across specs and documents, which is more than the
+  code it frames. `CLAUDE.md` now carries a "keep the specs lean" rule:
+  requirements and the tests that check them, with project-wide reasoning in
+  a decision record rather than restated per spec.
 - **Open question deferred to M6:** whether the Agent SDK belongs in
   `requirements.txt` or a separate optional file, as Countersign did. There is
   no concrete answer until the dependency exists.

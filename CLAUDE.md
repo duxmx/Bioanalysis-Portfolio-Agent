@@ -16,7 +16,7 @@ contributor, and the two are kept in step.
 portfolio data.** Messy, Workfront-shaped study records and a second
 sample-tracking system are standardized into one schema, loaded into SQLite,
 and exposed as read-only tools that a model may call but never write through.
-It forecasts milestone slip, and it is benchmarked on a labelled question set
+It forecasts milestone slip, and it is benchmarked on a labeled question set
 before anything relies on it.
 
 All data is synthetic. Nothing here is validated software and it makes no
@@ -53,7 +53,7 @@ code.
 | How a milestone is worked | `specs/README.md` |
 | Code | `src/portfolio_agent/` |
 | Tests | `tests/` |
-| Labelled question set | `evaluation/` (from M7) |
+| Labeled question set | `evaluation/` (from M7) |
 | Manual checks against a live model | `scripts/` (from M7) |
 
 ## 3. Invariants
@@ -96,12 +96,30 @@ Each is planned in `specs/` before it is built. Order is a plan, not a law.
 | M4 Forecasting | model, baseline, backtest | CAP-04 |
 | M5 MCP server | tools with read-only annotations | CAP-12 |
 | M6 Assistant | Agent SDK session, system prompt, query log | CAP-06, CAP-10 |
-| M7 Evaluation and V1 | labelled set, scorer, live run, `v1.0.0` | CAP-05 |
+| M7 Evaluation and V1 | labeled set, scorer, live run, `v1.0.0` | CAP-05 |
 | M8 Documentation and polish | three audience docs, glossary, limitations | CAP-13 |
 
 Stretch, only after M8: a small dashboard, a snapshot-to-snapshot change
 report, or an OpenAI tool-use version of the assistant scored on the same
 questions.
+
+### Keep the specs lean
+
+M0's plan and analysis ran long. From M1 on, a spec is requirements and the
+tests that check them, not an essay:
+
+- `requirements.md`: the requirements and their acceptance criteria. Only a
+  short problem statement, and no restatement of what the capability means.
+- `design.md`: the approach, the decisions worth arguing about, and the
+  alternatives actually rejected. Skip the table if there is nothing to put
+  in it.
+- `results.md`: the outcome table, where the plan changed, and the gaps. The
+  evidence column carries the argument; the prose does not need to repeat it.
+
+Reasoning that holds for the whole project belongs in a decision record,
+where it is written once, and not in each spec that touches it. Working,
+tested code is the deliverable; the spec exists to make it reviewable, not to
+be read for its own sake.
 
 ## 5. Git workflow
 
@@ -140,13 +158,23 @@ carries a `# noqa: BLE001 <reason>`. SQL is hand-written in the query layer,
 and aggregation happens there rather than in a prompt.
 
 **Tests:** every bug fix ships with a regression test in the same commit.
-Tests name the behaviour (`test_a_complete_study_with_no_end_date_is_an_issue`),
+Tests name the behavior (`test_a_complete_study_with_no_end_date_is_an_issue`),
 and spec tests carry a `Covers:` docstring line. No network, no API key and no
 live system. The suite only grows.
 
 **Docs:** update `docs/traceability.md` when a status changes, and a decision
 record's `Enforced by` when its milestone lands. No em dashes in prose. The
 public documents describe the problem generically and name no company.
+
+**US spelling throughout**, in prose, code, comments and identifiers:
+`program`, `labeled`, `behavior`, `judgment`, `analyze`, `license`, `center`,
+`modeling`, `defense`, `artifact`, the `-ize` and `-yze` endings, and a single
+`l` in `labeled`, `modeled`, `canceled`. The audience is a US team.
+
+`BRITISH_SPELLINGS` in `tests/test_project.py` is the authoritative list, and
+the test fails on any of them. It is the only place the British forms are
+written down, because a rule that spelled out what it bans would trip its own
+check.
 
 ## 7. Commands
 
@@ -161,7 +189,7 @@ ruff format .
 ## 8. Definition of done
 
 1. `pytest`, `ruff check .` and `ruff format --check .` pass.
-2. New behaviour has tests, including failure cases, with `Covers:` lines.
+2. New behavior has tests, including failure cases, with `Covers:` lines.
 3. Still runs with zero credentials, no network and no live system.
 4. No invariant broken, or a superseding record explains the change.
 5. README, docs, `Enforced by` sections and `docs/traceability.md` updated,

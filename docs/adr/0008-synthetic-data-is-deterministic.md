@@ -23,7 +23,7 @@ seed and asserts the result matches the committed files, so a change to the
 generator that moves the data fails loudly instead of silently rewriting
 every gold answer.
 
-Every study, CRO, person, programme and date is invented. CRO names are
+Every study, CRO, person, program and date is invented. CRO names are
 fictional and stated as such in the README. No real study, molecule,
 indication or organization appears anywhere in the repository.
 
