@@ -79,4 +79,21 @@ jobs:
       # show because it runs from src/ (M2-REQ-01c).
       - run: bpa standardize --fixtures fixtures --db "$RUNNER_TEMP/portfolio.db"
       - run: bpa query portfolio_summary group_by=cro --db "$RUNNER_TEMP/portfolio.db"
-      - run: bpa backtest --db "$RUNNER_TEMP/portfolio.db"
+
+  # Recomputes the results docs/forecasting.md records over generated
+  # portfolios, which take too long for the suite (M4-REQ-04d).
+  backtest:
+    name: backtest
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        studies: ["40", "120"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install .
+      - run: bpa backtest --seeds 5000-5029 --studies ${{ matrix.studies }} --check docs/forecasting.md

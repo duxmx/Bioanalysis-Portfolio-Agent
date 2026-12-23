@@ -127,7 +127,7 @@ superseding record, never an edit.
 | [ADR-0007](docs/adr/0007-zero-credentials.md) | The project runs and is tested with zero credentials |
 | [ADR-0008](docs/adr/0008-synthetic-data-is-deterministic.md) | Synthetic data is deterministic, and never real |
 | [ADR-0009](docs/adr/0009-plan-first-spec-driven-development.md) | Plan-first, spec-driven development with traceability IDs |
-| [ADR-0010](docs/adr/0010-forecasts-learn-from-unfinished-work.md) | Forecasts use separate effects and learn from unfinished work |
+| [ADR-0010](docs/adr/0010-forecasts-learn-from-unfinished-work.md) | Forecasts use shrunken effects and learn from unfinished work |
 
 ## Traceability
 
@@ -198,10 +198,13 @@ source convention that would prevent it.
 overdue are defined in
 [`specs/m3-query-layer/design.md`](specs/m3-query-layer/design.md#definitions).
 
-**How good the forecasts are:** on dates, about as good as the plan and not
-better. The chance of being late is more useful, scoring 0.177 against 0.241
-for quoting the overall share of late work (lower is better).
-[`docs/forecasting.md`](docs/forecasting.md) has the backtest and its limits.
+**How good the forecasts are:** on 30 generated portfolios the model had not
+seen, its dates were wrong by 4.36 days on average, against 5.43 for the plan.
+Its chance of being late scored 0.228 against 0.242 for quoting the overall
+share late (lower is better), which is a small gain. The data is synthetic, and
+the model was improved after looking at how the generator creates delays.
+[`docs/forecasting.md`](docs/forecasting.md) has every result, including the
+first one, which did not beat the plan.
 
 ## How this repository is worked
 

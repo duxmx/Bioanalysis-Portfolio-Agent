@@ -194,6 +194,21 @@ def test_the_document_records_exactly_what_the_backtest_prints(loaded, tmp_path,
     assert "does not hold this result" in capsys.readouterr().err
 
 
+def test_the_readme_quotes_figures_the_document_records():
+    """Covers: M4-REQ-04d"""
+    root = Path(__file__).parent.parent
+    doc = (root / "docs" / "forecasting.md").read_text(encoding="utf-8")
+    readme = " ".join((root / "README.md").read_text(encoding="utf-8").split())
+    unseen = doc.split("--seeds 5000-5029`")[1]
+
+    def cells(method):
+        row = next(x for x in unseen.splitlines() if x.startswith(f"| {method} |"))
+        return [c.strip() for c in row.split("|")]
+
+    assert f"{cells(FULL)[2]} days on average, against {cells(PLAN)[2]} for the plan" in readme
+    assert f"scored {cells(FULL)[6]} against {cells(LATE_SHARE)[6]}" in readme
+
+
 def test_generated_portfolios_are_scored_and_averaged():
     """Uses seeds the settings were chosen on, never the ones kept unseen.
 

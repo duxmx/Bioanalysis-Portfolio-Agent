@@ -78,4 +78,4 @@ CAP-nn (capability)
 | ADR-0007 | The project runs and is tested with zero credentials | Accepted | M0 |
 | ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 (enforced) |
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |
-| ADR-0010 | Forecasts use separate effects and learn from unfinished work | Accepted | M4 (enforced) |
+| ADR-0010 | Forecasts use shrunken effects and learn from unfinished work | Accepted | M4 (enforced) |
