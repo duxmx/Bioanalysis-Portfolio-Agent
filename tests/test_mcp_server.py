@@ -17,6 +17,7 @@ from mcp import Client
 
 from portfolio_agent import query
 from portfolio_agent.generate import INJECTION_NOTE
+from portfolio_agent.mcp import REFUSED
 from portfolio_agent.mcp.server import INSTRUCTIONS, build_server
 
 # One call of every tool, with the arguments a question about it would use.
@@ -176,7 +177,7 @@ def test_an_unknown_argument_is_refused_and_not_ignored(server):
     Covers: M5-REQ-03a
     """
     message = error_text(call(server, "list_studies", {"cro_name": "NorthBay Bio"}))
-    assert "'cro_name'" in message
+    assert message.startswith(f"{REFUSED}list_studies has no argument 'cro_name'")
     assert "program, phase, cro, assay_type, status" in message
     for tool in tools(server).values():
         assert tool.input_schema["additionalProperties"] is False
@@ -196,8 +197,10 @@ def test_an_unknown_argument_is_refused_and_not_ignored(server):
     ],
 )
 def test_a_question_asked_wrongly_says_what_would_work(server, name, arguments, message):
-    """Covers: M5-REQ-03b, ADR-0005"""
-    assert message in error_text(call(server, name, arguments))
+    """Covers: M5-REQ-03b, M6-REQ-04b, ADR-0005"""
+    text = error_text(call(server, name, arguments))
+    assert text.startswith(REFUSED)
+    assert message in text
 
 
 def test_an_unexpected_failure_is_reported_without_its_detail(server, monkeypatch):
@@ -209,6 +212,7 @@ def test_an_unexpected_failure_is_reported_without_its_detail(server, monkeypatc
     monkeypatch.setitem(query.QUERIES, "data_quality_report", question)
     message = error_text(call(server, "data_quality_report", {}))
     assert "nobody meant" not in message
+    assert not message.startswith(REFUSED)
     assert "data_quality_report" in message
 
 

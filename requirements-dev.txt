@@ -1,5 +1,7 @@
 # Development and CI. Runtime dependencies stay in requirements.txt.
 -r requirements.txt
+# So the suite checks the assistant against the SDK's real classes (M6).
+-r requirements-assistant.txt
 
 pytest>=9.2.0
 pytest-cov>=7.1.0

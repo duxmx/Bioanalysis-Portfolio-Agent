@@ -23,11 +23,12 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from portfolio_agent import __version__, query
+from portfolio_agent.mcp import REFUSED
 from portfolio_agent.query import models as m
 from portfolio_agent.query.forecasts import SlipForecasts
 from portfolio_agent.query.queries import GroupBy, data_date
@@ -67,7 +68,8 @@ AsOf = Annotated[
 
 
 class StrictServer(MCPServer):
-    """Refuses an argument the tool does not have (M5-REQ-03a).
+    """Refuses an argument the tool does not have (M5-REQ-03a), and marks every
+    refusal so that it cannot be taken for a crash (M6-REQ-04b).
 
     The SDK drops one silently, so ``cro_name=...`` would return every study,
     and the model would report them all as that CRO's.
@@ -90,10 +92,16 @@ class StrictServer(MCPServer):
             unknown = [argument for argument in arguments if argument not in accepted]
             if unknown:
                 raise ToolError(
-                    f"{name} has no argument {', '.join(map(repr, unknown))};"
+                    f"{REFUSED}{name} has no argument {', '.join(map(repr, unknown))};"
                     f" it accepts: {', '.join(accepted)}"
                 )
-        return await super().call_tool(name, arguments, context)
+        try:
+            return await super().call_tool(name, arguments, context)
+        except UnexpectedToolError:
+            raise
+        except ToolError as exc:
+            reason = str(exc).removeprefix(f"Error executing tool {name}: ")
+            raise ToolError(f"{REFUSED}{reason}") from exc
 
 
 def build_server(db_path: Path) -> MCPServer:

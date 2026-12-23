@@ -34,6 +34,8 @@ testpaths = ["tests"]
 # So the suite runs from a clean clone without an editable install
 # (M0-REQ-02a); the `bpa` command itself still needs the install.
 pythonpath = ["src"]
+# A test stuck this long prints where it is, so a hang can be diagnosed.
+faulthandler_timeout = 60
 addopts = "-q --cov=portfolio_agent --cov-report=term-missing"
 
 [tool.coverage.run]

@@ -28,7 +28,7 @@ only on the tools, at a known maximum cost, with a record of how it was reached.
 
 ### M6-REQ-03: Bounded
 - **a** Each question has a turn limit, 10 by default, and a cost limit, 0.10 USD
-  by default. Neither can be switched off.
+  by default. Neither can be switched off. It is also ended after 5 minutes.
 - **b** One response has a length limit, because the cost is checked only between
   responses.
 - **c** Hitting a limit is reported as an unfinished answer.

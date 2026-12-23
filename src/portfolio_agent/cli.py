@@ -17,8 +17,12 @@ import argparse
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from portfolio_agent import __version__
+
+if TYPE_CHECKING:
+    from portfolio_agent.assistant import Outcome
 
 PROGRAM = "bpa"
 DESCRIPTION = "Read-only agent over standardized bioanalytical portfolio data."
@@ -27,8 +31,8 @@ DESCRIPTION = "Read-only agent over standardized bioanalytical portfolio data."
 # anything: none of this is real, and nothing can write (ADR-0001, ADR-0008).
 EPILOG = """\
 All data is synthetic and every CRO name is fictional. No command writes to
-any source system, and the query, server and assistant commands hold a
-read-only database connection.
+any source system. The query, server and assistant commands read the store
+through a read-only connection, and the assistant also keeps a log of questions.
 """
 
 # A subcommand's loader: given the subparser, it attaches that command's
@@ -225,6 +229,114 @@ def _load_mcp(parser: argparse.ArgumentParser) -> Runner:
     return run
 
 
+def _load_assistant(parser: argparse.ArgumentParser) -> Runner:
+    """Ask a model, which answers from the tools (M6, ADR-0011)."""
+    from portfolio_agent import assistant
+
+    parser.add_argument("question", nargs="?", help="leave it out to ask several in turn")
+    parser.add_argument("--brief", action="store_true", help="ask for a weekly oversight brief")
+    parser.add_argument("--db", type=Path, default=Path("data/portfolio.db"), help="the store")
+    parser.add_argument("--model", default=assistant.DEFAULT_MODEL, help="default: %(default)s")
+    parser.add_argument(
+        "--max-turns",
+        type=int,
+        default=assistant.DEFAULT_MAX_TURNS,
+        help="model responses per question (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--max-cost",
+        type=float,
+        default=assistant.DEFAULT_MAX_COST_USD,
+        help="US dollars per question, by the SDK's estimate (default: %(default)s)",
+    )
+
+    def run(args: argparse.Namespace) -> int:
+        """Exit 0 for complete answers, 1 when one was not, 2 when something
+        needed is missing. Nothing is started in the last case."""
+        import sqlite3
+        import sys
+        import tempfile
+        from contextlib import closing
+
+        from portfolio_agent.db.query_log import open_query_log
+        from portfolio_agent.query import QueryError, open_read_only
+        from portfolio_agent.query.queries import data_date
+
+        def refuse(why: object) -> int:
+            print(why, file=sys.stderr)
+            return 2
+
+        if args.brief and args.question:
+            return refuse("give a question or --brief, not both")
+        # Written so that nan is refused too: it would never be exceeded.
+        if args.max_turns < 1 or not 0 < args.max_cost < float("inf"):
+            return refuse("--max-turns and --max-cost must be above zero, and finite")
+        if not assistant.api_key_is_set():
+            return refuse("set ANTHROPIC_API_KEY: this command runs a model, which is billed")
+        try:
+            sdk = assistant.load_sdk()
+        except ImportError:
+            return refuse(assistant.INSTALL_HINT)
+        try:
+            with closing(open_read_only(args.db)) as conn:
+                data_date(conn)
+            log = open_query_log(args.db)
+        except QueryError as exc:
+            return refuse(exc)
+        except sqlite3.Error as exc:
+            return refuse(f"the query log cannot be written, so nothing was asked: {exc}")
+
+        # A model can write characters that this terminal cannot show.
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(errors="replace")
+        once = assistant.WEEKLY_BRIEF if args.brief else args.question
+        outcome, complete = None, True
+        with (
+            closing(log),
+            tempfile.TemporaryDirectory(prefix="session-", ignore_cleanup_errors=True) as workspace,
+        ):
+            options = assistant.build_options(
+                args.db,
+                Path(workspace),
+                model=args.model,
+                max_turns=args.max_turns,
+                max_cost=args.max_cost,
+            )
+            while question := once or _next_question():
+                outcome = assistant.ask(question, options, sdk=sdk, log=log, after=outcome)
+                _print_outcome(outcome, args.model)
+                complete = complete and outcome.ok
+                if once:
+                    break
+        return 0 if complete else 1
+
+    return run
+
+
+def _next_question() -> str:
+    """The next question typed, or nothing at an empty line or the end."""
+    try:
+        return input("\nQuestion (empty to stop): ").strip()
+    except EOFError:
+        return ""
+
+
+def _print_outcome(outcome: Outcome, model: str) -> None:
+    import sys
+
+    if outcome.answer:
+        print(outcome.answer)
+    statuses = [call.status.value for call in outcome.tool_calls]
+    calls = ", ".join(f"{statuses.count(s)} {s}" for s in dict.fromkeys(statuses)) or "none"
+    cost = "unknown" if outcome.cost_usd is None else f"about {outcome.cost_usd:.4f} USD"
+    print(f"\n[{model}; responses: {outcome.turns}; tool calls: {calls}; cost: {cost}]")
+    if outcome.stray_tools or outcome.missing_tools:
+        wrong = ", ".join((*outcome.stray_tools, *outcome.missing_tools))
+        print(f"do not rely on this: the session had the wrong tools: {wrong}", file=sys.stderr)
+    elif not outcome.ok:
+        print(f"this is not a complete answer: {outcome.ended}", file=sys.stderr)
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
@@ -251,6 +363,11 @@ SUBCOMMANDS: tuple[Subcommand, ...] = (
         "mcp",
         "serve the questions as read-only tools to a model's host, over stdio",
         _load_mcp,
+    ),
+    Subcommand(
+        "assistant",
+        "ask a model, which answers from the tools; needs an API key and is billed",
+        _load_assistant,
     ),
 )
 
