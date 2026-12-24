@@ -27,10 +27,10 @@ whichever way it goes.
   records.
 - **c** It is compared with the plan as of October 2023, with that plan plus the usual delay
   in days, and with that plan stretched by the usual overrun.
-- **e** A trial whose estimated date has passed with no actual date is unknown. It is counted
-  separately, left out of the lateness score, and also reported as if it were late.
 - **d** The first run is the result. If a defect in the code makes a second one necessary,
   both are reported, with what changed.
+- **e** A trial whose estimated date has passed with no actual date is unknown. It is counted
+  separately, left out of the lateness score, and also reported as if it were late.
 
 ### M10-REQ-03: The report
 - **a** `docs/forecasting.md` has the result, its uncertainty, and what it does and does not

@@ -15,7 +15,7 @@ a planned end, run by named organizations.
 ## Decision
 
 - A small extract of public ClinicalTrials.gov records is committed for the backtest.
-- It holds a registry number, a phase, four dates and a status. Sponsors are replaced by
+- It holds a registry number, a phase, a status and three dates. Sponsors are replaced by
   numbers. It has no names, contacts, locations or free text.
 - It is never loaded into the store, so no page, tool or answer can show it.
 - Its sources, the dates it was processed and what was changed are written beside it. It is a

@@ -11,7 +11,7 @@ they are left out for every method and counted instead.
 from __future__ import annotations
 
 import sqlite3
-from bisect import bisect_left
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date, timedelta
@@ -113,7 +113,8 @@ def cutoffs(milestones: list[Milestone], as_of: date) -> Iterator[date]:
         month = (month + timedelta(days=32)).replace(day=1)
 
 
-def _late_share(known: list[Known]) -> float:
+def late_share(known: list[Known]) -> float:
+    """The share of finished work that finished after its planned end."""
     late = [
         k.milestone.actual_end > k.milestone.planned_end
         for k in known
@@ -128,7 +129,7 @@ def forecasts_at(
     """Every method's forecasts at ``cutoff``, and the milestones left as stalled."""
     known = [k for k in known_on(milestones, cutoff) if k.state is not State.NOT_STARTED]
     longest = longest_finished(known)
-    share = _late_share(known)
+    share = late_share(known)
     models = {
         FIRST: fit(examples(known, keep_stalled=True), pairs=False),
         FINISHED_ONLY: fit(examples(known, finished_only=True)),
@@ -164,13 +165,16 @@ def _was_late(forecast: Forecast, as_of: date) -> bool | None:
     return True if planned < as_of else None
 
 
-def _ranking(chances: list[tuple[float, bool]]) -> float | None:
+def ranking(chances: list[tuple[float, bool]]) -> float | None:
     """Area under the ROC curve, counting a tie as half."""
     late = [c for c, was_late in chances if was_late]
     on_time = [c for c, was_late in chances if not was_late]
     if not late or not on_time:
         return None
-    return mean((a > b) + 0.5 * (a == b) for a in late for b in on_time)
+    on_time.sort()
+    # Below, plus half of the ties.
+    ahead = sum(bisect_left(on_time, c) + bisect_right(on_time, c) for c in late) / 2
+    return ahead / (len(late) * len(on_time))
 
 
 def score(method: str, forecasts: list[Forecast], as_of: date) -> Score:
@@ -192,7 +196,7 @@ def score(method: str, forecasts: list[Forecast], as_of: date) -> Score:
         least_error_days=mean([*map(abs, errors), *least]) if errors or least else None,
         in_range=mean(ranged) if ranged else None,
         late_score=mean((c - late) ** 2 for c, late in chances) if chances else None,
-        ranking=_ranking(chances),
+        ranking=ranking(chances),
     )
 
 

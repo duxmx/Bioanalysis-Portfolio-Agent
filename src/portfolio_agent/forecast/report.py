@@ -6,6 +6,8 @@ from collections.abc import Sequence
 from statistics import mean
 
 from portfolio_agent.forecast.backtest import FIRST, FULL, LATE_SHARE, METHODS, PLAN, Backtest
+from portfolio_agent.forecast.trials import CUTOFFS, OUTCOMES_TO, Outcome, Result
+from portfolio_agent.forecast.trials import METHODS as TRIAL_METHODS
 
 # (heading, field, format)
 _COLUMNS = (
@@ -78,3 +80,73 @@ def many_portfolios(seeds: range, study_count: int, results: Sequence[Backtest])
         f" in {_wins(results, 'late_score', FIRST)}."
     )
     return "\n".join([counts, "", *_table(results), "", wins])
+
+
+def trials(result: Result, other_way: Result) -> str:
+    """The backtest on public trial records. ``other_way`` counts terminated trials too."""
+    count, made = result.stood, result.forecasts
+    left_out = count[Outcome.TERMINATED] + count[Outcome.STOPPED]
+    lines = [
+        (
+            f"{sum(count.values())} trials were selected. By {OUTCOMES_TO}, {count[Outcome.FINISHED]}"
+            f" had finished, {count[Outcome.RUNNING]} were still running and"
+            f" {count[Outcome.UNKNOWN]} were unknown. {left_out} had been stopped early and"
+            f" {count[Outcome.UNUSABLE]} had no usable date, and are left out. The rest have"
+            f" {result.sponsors} sponsors."
+        ),
+        "",
+        (
+            f"{sum(made.values())} forecasts at {len(CUTOFFS)} quarterly cutoffs, {CUTOFFS[0]} to"
+            f" {CUTOFFS[-1]}: {made[Outcome.FINISHED]} for trials that have since finished,"
+            f" {made[Outcome.RUNNING]} for trials still running and {made[Outcome.UNKNOWN]} for"
+            f" unknown ones. {result.stalled} more were left out as stalled."
+            f" {result.finished_by_first} trials had finished by the first cutoff."
+        ),
+        "",
+        "| Method | Mean error, days | Median error | Bias | Error with those still running, at least |",
+        "|---|---|---|---|---|",
+    ]
+    for name in TRIAL_METHODS:
+        s = result.scores[name]
+        lines.append(
+            f"| {name} | {s.mean_error_days:.0f} | {result.median_errors[name]:.0f}"
+            f" | {s.mean_bias_days:+.0f} | {s.least_error_days:.0f} |"
+        )
+    lines += [
+        "",
+        "| The model against | Difference in mean error, days | 95% interval | Result |",
+        "|---|---|---|---|",
+    ]
+    lines += [
+        f"| {d.other} | {d.days:+.1f} | {d.low:+.1f} to {d.high:+.1f} | {d.verdict} |"
+        for d in result.differences
+    ]
+    lines += [
+        "",
+        "| Chance of being late | Forecasts | Score, share late so far | Score, model | Ranking, model |",
+        "|---|---|---|---|---|",
+    ]
+    full, share = result.scores[FULL], result.scores[LATE_SHARE]
+    lines.append(
+        f"| without the unknown trials | {result.lateness_scored} | {share.late_score:.3f}"
+        f" | {full.late_score:.3f} | {full.ranking:.2f} |"
+    )
+    late_full, late_share = result.if_late[FULL], result.if_late[LATE_SHARE]
+    lines.append(
+        f"| with them counted as late | {result.if_late_scored} | {late_share[0]:.3f}"
+        f" | {late_full[0]:.3f} | {late_full[1]:.2f} |"
+    )
+    against = "; ".join(
+        f"{d.days:+.1f} ({d.low:+.1f} to {d.high:+.1f}) against {d.other}"
+        for d in other_way.differences
+    )
+    lines += [
+        "",
+        f"The model's range held {full.in_range:.0%} of the outcomes. It should hold about half.",
+        "",
+        (
+            f"With the {count[Outcome.TERMINATED]} terminated trials counted as finished, the"
+            f" differences are {against}."
+        ),
+    ]
+    return "\n".join(lines)
