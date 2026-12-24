@@ -1,0 +1,30 @@
+{% import "parts.html" as p with context %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% if demo %}
+<meta http-equiv="Content-Security-Policy" content="{{ page_policy }}">
+{% endif %}
+<meta name="color-scheme" content="light dark">
+<title>{% block title %}{% endblock %} - Bioanalysis Portfolio</title>
+<link rel="icon" href="{{ link("static", "icon.svg") }}" type="image/svg+xml">
+<link rel="stylesheet" href="{{ link("static", "pages.css") }}">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="top">
+<p class="name">Bioanalysis Portfolio</p>
+<nav aria-label="Pages">
+{% for key, label in nav %}
+<a href="{{ link(key) }}"{% if key == active %} aria-current="page"{% endif %}>{{ label }}</a>
+{% endfor %}
+</nav>
+</header>
+<p class="notice">{% if demo %}Demo. {% endif %}All data is synthetic, and every CRO name is fictional.{% if demo %} Nothing here is live: these pages were written once, and the answers are recorded.{% endif %}</p>
+<main id="main">
+{% block main %}{% endblock %}
+</main>
+</body>
+</html>

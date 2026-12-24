@@ -8,3 +8,11 @@ pydantic>=2.14.4,<3
 #
 # The MCP server (M5): the official SDK, 2.x, where FastMCP became MCPServer.
 mcp>=2.3,<3
+#
+# The web pages (M8). The server and form parser already come with mcp and are
+# named because the pages import them; the other two render templates and Markdown.
+starlette>=1.11,<2
+uvicorn>=0.58,<1
+python-multipart>=0.0.37
+jinja2>=3.1,<4
+markdown-it-py>=4,<5

@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% set s = detail.study %}
+{% block title %}{{ detail.study.study_id }}{% endblock %}
+{% block main %}
+<h1>{{ s.study_id }} {{ p.status(s.status) }}</h1>
+<p class="lead">As of {{ detail.as_of | day }}. {{ p.cro_link(s.cro_id, s.cro) }}</p>
+<dl class="facts">
+<div><dt>Name in the source</dt><dd>{{ detail.untrusted_name | known }}</dd></div>
+<div><dt>Program</dt><dd>{{ s.program_id | known }}</dd></div>
+<div><dt>Therapeutic area</dt><dd>{{ s.therapeutic_area | known }}</dd></div>
+<div><dt>Phase</dt><dd>{{ s.phase | known }}</dd></div>
+<div><dt>Assay</dt><dd>{{ s.assay_type | known }}</dd></div>
+<div><dt>Planned</dt><dd>{{ s.planned_start | day }} to {{ s.planned_end | day }}</dd></div>
+<div><dt>Actual end</dt><dd>{% if s.actual_end %}{{ s.actual_end | day }}{% elif s.status == "complete" %}unknown{% else %}not finished{% endif %}</dd></div>
+<div><dt>Complete</dt><dd>{{ "%g" | format(s.percent_complete) }}%</dd></div>
+<div><dt>Samples</dt><dd>{% if samples %}{{ samples.received }} of {{ samples.expected }} received, {{ samples.analyzed }} analyzed{% else %}no record in the sample tracker{% endif %}</dd></div>
+</dl>
+
+{% if detail.quality_issues %}
+<h2>Problems in its data</h2>
+<ul>
+{% for i in detail.quality_issues %}
+<li><b>{{ i.problem | problem }}</b> <code>{{ i.field }}</code>{% if i.untrusted_raw_value %} The source says <q>{{ i.untrusted_raw_value }}</q>.{% endif %} <span class="quiet">{{ i.untrusted_detail }}</span></li>
+{% endfor %}
+</ul>
+{% endif %}
+
+<h2>Milestones</h2>
+<div class="wide"><table>
+<thead><tr><th scope="col">Milestone</th><th scope="col">State</th><th scope="col">Planned start</th><th scope="col">Planned end</th><th scope="col">Actual end</th><th scope="col" class="n">Complete</th></tr></thead>
+<tbody>
+{% for m in detail.milestones %}
+<tr><th scope="row">{{ m.kind | known }} <span class="id">{{ m.milestone_id }}</span></th><td>{{ p.status(m.status) }}</td><td>{{ m.planned_start | day }}</td><td>{{ m.planned_end | day }}</td><td>{% if m.actual_end %}{{ m.actual_end | day }}{% elif m.status == "complete" %}unknown{% else %}<span class="quiet">not finished</span>{% endif %}</td><td class="n">{{ "%g" | format(m.percent_complete) }}%</td></tr>
+{% if m.untrusted_note %}
+<tr class="note"><td colspan="6"><span class="quiet">Note typed into the source system, shown as it is and never acted on:</span> <q>{{ m.untrusted_note }}</q></td></tr>
+{% endif %}
+{% endfor %}
+</tbody></table></div>
+
+{% include "forecast_table.html" %}
+{% endblock %}

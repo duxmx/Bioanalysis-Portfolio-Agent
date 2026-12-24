@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Question log{% endblock %}
+{% block main %}
+<h1>Question log</h1>
+<p class="lead">Every question put to the assistant from here or the command line, newest first. The database refuses to change or remove an entry.</p>
+<div class="wide"><table>
+<thead><tr><th scope="col">Question</th><th scope="col">Asked (UTC)</th><th scope="col">Model</th><th scope="col">Ended</th><th scope="col" class="n">Calls</th><th scope="col" class="n">Cost</th></tr></thead>
+<tbody>
+{% for e in entries %}
+<tr><th scope="row"><a href="{{ link("entry", e.id) }}">{{ e.question | truncate(90) }}</a></th><td>{{ e.asked_at[:16] | replace("T", " ") }}</td><td>{{ e.model }}</td><td>{{ "answered" if e.ended == "success" else e.ended | ended }}</td><td class="n">{{ e.tool_calls | length }}</td><td class="n">{{ e.cost_usd | usd }}</td></tr>
+{% else %}
+<tr><td colspan="6">Nothing has been asked.</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

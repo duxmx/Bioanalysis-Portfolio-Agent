@@ -1,0 +1,8 @@
+{% import "parts.html" as p with context %}
+<div class="wide"><table>
+<thead><tr><th scope="col">Study</th><th scope="col">Status</th><th scope="col">Program</th><th scope="col">Phase</th><th scope="col">Assay</th><th scope="col">CRO</th><th scope="col">Planned end</th><th scope="col">Actual end</th><th scope="col" class="n">Complete</th></tr></thead>
+<tbody>
+{% for s in found.studies %}
+<tr><th scope="row">{{ p.study_link(s.study_id) }}</th><td>{{ p.status(s.status) }}</td><td>{{ s.program_id | known }}</td><td>{{ s.phase | known }}</td><td>{{ s.assay_type | known }}</td><td>{{ p.cro_link(s.cro_id, s.cro) }}</td><td>{{ s.planned_end | day }}</td><td>{% if s.actual_end %}{{ s.actual_end | day }}{% elif s.status == "complete" %}unknown{% else %}<span class="quiet">not finished</span>{% endif %}</td><td class="n">{{ "%g" | format(s.percent_complete) }}%</td></tr>
+{% endfor %}
+</tbody></table></div>

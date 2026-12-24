@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Ask{% endblock %}
+{% block main %}
+<h1>Ask about the portfolio</h1>
+<p class="lead">The assistant can read this data and change nothing. Check what matters: each answer shows the calls behind it.</p>
+{% for e in said %}
+{% include "exchange.html" %}
+{% endfor %}
+{% if missing %}
+<section class="box">
+<h2>The assistant is not set up</h2>
+{% if missing == "no_key" %}
+<p>It needs an API key, in the variable <code>ANTHROPIC_API_KEY</code> of the terminal that starts this server. Each question is billed to that key.</p>
+{% else %}
+<p>It needs the Claude Agent SDK. Stop this server and run <code>pip install -r requirements-assistant.txt</code>.</p>
+{% endif %}
+<p>The other pages work without it.</p>
+</section>
+{% else %}
+<form method="post" action="{{ link("ask") }}" class="box">
+{% if problem %}<p role="alert" class="problem">{{ problem }}</p>{% endif %}
+<input type="hidden" name="token" value="{{ token }}">
+<label for="question">{{ "Ask a follow-up" if said else "Your question" }}</label>
+<textarea id="question" name="question" rows="3" maxlength="2000" required{% if problem %} autofocus{% endif %}>{{ draft }}</textarea>
+<button>Ask</button>
+<p class="quiet">Usually 5 to 30 seconds. Billed to your key: at most about {{ "%.2f" | format(chat.max_cost) }} USD a question. About {{ "%.4f" | format(chat.spent) }} of {{ "%.2f" | format(chat.max_total) }} USD used since this server started. Model: {{ chat.model }}.</p>
+</form>
+{% if said %}
+<form method="post" action="{{ link("ask") }}"><input type="hidden" name="token" value="{{ token }}"><button name="new" value="1" class="plain">Start a new conversation</button></form>
+{% else %}
+<h2>For example</h2>
+<ul>
+<li>Which CRO needs a check-in, and why?</li>
+<li>What is overdue at Quillon Bioanalysis?</li>
+<li>Which milestones due this month are likely to be late?</li>
+</ul>
+{% endif %}
+{% endif %}
+{% endblock %}

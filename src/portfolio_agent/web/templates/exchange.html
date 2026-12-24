@@ -1,0 +1,11 @@
+{% import "parts.html" as p with context %}
+<article class="exchange" id="q{{ e.id }}">
+<h2 class="question">{{ e.question }}</h2>
+{% if e.ended != "success" %}<p class="problem">This is not a complete answer: {{ e.ended | ended }}.</p>{% endif %}
+<div class="answer">{{ e.answer | answer }}</div>
+<footer>
+{% if e.tool_calls %}<details><summary>Based on {{ e.tool_calls | length }} {{ "call" if e.tool_calls | length == 1 else "calls" }} to the data</summary>
+{{ p.calls(e.tool_calls, results=true) }}</details>{% else %}<p class="quiet">No call to the data.</p>{% endif %}
+<p class="quiet">{{ e.model }}, {{ e.cost_usd | usd }}, {{ e.asked_at[:16] | replace("T", " ") }} UTC</p>
+</footer>
+</article>

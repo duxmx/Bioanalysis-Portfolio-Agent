@@ -8,7 +8,7 @@ the whole command (specs/m0-foundation/design.md).
 
 The surface arrives milestone by milestone: ``generate`` in M1,
 ``standardize`` in M2, ``query`` in M3, ``backtest`` in M4, ``mcp`` in M5,
-``assistant`` in M6, ``evaluate`` in M7.
+``assistant`` in M6, ``web`` in M8.
 """
 
 from __future__ import annotations
@@ -339,6 +339,50 @@ def _print_outcome(outcome: Outcome, model: str) -> None:
         print(f"this is not a complete answer: {outcome.ended}", file=sys.stderr)
 
 
+def _load_web(parser: argparse.ArgumentParser) -> Runner:
+    """Serve the pages on this computer only (M8, ADR-0012)."""
+    from portfolio_agent import assistant
+
+    parser.add_argument("--db", type=Path, default=Path("data/portfolio.db"), help="the store")
+    parser.add_argument("--port", type=int, default=8000)
+    parser.add_argument("--model", default=assistant.DEFAULT_MODEL, help="the model that answers")
+    parser.add_argument(
+        "--max-cost",
+        type=float,
+        default=assistant.DEFAULT_MAX_COST_USD,
+        help="US dollars for one question",
+    )
+    parser.add_argument(
+        "--max-total", type=float, default=1.0, help="US dollars until the server is restarted"
+    )
+
+    def run(args: argparse.Namespace) -> int:
+        import sys
+
+        import uvicorn
+
+        from portfolio_agent.query import QueryError
+        from portfolio_agent.web.app import HOST, create_app
+        from portfolio_agent.web.chat import Chat
+
+        # Written so that nan is refused too: it would never be exceeded.
+        if not all(0 < limit < float("inf") for limit in (args.max_cost, args.max_total)):
+            print("--max-cost and --max-total must be above zero, and finite", file=sys.stderr)
+            return 2
+        chat = Chat(args.db, model=args.model, max_cost=args.max_cost, max_total=args.max_total)
+        try:
+            app = create_app(args.db, chat, port=args.port)
+        except QueryError as exc:
+            chat.close()
+            print(exc, file=sys.stderr)
+            return 1
+        print(f"open http://{HOST}:{args.port} (Ctrl+C stops it)")
+        uvicorn.run(app, host=HOST, port=args.port, log_level="warning")
+        return 0
+
+    return run
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
@@ -370,6 +414,11 @@ SUBCOMMANDS: tuple[Subcommand, ...] = (
         "assistant",
         "ask a model, which answers from the tools; needs an API key and is billed",
         _load_assistant,
+    ),
+    Subcommand(
+        "web",
+        "open the portfolio and the assistant in a browser, on this computer only",
+        _load_web,
     ),
 )
 
