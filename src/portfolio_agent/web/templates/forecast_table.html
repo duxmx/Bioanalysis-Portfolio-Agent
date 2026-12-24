@@ -1,0 +1,16 @@
+{% import "parts.html" as p with context %}
+<h2>Open milestones</h2>
+<p class="quiet">Most likely to be late first. These are estimates from how past work went. The dates in brackets are the likely range: about half of outcomes should fall inside it.</p>
+<div class="wide"><table>
+<thead><tr><th scope="col">Milestone</th><th scope="col">Study</th><th scope="col">Planned end</th><th scope="col">Predicted end</th><th scope="col" class="n">Chance of being late</th></tr></thead>
+<tbody>
+{% for f in forecast.forecasts %}
+<tr><th scope="row">{{ f.kind | known }} <span class="id">{{ f.milestone_id }}</span></th><td>{{ p.study_link(f.study_id) }}{% if f.study_status != "active" %} {{ p.status(f.study_status) }}{% endif %}</td>{{ p.forecast_cells(f) }}</tr>
+{% endfor %}
+{% for f in forecast.not_forecast %}
+<tr><th scope="row"><span class="id">{{ f.milestone_id }}</span></th><td>{{ p.study_link(f.study_id) }}</td><td colspan="3"><span class="quiet">No forecast: {{ f.reason }}.</span></td></tr>
+{% endfor %}
+{% if not forecast.forecasts and not forecast.not_forecast %}
+<tr><td colspan="5">Nothing is open.</td></tr>
+{% endif %}
+</tbody></table></div>

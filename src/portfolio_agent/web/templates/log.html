@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Question history{% endblock %}
+{% block main %}
+<h1>Question history</h1>
+<p class="lead">Every question the assistant has been asked, newest first. Entries cannot be edited or deleted.</p>
+<div class="wide"><table>
+<thead><tr><th scope="col">Question</th><th scope="col">Asked (UTC)</th><th scope="col">Model</th><th scope="col">Result</th><th scope="col" class="n">Lookups</th></tr></thead>
+<tbody>
+{% for e in entries %}
+<tr><th scope="row"><a href="{{ link("entry", e.id) }}">{{ e.question | truncate(90) }}</a></th><td>{{ e.asked_at[:16] | replace("T", " ") }}</td><td>{{ e.model }}</td><td>{{ "Answered" if e.ended == "success" else e.ended | ended }}</td><td class="n">{{ e.tool_calls | length }}</td></tr>
+{% else %}
+<tr><td colspan="5">No questions yet.</td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}

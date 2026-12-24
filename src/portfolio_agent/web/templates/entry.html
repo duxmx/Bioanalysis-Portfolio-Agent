@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Question {{ entry.id }}{% endblock %}
+{% block main %}
+<h1>Question {{ entry.id }}</h1>
+<p><a href="{{ link("log") }}">Back to the question history</a></p>
+{% set e = entry %}
+{% include "exchange.html" %}
+{% endblock %}

@@ -28,6 +28,7 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 "portfolio_agent.db" = ["migrations/*.sql"]
+"portfolio_agent.web" = ["templates/*.html", "static/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

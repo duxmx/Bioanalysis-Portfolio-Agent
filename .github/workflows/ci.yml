@@ -79,6 +79,9 @@ jobs:
       # show because it runs from src/ (M2-REQ-01c).
       - run: bpa standardize --fixtures fixtures --db "$RUNNER_TEMP/portfolio.db"
       - run: bpa query portfolio_summary group_by=cro --db "$RUNNER_TEMP/portfolio.db"
+      # The same for the pages' templates and styles (M8-REQ-01).
+      - run: |
+          python -c "from portfolio_agent.web import pages as p; p.environment().get_template('overview.html'); assert (p.STATIC / 'pages.css').is_file()"
 
   # Recomputes the results docs/forecasting.md records over generated
   # portfolios, which take too long for the suite (M4-REQ-04d).

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Data quality{% endblock %}
+{% block main %}
+<h1>Data quality</h1>
+<p class="lead">Records come from two tracking systems that do not always agree. These {{ report.count }} entries were missing, contradictory or unrecognized as of {{ report.as_of | day }}. Each is listed for a person to fix, and none was filled in with a guess.</p>
+<div class="wide"><table>
+<thead><tr><th scope="col">Issue</th><th scope="col">Study</th><th scope="col">Source record</th><th scope="col">Field</th><th scope="col">What was recorded</th></tr></thead>
+<tbody>
+{% for i in report.issues | sort(attribute="problem") %}
+<tr><th scope="row">{{ i.problem | problem }}</th><td>{% if i.study_id and i.problem != "unknown_study" %}{{ p.study_link(i.study_id) }}{% else %}{{ i.study_id | known }}{% endif %}</td><td>{{ i.source_id }}</td><td><code>{{ i.field }}</code></td><td>{% if i.untrusted_raw_value %}<q>{{ i.untrusted_raw_value }}</q> {% endif %}<span class="quiet">{{ i.untrusted_detail }}</span></td></tr>
+{% endfor %}
+</tbody></table></div>
+{% endblock %}
