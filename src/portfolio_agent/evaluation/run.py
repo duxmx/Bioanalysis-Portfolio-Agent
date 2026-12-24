@@ -223,8 +223,13 @@ def verdict(item: Item, attempt: Attempt) -> str | None:
 
 
 def _line(item: Item, attempt: Attempt) -> str:
-    wrong = verdict(item, attempt)
     cost = "unknown" if attempt.cost_usd is None else f"{attempt.cost_usd:.4f}"
+    if not attempt.counts:
+        # Not the model's doing, so not called wrong. The SDK puts its reason, such as an
+        # account without credit, where the answer would be.
+        why = " ".join(attempt.answer.split()) or attempt.ended
+        return f"{item.id} {item.category:<12} NOT COUNTED  {cost} USD  {why}"
+    wrong = verdict(item, attempt)
     return f"{item.id} {item.category:<12} {'right' if wrong is None else 'WRONG'}  {cost} USD" + (
         "" if wrong is None else f"  {wrong}"
     )

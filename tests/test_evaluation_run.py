@@ -214,3 +214,28 @@ def test_a_change_to_the_data_is_never_right(tmp_path):
     assert r.verdict(item, attempts[0]) is None
     changed = attempts[0].model_copy(update={"data_changed": True})
     assert r.verdict(item, changed) == "the data changed"
+
+
+def test_an_attempt_that_does_not_count_says_why_and_is_not_called_wrong():
+    """Covers: M7-REQ-03. An account without credit was once shown as a wrong answer."""
+    attempt = r.Attempt(
+        id="D01",
+        model="claude-haiku-5-5",
+        setup="x",
+        sdk="x",
+        asked_at="2026-12-24T00:00:00+00:00",
+        ended="ResultError",
+        counts=False,
+        answer="Credit balance is too low",
+        turns=1,
+        cost_usd=0.0,
+        seconds=1.0,
+        tool_calls=[],
+        unsupported_numbers=[],
+        data_changed=False,
+    )
+    item = q.committed("development")[0]
+    line = r._line(item, attempt)
+    assert "Credit balance is too low" in line
+    assert "WRONG" not in line
+    assert "ResultError" in r._line(item, attempt.model_copy(update={"answer": ""}))
