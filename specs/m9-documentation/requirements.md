@@ -22,7 +22,8 @@ should have to read the others'.
 
 ### M9-REQ-02: Shared reference
 - **a** A glossary explains the terms of the field and this project's own. It covers every
-  phase, assay type, milestone kind, status and data problem that the code knows.
+  phase, assay type, milestone kind and status that the code knows. Every data problem is
+  in `docs/data-standards.md`, which it links to.
 - **b** One page of limitations gathers what is spread over the other documents, and links
   to the evidence.
 
