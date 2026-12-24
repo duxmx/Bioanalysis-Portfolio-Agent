@@ -6,8 +6,9 @@ counts from a separate sample-tracking system are standardized into one
 schema, loaded into SQLite, and exposed as read-only tools that a model may
 call but never write through (ADR-0001).
 
-All data is synthetic (ADR-0008). Nothing here is validated software and it
-makes no regulatory compliance claim.
+All data the agent uses is synthetic (ADR-0008). Only a backtest reads public
+trial records (ADR-0014). Nothing here is validated software and it makes no
+regulatory compliance claim.
 """
 
 from __future__ import annotations

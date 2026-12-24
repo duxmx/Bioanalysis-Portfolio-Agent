@@ -31,9 +31,11 @@ a planned end, run by named organizations.
 
 ## Enforced by
 
-- Planned in M10: a test that the extract has only the allowed columns, and that nothing
-  but the backtest reads it.
+- M10, in `tests/test_forecast_trials.py`:
+  `::test_the_extract_has_only_the_allowed_columns_and_no_names`,
+  `::test_only_the_backtest_reads_the_extract` and
+  `::test_the_description_credits_its_sources_and_says_it_is_frozen`.
 
 ## Known gaps
 
-None yet.
+That no document names a sponsor was checked by reading, and no test does it.

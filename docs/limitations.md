@@ -5,7 +5,7 @@ evidence.
 
 ## The data
 
-- **It is all synthetic.** One program wrote it, with problems planted on purpose. Real
+- **Everything you see is synthetic.** One program wrote it, with problems planted on purpose. Real
   records would be messy in ways nobody planned
   ([ADR-0008](adr/0008-synthetic-data-is-deterministic.md)).
 - **It is small.** 40 studies, 8 CROs and one date. A rate can rest on a handful of
@@ -37,11 +37,14 @@ evidence.
 
 ## The forecasts
 
-- **They were tested only on generated data,** by a model with the same shape as the
-  generator. They beat the plan's own dates by about one day in five and a half
-  ([`forecasting.md`](forecasting.md)). Nothing shows how they would do on real studies.
-- **The chance of being late is only a little better than a flat guess.** It is a reason
-  to ask, not to act.
+- **Their dates did not hold up on real records.** On generated data, from a generator with
+  the same shape as the model, they beat the plan by about one day in five and a half. On
+  public clinical trials they were wrong by 472 days on average, against 253 for the plan
+  ([`forecasting.md`](forecasting.md#real-trials)). Trust the plan's date over the forecast's.
+- **They have not been tested on real bioanalytical milestones.** A trial is longer, and ends
+  for other reasons.
+- **The chance of being late is a little better than a flat guess** on generated data, and
+  clearly better on those trials. It is a reason to ask, not to act.
 - **Forecasts for work that has not started are untested.**
 
 ## The pages

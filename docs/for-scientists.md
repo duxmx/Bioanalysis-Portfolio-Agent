@@ -38,7 +38,9 @@ evidence that it takes at least that long.
 
 On 30 generated portfolios that the model had not seen, its dates were wrong by 4.36 days on
 average, against 5.43 for the plan. The data came from a generator that the model was
-improved against, so this does not show how it would do on real studies.
+improved against. On real public clinical trials the same model did worse than the plan: wrong
+by 472 days on average, against 253. So read a forecast date as a prompt to ask, and not as a
+better date than the plan's. Its chance of being late did better there than a flat guess.
 [`forecasting.md`](forecasting.md) has the method and every result.
 
 ## What happens to a record that does not make sense

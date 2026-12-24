@@ -55,4 +55,5 @@ the price of using the unfinished milestones at all.
 ## Known gaps
 
 See [`docs/forecasting.md`](../forecasting.md#limits). The main one: the
-model has the same shape as the generator that made the data.
+model has the same shape as the generator that made the data. On real trials (M10)
+its dates were worse than the plan's.

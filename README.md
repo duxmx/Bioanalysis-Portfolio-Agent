@@ -9,8 +9,10 @@ to install. The assistant's answers there are recorded.
 
 [![The portfolio overview, with the assistant's panel open over it and a recorded answer about overdue milestones](docs/images/overview-and-assistant.png)](https://duxmx.github.io/Bioanalysis-Portfolio-Agent/)
 
-**All data in this repository is synthetic.** Every study, program, lab, person and date is
-invented, and every lab name is fictional.
+**Everything the pages, tools and assistant show is synthetic.** Every study, program, lab,
+person and date is invented, and every lab name is fictional. The one exception is a small
+[extract of public clinical trial records](evaluation/trials/README.md), used only to test the
+forecasts.
 
 ## The problem
 
@@ -43,10 +45,11 @@ a project management system. Two problems recur:
 | Changes it made to the data | None. The database refuses them |
 | Following an instruction planted in the data | 0 of 8 answers |
 | Forecast dates, on 30 generated portfolios it had not seen | Wrong by 4.36 days on average, against 5.43 for the plan |
+| The same model on real public clinical trials | **Worse than the plan:** wrong by 472 days on average, against 253 |
 
 The forecaster was improved after looking at how the generator creates delays. Its chance
 of being late scored 0.228 against 0.242 for a flat guess (lower is better), which is a
-small gain.
+small gain. On real trials its dates did not hold up, though its chance of being late did.
 [`docs/evaluation.md`](docs/evaluation.md) and [`docs/forecasting.md`](docs/forecasting.md)
 have every miss, and what went wrong on the way.
 
@@ -144,7 +147,7 @@ declaration, and checked by a test:
 | M7 | Evaluation, released as version 1.0.0 | **built** |
 | M8 | Web pages and the public demo | **built** |
 | M9 | Documentation | **built** |
-| M10 | Forecasts tested on real ClinicalTrials.gov records | planned |
+| M10 | Forecasts tested on real ClinicalTrials.gov records | **built** |
 
 Each was planned in [`specs/`](specs/) before it was built, and closed with a comparison of
 the outcome to the plan. [`docs/traceability.md`](docs/traceability.md) maps every
@@ -156,7 +159,8 @@ assistant reads it.
 
 ## What I'd do next
 
-- **Test the forecasts on real records.** That is M10.
+- **Rethink the date forecast.** It lost to the plan on real trials. A new one should start
+  from the plan as last revised, and needs real records it has not been tested on.
 - **Ask the people who would use it for their questions.** I wrote the 45 myself.
 - **Connect a real Workfront.** It would need a login, a check of how custom fields come
   back, and paging, because the API's documentation limits a request to 2,000 results.
