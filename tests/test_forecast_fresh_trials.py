@@ -48,6 +48,19 @@ def test_a_slow_sponsor_is_likelier_to_be_late():
     assert rate.middle(quick, ON) < rate.middle(slow, ON)
 
 
+def test_work_found_to_have_ended_before_it_was_seen_teaches_nothing():
+    """It once gave a sponsor a negative multiplier, and chances above 1. Covers: M11-REQ-01c"""
+    history = steady(500, 1 / 300, "a", 1)
+    early = [
+        Work("b", "Phase 2", SEEN + timedelta(days=60), SEEN - timedelta(days=d))
+        for d in range(100, 400)
+    ]
+    with_them = learn([*history, *early], seen_from=SEEN, on=ON)
+    assert with_them == learn(history, seen_from=SEEN, on=ON)
+    work = Work("b", "Phase 2", ON + timedelta(days=100), None)
+    assert 0 <= with_them.late_chance(work, ON) <= 1
+
+
 def test_a_date_is_never_in_the_past():
     """Covers: M11-REQ-02a"""
     rate = learn(steady(500, 1 / 100, "a", 1), seen_from=SEEN, on=ON)

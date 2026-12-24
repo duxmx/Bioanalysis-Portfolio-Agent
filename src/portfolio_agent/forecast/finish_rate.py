@@ -83,6 +83,8 @@ def learn(history: Sequence[Work], *, seen_from: date, on: date) -> FinishRate:
             w.ended is not None,
         )
         for w in history
+        # Some were reported later as finished before that day, so they were not open on it.
+        if w.ended is None or w.ended >= seen_from
     ]
     first = min(s[2] for s in spans)
     steps = max(s[3] for s in spans) - first + 1
