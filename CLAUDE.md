@@ -49,6 +49,8 @@ code.
 |---|---|
 | Capabilities and the evidence matrix | `docs/traceability.md` |
 | Decisions and invariants | `docs/adr/` |
+| How the parts fit together | `docs/architecture.md` |
+| Terms, and known limits | `docs/glossary.md`, `docs/limitations.md` |
 | Milestone plans and results | `specs/m<n>-*/` |
 | How a milestone is worked | `specs/README.md` |
 | Code | `src/portfolio_agent/` |

@@ -21,8 +21,7 @@ CAP-nn (capability)
 - IDs are permanent. Never renumbered, never reused.
 - A status changes only with evidence: a passing test or a file a reviewer can
   open, named in the Evidence column. `planned` and `partial` are honest
-  states, and many rows below are `planned` because much of the project is
-  not built yet.
+  states.
 - Nothing in the README or the docs claims what the code does not do.
 
 ## Capabilities
@@ -61,9 +60,9 @@ CAP-nn (capability)
 | CAP-10 | done | `cro_scorecard` and `forecast_slip` return their evidence, and `bpa assistant --brief` asks for a weekly oversight brief. A brief from a live run is in `docs/sample-brief.md`, with its errors marked. | M3, M4, M6, M7 |
 | CAP-11 | done | hand-written SQL in `query/queries.py`, checked against an independent calculation in `tests/test_query_oversight.py` | M3 |
 | CAP-12 | done | MCP server, `bpa mcp`, `docs/mcp.md`, and the Agent SDK session in `assistant.py`; `tests/test_mcp_server.py`, `tests/test_mcp_stdio.py`, `tests/test_assistant.py` | M5, M6 |
-| CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M9 |
-| CAP-14 | partial | program, phase, assay type and milestone kind in `generate.py` and the fixtures; glossary is M9 | M1, M9 |
-| CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
+| CAP-13 | done | `docs/user-guide.md` for project managers, `docs/for-scientists.md`, `docs/architecture.md` for engineers, and the write-ups of the live runs (`docs/evaluation.md`, `docs/sample-brief.md`). Links and commands in them are checked by `tests/test_documents.py`. None has been tried on such a reader. | M7, M9 |
+| CAP-14 | done | program, phase, assay type and milestone kind in `generate.py`, the fixtures and the store; `docs/glossary.md`, which `tests/test_documents.py` compares with the code | M1, M2, M9 |
+| CAP-15 | done | ADR-0009, a plan pushed before the work and results after it for every milestone in `specs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 to M9 |
 
 ## Decisions
 
