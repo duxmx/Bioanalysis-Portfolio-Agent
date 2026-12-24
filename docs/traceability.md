@@ -53,7 +53,7 @@ CAP-nn (capability)
 | CAP-02 | done | `portfolio_summary` by program, CRO or assay type, `list_studies`, `get_study`; `tests/test_query_studies.py`, `tests/test_query_oversight.py` | M1, M3 |
 | CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py` | M3 |
 | CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py` | M4 |
-| CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
+| CAP-05 | partial | 45 labeled questions and a separate development set, with rules fixed before any run (`evaluation/README.md`), and a harness checked with a scripted model; `tests/test_evaluation_scoring.py`, `tests/test_evaluation_run.py`. Not yet: a live run, per-category scores and `docs/validation-v1.md`. | M7 |
 | CAP-06 | partial | `bpa assistant` with follow-ups, `docs/assistant.md`, ADR-0011; `tests/test_assistant.py`, `scripts/assistant_dry_check.py`. No live model has been run; that is M7. | M6, M7 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
 | CAP-08 | done | ADR-0004, ADR-0006, `source_records`, and `audit_log` and `query_log` with their triggers; `tests/test_db_audit.py`, `tests/test_db_query_log.py` | M2, M6 |
