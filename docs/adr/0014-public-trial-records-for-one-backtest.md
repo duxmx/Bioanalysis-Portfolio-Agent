@@ -1,6 +1,6 @@
 # ADR-0014: Public trial records are used for one backtest, and nowhere else
 
-- **Status:** Accepted
+- **Status:** Proposed; waits for the author, because it changes an invariant
 - **Date:** 2026-12-24
 - **Traces to:** CAP-04
 - **Supersedes:** ADR-0008, where it says that no data here is real, for this one use
