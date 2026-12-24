@@ -1,10 +1,18 @@
 {% macro cro_link(id, name) %}
-{% if id %}<a href="{{ link("cro", id) }}">{{ name }}</a>{% else %}<span class="quiet">CRO not known</span>{% endif %}
+{% if id %}<a href="{{ link("cro", id) }}">{{ name }}</a>{% else %}<span class="quiet">Lab not known</span>{% endif %}
 {% endmacro %}
 
 {% macro study_link(id) %}<a href="{{ link("study", id) }}">{{ id }}</a>{% endmacro %}
 
 {% macro status(value) %}<span class="status {{ value or "unknown" }}">{{ value | status }}</span>{% endmacro %}
+
+{# A question whose answer is on its way. The script copies this for one just sent. #}
+{% macro working(question) %}
+<article class="exchange waiting"{% if question %} data-pending{% endif %}>
+<h2 class="question">{{ question }}</h2>
+<p class="working"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="working-text" data-slow="Still working. A detailed question can take up to a minute.">{% if demo %}Loading{% else %}Looking through the portfolio data{% endif %}</span></p>
+</article>
+{% endmacro %}
 
 {# A share as a bar and as words. The words carry it; the bar is only for comparing. #}
 {% macro share(value, part, whole) %}
@@ -18,10 +26,10 @@
 {% macro calls(items, results=false) %}
 <ul class="calls">
 {% for call in items %}
-<li><code>{{ call.tool }}</code>
+<li>{{ call.tool | tool }}
 {% for key, value in call.arguments.items() %}<code>{{ key }}={{ value }}</code> {% endfor %}
 <span class="quiet">{{ call.status | call_status }}</span>
-{% if results and call.result %}<details><summary>What it returned</summary><pre>{{ call.result }}</pre></details>{% endif %}
+{% if results and call.result %}<details><summary>The data it was given</summary><pre>{{ call.result }}</pre></details>{% endif %}
 </li>
 {% endfor %}
 </ul>

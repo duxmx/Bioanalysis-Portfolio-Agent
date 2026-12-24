@@ -10,6 +10,7 @@ from test_web import Tags, assert_harmless
 from portfolio_agent.cli import main
 from portfolio_agent.evaluation import run as r
 from portfolio_agent.web import demo
+from portfolio_agent.web.pages import REPOSITORY
 
 
 @pytest.fixture(scope="module")
@@ -22,13 +23,13 @@ def folder(tmp_path_factory):
 def test_every_link_leads_to_a_file(folder):
     """Covers: M8-REQ-04a, M8-REQ-04c"""
     pages = list(folder.rglob("*.html"))
-    assert len(pages) == 52
+    assert len(pages) == 53
     for page in pages:
         html = page.read_text(encoding="utf-8")
         ids = {attrs.get("id") for _, attrs in Tags(html).found}
         for tag, attrs in Tags(html).found:
             href = attrs.get("href")
-            if tag not in ("a", "link") or (href or "").startswith(demo.REPOSITORY):
+            if tag not in ("a", "link") or (href or "").startswith(REPOSITORY):
                 continue
             parts = urlsplit(href)
             assert not parts.scheme and not href.startswith("/"), href
@@ -38,13 +39,13 @@ def test_every_link_leads_to_a_file(folder):
                 assert parts.fragment in ids
 
 
-def test_the_demo_has_no_form_and_no_script_and_says_it_is_recorded(folder):
+def test_the_demo_has_no_form_and_says_it_is_recorded(folder):
     """Covers: M8-REQ-04b, M8-REQ-04c"""
     for page in folder.rglob("*.html"):
         html = page.read_text(encoding="utf-8")
         assert_harmless(html)
         assert not Tags(html).named("form")
-        assert "the answers are recorded" in html
+        assert "answers are recorded, not live" in html
         assert 'http-equiv="Content-Security-Policy"' in html
 
 
@@ -57,6 +58,17 @@ def test_every_recorded_answer_is_there_with_its_score(folder):
     assert html.count("<h4>") >= 90
     wrong = html.count('<span class="problem">wrong</span> <span class="quiet">(')
     assert wrong == 5
+
+
+def test_the_panel_offers_every_question_and_marks_the_wrong_answers(folder):
+    """Covers: M8-REQ-04e"""
+    html = (folder / "assistant.html").read_text(encoding="utf-8")
+    picks = [a["data-pick"] for a in Tags(html).named("details") if "data-pick" in a]
+    assert len(set(picks)) == len(picks) == 45
+    assert html.count("This answer was scored wrong") == 4
+    assert "does not take new questions" in html
+    study = Tags((folder / "study" / "ST-001.html").read_text(encoding="utf-8"))
+    assert study.named("dialog")[0]["data-address"] == "../assistant.html"
 
 
 def test_nothing_private_is_in_the_demo(folder, monkeypatch, tmp_path):

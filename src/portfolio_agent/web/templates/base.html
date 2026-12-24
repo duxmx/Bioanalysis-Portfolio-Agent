@@ -7,24 +7,40 @@
 {% if demo %}
 <meta http-equiv="Content-Security-Policy" content="{{ page_policy }}">
 {% endif %}
+<meta name="description" content="A demonstration of tracking outsourced bioanalysis studies: which labs are on schedule, what is likely to be late, and an assistant that answers questions about it.">
 <meta name="color-scheme" content="light dark">
 <title>{% block title %}{% endblock %} - Bioanalysis Portfolio</title>
 <link rel="icon" href="{{ link("static", "icon.svg") }}" type="image/svg+xml">
 <link rel="stylesheet" href="{{ link("static", "pages.css") }}">
+<script src="{{ link("static", "app.js") }}" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to the content</a>
 <header class="top">
-<p class="name">Bioanalysis Portfolio</p>
+<p class="name"><a href="{{ link("overview") }}">Bioanalysis Portfolio</a></p>
 <nav aria-label="Pages">
 {% for key, label in nav %}
 <a href="{{ link(key) }}"{% if key == active %} aria-current="page"{% endif %}>{{ label }}</a>
 {% endfor %}
 </nav>
 </header>
-<p class="notice">{% if demo %}Demo. {% endif %}All data is synthetic, and every CRO name is fictional.{% if demo %} Nothing here is live: these pages were written once, and the answers are recorded.{% endif %}</p>
+<p class="notice">Demonstration only. Every study, lab and figure here is made up.{% if demo %} The assistant's answers are recorded, not live.{% endif %}</p>
 <main id="main">
 {% block main %}{% endblock %}
 </main>
+<footer class="bottom">
+<p>A demonstration project by Maddux Taukave-Castro. Not validated software, and not for use with real studies.</p>
+<p><a href="{{ repository }}">Source code</a> <a href="{{ repository }}/blob/main/docs/evaluation.md">How the assistant was tested</a></p>
+</footer>
+{% if active != "ask" %}
+<a class="launcher" href="{{ link("ask") }}"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-8l-5 4v-4H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z"/></svg>Ask the assistant</a>
+<dialog id="assistant" aria-labelledby="assistant-title" data-address="{{ link("ask") }}">
+<header><h2 id="assistant-title">Portfolio assistant</h2><button type="button" class="close" aria-label="Close the assistant"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button></header>
+<div class="place"></div>
+<p role="status" class="unseen"></p>
+</dialog>
+<template id="unreachable"><p class="problem">The assistant could not be reached. Reload the page to try again.</p></template>
+{% endif %}
+<template id="working">{{ p.working("") }}</template>
 </body>
 </html>

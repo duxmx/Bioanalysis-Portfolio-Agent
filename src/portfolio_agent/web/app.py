@@ -1,7 +1,7 @@
-"""The pages as a local server (M8, ADR-0012).
+"""The pages as a local server (M8, ADR-0012, ADR-0013).
 
 Every page is a plain GET and the only forms ask a question or start a new conversation.
-There is no JavaScript. Each request opens its own read-only connection on a worker
+The assistant is one page, which ``static/app.js`` shows as a panel over the others. Each request opens its own read-only connection on a worker
 thread, because a SQLite connection belongs to the thread that opened it.
 
 Adapted from Countersign's ``src/countersign/web/app.py``. Its sign-in, sessions, roles
@@ -11,6 +11,7 @@ and nothing that can be changed.
 
 from __future__ import annotations
 
+import logging
 import secrets
 import sqlite3
 from collections.abc import Callable
@@ -39,14 +40,15 @@ from portfolio_agent.web import pages
 from portfolio_agent.web.chat import Chat, NotAskedError
 from portfolio_agent.web.security import RequestGuard, SecurityHeaders, is_our_form
 
+logger = logging.getLogger(__name__)
+
 HOST = "127.0.0.1"
 DEFAULT_PORT = 8000
 NAV = (
     ("overview", "Overview"),
     ("studies", "Studies"),
-    ("problems", "Data problems"),
-    ("ask", "Ask"),
-    ("log", "Question log"),
+    ("problems", "Data quality"),
+    ("log", "Question history"),
 )
 ADDRESSES = {
     "overview": "/",
@@ -60,12 +62,13 @@ ADDRESSES = {
     "static": "/static/",
 }
 ERRORS = {
-    400: "That address or form was not understood.",
-    403: "This form did not come from these pages, or is out of date. Nothing was asked."
-    " Open the page again and retry.",
-    404: "There is nothing at this address.",
+    400: "That address was not understood.",
+    403: "This page was out of date, so your question was not sent. Go back, reload the"
+    " page and try again.",
+    404: "There is no page at this address.",
     405: "This address does not accept that kind of request.",
-    413: "That is too long to be a question. Nothing was asked.",
+    413: "That question is too long. Please shorten it and try again.",
+    503: "The portfolio data is not ready yet. Please try again later.",
 }
 
 
@@ -87,7 +90,7 @@ def create_app(db_path: Path, chat: Chat, *, port: int = DEFAULT_PORT) -> ASGIAp
         return HTMLResponse(env.get_template(name).render(**shared, **context), code)
 
     def error(code: int, message: str | None = None) -> Response:
-        text = message or ERRORS.get(code, "Something went wrong here. The terminal says what.")
+        text = message or ERRORS.get(code, "Something went wrong. Please try again.")
         return render("error.html", {"code": code, "message": text}, code=code)
 
     def reads(work: Callable[[sqlite3.Connection, Request], pages.Page], active: str) -> Any:
@@ -100,7 +103,8 @@ def create_app(db_path: Path, chat: Chat, *, port: int = DEFAULT_PORT) -> ASGIAp
             except UnknownValueError:
                 return error(404)
             except StoreNotReadyError as exc:
-                return error(503, str(exc))
+                logger.warning("The store is not ready: %s", exc)
+                return error(503)
             except QueryError as exc:
                 return error(400, str(exc))
             return render(name, context, active=active)
@@ -108,10 +112,12 @@ def create_app(db_path: Path, chat: Chat, *, port: int = DEFAULT_PORT) -> ASGIAp
         return answer
 
     def ask_page(problem: str | None = None, draft: str = "", code: int = 200) -> Response:
+        # Read before the log: a question answered in between is then shown, not lost.
+        pending = chat.pending
         with closing(open_read_only(db_path)) as conn:
             said = [e for e in list_queries(conn) if e.id in set(chat.entries)]
         context = {
-            "chat": chat,
+            "pending": pending,
             "missing": chat.missing(),
             "said": said,
             "token": token,

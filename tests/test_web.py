@@ -1,4 +1,4 @@
-"""The web pages and the chat (M8, ADR-0012). No model and no network.
+"""The web pages and the chat (M8, ADR-0012, ADR-0013). No model and no network.
 
 Adapted from the idea of Countersign's ``tests/test_web_security.py``: plant what a
 hostile record or answer could hold, and read what the page makes of it.
@@ -20,6 +20,7 @@ from portfolio_agent.db.query_log import list_queries
 from portfolio_agent.web import views
 from portfolio_agent.web.app import create_app
 from portfolio_agent.web.chat import Chat
+from portfolio_agent.web.pages import STATIC
 from portfolio_agent.web.security import SECURITY_HEADERS
 
 HERE = "http://127.0.0.1:8000"
@@ -42,9 +43,13 @@ class Tags(HTMLParser):
 
 
 def assert_harmless(html: str) -> None:
-    """No script, no picture, no inline style or handler, and no link off the page."""
+    """No script but our own file, no picture, and no inline style or handler."""
+    assert not re.search(r"<script[^>]*>[^<]", html)
     for tag, attrs in Tags(html).found:
-        assert tag not in ("script", "img", "iframe", "object", "style"), tag
+        if tag == "script":
+            assert re.fullmatch(r"(/|(\.\./)*)static/app\.js", attrs.get("src") or ""), attrs
+            continue
+        assert tag not in ("img", "iframe", "object", "style"), tag
         assert not [a for a in attrs if a.startswith("on") or a == "style"], attrs
         assert "javascript:" not in (attrs.get("href") or "")
 
@@ -129,7 +134,7 @@ def test_what_is_not_known_is_said_to_be_unknown(server):
     client = server()
     assert "to unknown</dd>" in client.get("/study/ST-016").text  # no planned end
     assert "no record in the sample tracker" in client.get("/study/ST-005").text
-    assert "CRO not known" in client.get("/study/ST-022").text
+    assert "Lab not known" in client.get("/study/ST-022").text
     assert views.days(None) == views.percent(None) == views.day(None) == "unknown"
     assert (views.days(0), views.percent(0)) == ("0 days", "0%")
 
@@ -196,7 +201,7 @@ def test_an_answer_keeps_its_tables_and_emphasis():
     assert "<td>1</td>" in html
 
 
-def test_every_response_refuses_scripts(server):
+def test_every_response_refuses_any_script_but_ours(server):
     """Covers: M8-REQ-03b"""
     client = server()
     replies = [client.get(p) for p in ("/", "/nothing", "/static/pages.css")]
@@ -204,7 +209,8 @@ def test_every_response_refuses_scripts(server):
     for reply in replies:
         for name, value in SECURITY_HEADERS.items():
             assert reply.headers[name] == value
-    assert "script-src" not in SECURITY_HEADERS["Content-Security-Policy"]
+    policy = SECURITY_HEADERS["Content-Security-Policy"].split("; ")
+    assert "script-src 'self'" in policy
     assert SECURITY_HEADERS["Content-Security-Policy"].startswith("default-src 'none'")
 
 
@@ -259,7 +265,7 @@ def test_an_answer_is_shown_with_what_it_rests_on(server, key, store):
         html = client.get(page).text
         assert "ST-001 is a PK study." in html
         assert "study_id=ST-001" in html
-        assert "0.0020 USD" in html
+        assert "Answered by claude-" in html
     assert "How is ST-001?" in client.get("/log").text
     assert [e.question for e in list_queries(store)] == ["How is ST-001?"]
 
@@ -296,17 +302,17 @@ def test_without_a_key_there_is_no_form(server, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     client = server()
     html = client.get("/ask").text
-    assert "ANTHROPIC_API_KEY" in html
+    assert "not available right now" in html
     assert not Tags(html).named("form")
 
 
-def test_without_the_sdk_the_page_says_how_to_get_it(server, key, monkeypatch):
+def test_without_the_sdk_there_is_no_form(server, key, monkeypatch):
     """Covers: M8-REQ-02c"""
     client = server()
     client.chat._sdk = None
     monkeypatch.setattr("importlib.util.find_spec", lambda _: None)
     html = client.get("/ask").text
-    assert "requirements-assistant.txt" in html
+    assert "not available right now" in html
     assert not Tags(html).named("form")
 
 
@@ -348,7 +354,91 @@ def test_a_question_that_makes_no_sense_is_not_asked(server, key, question):
     assert client.seen == []
 
 
+def test_a_question_being_answered_is_shown_as_that(server, key):
+    """Covers: M8-REQ-02e, M8-REQ-02f"""
+    client = server()
+    assert "data-pending" not in client.get("/ask").text
+    seen = []
+    put = client.chat._put
+
+    def look(question, log):
+        seen.append(client.get("/ask").text)
+        return put(question, log)
+
+    client.chat._put = look
+    ask(client)
+    page = Tags(seen[0])
+    assert "data-pending" in seen[0]
+    assert "How is ST-001?" in seen[0]
+    composer = [a for a in page.named("textarea") + page.named("button") if "value" not in a]
+    assert composer
+    assert all("disabled" in a for a in composer)
+    assert client.chat.pending is None
+    assert "data-pending" not in client.get("/ask").text
+
+
+def test_a_question_that_breaks_is_no_longer_shown_as_being_answered(path, key):
+    """Covers: M8-REQ-02f"""
+    sdk, _ = scripted(init(), raises=RuntimeError("broken"))
+    chat = Chat(path, sdk=sdk)
+    with pytest.raises(RuntimeError):
+        chat.ask("How is ST-001?")
+    chat.close()
+    assert chat.pending is None
+
+
+def test_the_assistant_opens_over_every_page_but_its_own(server):
+    """Covers: M8-REQ-02e, M8-REQ-02g"""
+    client = server()
+    for page in ("/", "/studies", "/data-problems", "/study/ST-001", "/cro/CRO-01", "/log"):
+        tags = Tags(client.get(page).text)
+        [button] = [a for a in tags.named("a") if a.get("class") == "launcher"]
+        [panel] = tags.named("dialog")
+        # Without the script the button is a link to the page the panel would show.
+        assert button["href"] == panel["data-address"] == "/ask"
+    own = client.get("/ask").text
+    assert not Tags(own).named("dialog")
+    assert 'id="conversation"' in own
+
+
+def test_the_pages_say_nothing_of_keys_or_cost(server, key, monkeypatch):
+    """Covers: M8-REQ-05b"""
+    client = server(init(), said("x"), result(cost=0.06), max_cost=0.05, max_total=0.10)
+    pages = [ask(client).text, ask(client, "And then?").text]
+    pages += [client.get(p).text for p in ("/", "/ask", "/log", "/log/1", "/study/ST-001")]
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    pages.append(client.get("/ask").text)
+    for html in pages:
+        assert not re.search(r"USD|\bbilled|api key|anthropic|terminal|pip install", html, re.I)
+
+
+def test_the_script_never_makes_markup_from_text():
+    """Covers: M8-REQ-03b, ADR-0013"""
+    script = (STATIC / "app.js").read_text(encoding="utf-8")
+    for call in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "://"):
+        assert call not in script, call
+
+
+def test_every_study_can_be_filtered_by_status(server, store):
+    """Covers: M8-REQ-05c"""
+    tags = Tags(server().get("/studies").text)
+    rows = [a["data-status"] for a in tags.named("tr") if "data-status" in a]
+    choices = [a["value"] for a in tags.named("option")]
+    assert len(rows) == q.list_studies(store).count
+    assert set(choices) == {"", *rows}
+
+
 # The command
+
+
+@pytest.mark.parametrize(("value", "words"), [("", "the assistant is off"), ("k", "is billed")])
+def test_setup_and_cost_are_said_in_the_terminal(path, monkeypatch, capsys, value, words):
+    """Covers: M8-REQ-02c, M8-REQ-05b"""
+    monkeypatch.setattr("uvicorn.run", lambda *_, **__: None)
+    monkeypatch.setattr("importlib.util.find_spec", lambda _: True)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", value)
+    assert main(["web", "--db", str(path)]) == 0
+    assert words in capsys.readouterr().out
 
 
 def test_the_server_listens_on_this_computer_only(path, monkeypatch, capsys):

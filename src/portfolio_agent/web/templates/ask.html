@@ -1,39 +1,49 @@
 {% extends "base.html" %}
-{% block title %}Ask{% endblock %}
+{% block title %}Assistant{% endblock %}
 {% block main %}
-<h1>Ask about the portfolio</h1>
-<p class="lead">The assistant can read this data and change nothing. Check what matters: each answer shows the calls behind it.</p>
+<h1>Portfolio assistant</h1>
+<div id="assistant-page" data-address="{{ link("ask") }}">
+<div class="place">
+<div id="conversation">
+<div class="thread">
+{% if not said and not pending %}
+<div class="welcome">
+{% if missing %}
+<p><b>The assistant is not available right now.</b></p>
+<p>Everything else on this site works without it: the overview, every study and lab, and the forecasts.</p>
+{% else %}
+<p><b>Ask about the studies, labs and deadlines on this site.</b></p>
+<p>The assistant looks up the answer in the portfolio data. It cannot change anything, and it can make mistakes, so each answer lists the lookups behind it.</p>
+<p class="quiet">Try one of these:</p>
+<ul class="chips">
+{% for example in ("Which lab needs a check-in, and why?", "What is overdue at Quillon Bioanalysis?", "Which milestones due this month are likely to be late?") %}
+<li><form method="post" action="{{ link("ask") }}"><input type="hidden" name="token" value="{{ token }}"><button name="question" value="{{ example }}" class="chip">{{ example }}</button></form></li>
+{% endfor %}
+</ul>
+{% endif %}
+</div>
+{% endif %}
 {% for e in said %}
 {% include "exchange.html" %}
 {% endfor %}
-{% if missing %}
-<section class="box">
-<h2>The assistant is not set up</h2>
-{% if missing == "no_key" %}
-<p>It needs an API key, in the variable <code>ANTHROPIC_API_KEY</code> of the terminal that starts this server. Each question is billed to that key.</p>
-{% else %}
-<p>It needs the Claude Agent SDK. Stop this server and run <code>pip install -r requirements-assistant.txt</code>.</p>
-{% endif %}
-<p>The other pages work without it.</p>
-</section>
-{% else %}
-<form method="post" action="{{ link("ask") }}" class="box">
+{% if pending %}{{ p.working(pending) }}{% endif %}
+</div>
+{% if not missing %}
+<div class="composer">
 {% if problem %}<p role="alert" class="problem">{{ problem }}</p>{% endif %}
+<form method="post" action="{{ link("ask") }}" class="write">
 <input type="hidden" name="token" value="{{ token }}">
 <label for="question">{{ "Ask a follow-up" if said else "Your question" }}</label>
-<textarea id="question" name="question" rows="3" maxlength="2000" required{% if problem %} autofocus{% endif %}>{{ draft }}</textarea>
-<button>Ask</button>
-<p class="quiet">Usually 5 to 30 seconds. Billed to your key: at most about {{ "%.2f" | format(chat.max_cost) }} USD a question. About {{ "%.4f" | format(chat.spent) }} of {{ "%.2f" | format(chat.max_total) }} USD used since this server started. Model: {{ chat.model }}.</p>
+<div class="row"><textarea id="question" name="question" rows="1" maxlength="2000" required{% if pending %} disabled{% endif %}>{{ draft }}</textarea>
+<button{% if pending %} disabled{% endif %}>Send</button></div>
 </form>
-{% if said %}
+{% if said and not pending %}
 <form method="post" action="{{ link("ask") }}"><input type="hidden" name="token" value="{{ token }}"><button name="new" value="1" class="plain">Start a new conversation</button></form>
-{% else %}
-<h2>For example</h2>
-<ul>
-<li>Which CRO needs a check-in, and why?</li>
-<li>What is overdue at Quillon Bioanalysis?</li>
-<li>Which milestones due this month are likely to be late?</li>
-</ul>
 {% endif %}
+</div>
 {% endif %}
+</div>
+</div>
+<p role="status" class="unseen"></p>
+</div>
 {% endblock %}

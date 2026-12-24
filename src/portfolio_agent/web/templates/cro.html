@@ -2,10 +2,10 @@
 {% block title %}{{ card.cro }}{% endblock %}
 {% block main %}
 <h1>{{ card.cro }}</h1>
-<p class="lead">{{ card.cro_id }}, as of {{ card.as_of | day }}.</p>
+<p class="lead">Outside lab (CRO), {{ card.cro_id }}. Data as of {{ card.as_of | day }}.</p>
 {% set perf = card.performance %}
 <dl class="tiles">
-<div><dt>Due milestones on time</dt><dd>{{ perf.on_time_rate | percent }}</dd><dd class="quiet">{{ perf.on_time }} of {{ perf.due }} due</dd></div>
+<div><dt>Milestones on time</dt><dd>{{ perf.on_time_rate | percent }}</dd><dd class="quiet">{{ perf.on_time }} of {{ perf.due }} due so far</dd></div>
 <div><dt>Average slip</dt><dd>{{ p.slip(perf) }}</dd><dd class="quiet">over {{ perf.finished }} finished milestones</dd></div>
 <div><dt>Overdue milestones</dt><dd>{{ card.overdue_count }}</dd></div>
 <div><dt>Samples awaiting analysis</dt><dd>{{ "{:,}".format(card.samples.awaiting_analysis) }}</dd><dd class="quiet">{{ "{:,}".format(card.samples.awaiting_receipt) }} more not received</dd></div>
@@ -14,9 +14,9 @@
 <p>No sample record for {% for s in card.studies_without_a_sample_record %}{{ p.study_link(s) }}{% if not loop.last %}, {% endif %}{% endfor %}, so the sample figures leave them out.</p>
 {% endif %}
 
-<h2>By kind of milestone</h2>
+<h2>By type of milestone</h2>
 <div class="wide"><table>
-<thead><tr><th scope="col">Kind</th><th scope="col">On time</th><th scope="col" class="n">Average slip</th><th scope="col" class="n">Finished</th></tr></thead>
+<thead><tr><th scope="col">Milestone</th><th scope="col">On time</th><th scope="col" class="n">Average slip</th><th scope="col" class="n">Finished</th></tr></thead>
 <tbody>
 {% for k in card.by_kind %}
 <tr><th scope="row">{{ k.kind | known }}</th><td>{{ p.share(k.on_time_rate, k.on_time, k.due) }}</td><td class="n">{{ p.slip(k) }}</td><td class="n">{{ k.finished }}</td></tr>

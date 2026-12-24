@@ -108,7 +108,7 @@ the driver. The reasoning is in
 | M5 | MCP server | **built** |
 | M6 | Assistant | **built** |
 | M7 | Evaluation and V1 | **built** |
-| M8 | Web front end: portfolio pages and a chat page, both read-only | **built**, demo not online yet |
+| M8 | Web front end: portfolio pages with an assistant panel, read-only | **built**, demo not online yet |
 | M9 | Documentation and polish | not started |
 | M10 | Forecasts tested on real ClinicalTrials.gov records | not started |
 
@@ -217,7 +217,7 @@ responses or 0.10 USD a question by default, and logs every question and tool ca
 [`docs/assistant.md`](docs/assistant.md) has the setup, the log and a free check.
 
 `bpa web` opens the same portfolio and the assistant in a browser, on your computer only.
-All of it but the chat works without a key. [`docs/web.md`](docs/web.md) has the pages
+All of it but the assistant works without a key. [`docs/web.md`](docs/web.md) has the pages
 and their limits.
 
 **How good the forecasts are:** on 30 generated portfolios the model had not

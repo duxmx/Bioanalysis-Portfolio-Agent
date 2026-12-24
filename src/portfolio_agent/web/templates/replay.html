@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block main %}
+<h1>Portfolio assistant</h1>
+<div id="assistant-page" data-address="{{ link("ask") }}">
+<div class="place">
+<div id="conversation">
+<div class="thread">
+<div class="welcome">
+<p><b>Pick a question to see how the assistant answered it.</b></p>
+<p>These answers were recorded on {{ asked_on | day }}, when the assistant was tested on the portfolio on this site. This public copy does not take new questions.</p>
+</div>
+</div>
+<div class="composer">
+<div class="pick-search" hidden><label for="pick-search">Search {{ total }} recorded questions</label><input type="search" id="pick-search" autocomplete="off" placeholder="For example: overdue"></div>
+<div class="picks">
+{% for category, questions in categories %}
+<section class="pick-group">
+<h3>{{ category }}</h3>
+{% for q in questions %}
+{% for a in q.answers if a.model == model %}
+<details data-pick="{{ q.id }}"><summary>{{ q.text }}</summary>
+<div class="reply">
+{% if a.wrong %}<p class="problem">This answer was scored wrong{% if q.expected %}. The right answer is {{ q.expected }}{% endif %}.</p>{% endif %}
+<div class="answer">{{ a.attempt.answer | answer }}</div>
+<details class="sources"><summary>{% if a.attempt.tool_calls %}Based on {{ a.attempt.tool_calls | length }} {{ "lookup" if a.attempt.tool_calls | length == 1 else "lookups" }} in the data{% else %}No data was looked up{% endif %}</summary>
+{% if a.attempt.tool_calls %}{{ p.calls(a.attempt.tool_calls) }}{% endif %}
+<p class="quiet">Recorded answer from {{ a.model }}</p>
+</details>
+</div>
+</details>
+{% endfor %}
+{% endfor %}
+</section>
+{% endfor %}
+<p class="pick-none quiet" hidden>No recorded question matches. Try a word such as study, overdue or late.</p>
+</div>
+</div>
+</div>
+</div>
+<p role="status" class="unseen"></p>
+</div>
+{% endblock %}

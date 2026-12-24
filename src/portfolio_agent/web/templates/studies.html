@@ -2,6 +2,12 @@
 {% block title %}Studies{% endblock %}
 {% block main %}
 <h1>Studies</h1>
-<p class="lead">All {{ found.count }}, as of {{ found.as_of | day }}.</p>
+<p class="lead">All {{ found.count }} studies as of {{ found.as_of | day }}. Open one for its milestones, samples and forecasts.</p>
+<div class="filters" hidden>
+<div><label for="find">Search</label><input type="search" id="find" autocomplete="off" placeholder="Study, program, assay or lab"></div>
+<div><label for="status">Status</label><select id="status"><option value="">Any status</option>{% for s in found.studies | map(attribute="status") | unique %}<option value="{{ s or "unknown" }}">{{ s | status | capitalize }}</option>{% endfor %}</select></div>
+<p role="status" class="quiet"></p>
+</div>
 {% include "study_table.html" %}
+<p class="none-found" hidden>No study matches. Clear the search or choose another status.</p>
 {% endblock %}

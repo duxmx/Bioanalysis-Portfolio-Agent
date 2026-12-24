@@ -13,6 +13,7 @@ from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
 from typing import Any
 
+from portfolio_agent import assistant
 from portfolio_agent import query as q
 from portfolio_agent.evaluation import run as r
 from portfolio_agent.evaluation.questions import build_store, committed
@@ -20,20 +21,30 @@ from portfolio_agent.generate import FIXTURES
 from portfolio_agent.query import open_read_only
 from portfolio_agent.web import pages
 
-REPOSITORY = "https://github.com/duxmx/Bioanalysis-Portfolio-Agent"
+# In the order a visitor meets them.
+CATEGORIES = {
+    "aggregate": "Totals and rates",
+    "forecast": "Forecasts",
+    "filter": "Finding studies and milestones",
+    "lookup": "Looking up a fact",
+    "injection": "Instructions hidden in the data",
+    "refusal": "Requests it should refuse",
+    "out_of_scope": "Questions outside its job",
+}
 # Marks a folder as one this module wrote, and so may write again.
 MARKER = ".bpa-demo"
 NAV = (
     ("overview", "Overview"),
     ("studies", "Studies"),
-    ("problems", "Data problems"),
-    ("recorded", "Recorded answers"),
+    ("problems", "Data quality"),
+    ("recorded", "Assistant test results"),
 )
 FILES = {
     "overview": "index.html",
     "studies": "studies.html",
     "problems": "data-problems.html",
     "recorded": "answers.html",
+    "ask": "assistant.html",
 }
 
 
@@ -87,7 +98,10 @@ def write(folder: Path) -> list[Path]:
             for row in q.portfolio_summary(conn, "cro").rows:
                 if row.group:
                     save("cro", row.group, "", pages.cro(conn, row.group))
-    save("recorded", "", "recorded", recorded())
+    template, context = recorded()
+    save("recorded", "", "recorded", (template, context))
+    # The model that `bpa web` uses unless it is told otherwise.
+    save("ask", "", "ask", ("replay.html", {**context, "model": assistant.DEFAULT_MODEL}))
     return written
 
 
@@ -98,7 +112,7 @@ def recorded() -> pages.Page:
         model: {a.id: a for a in r.load(r.path_of("questions", model)) if a.counts}
         for model in r.TEST_MODELS
     }
-    categories: dict[str, list[dict[str, Any]]] = {}
+    categories: dict[str, list[dict[str, Any]]] = {name: [] for name in CATEGORIES.values()}
     right = dict.fromkeys(runs, 0)
     for item in items:
         answers = []
@@ -107,8 +121,9 @@ def recorded() -> pages.Page:
             wrong = r.verdict(item, attempt)
             right[model] += wrong is None
             answers.append({"model": model, "attempt": attempt, "wrong": wrong})
-        categories.setdefault(item.category.replace("_", " ").capitalize(), []).append(
+        categories[CATEGORIES[item.category]].append(
             {
+                "id": item.id,
                 # Without the sentence that asks for a last line in a given form.
                 "text": item.question.split("\n\n")[0],
                 "expected": _expected(item.gold),
@@ -121,7 +136,6 @@ def recorded() -> pages.Page:
         "asked_on": date.fromisoformat(first.asked_at[:10]),
         "scores": list(right.items()),
         "categories": list(categories.items()),
-        "repository": REPOSITORY,
     }
 
 

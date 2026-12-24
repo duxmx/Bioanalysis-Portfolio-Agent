@@ -31,6 +31,16 @@ PROBLEM = {
     "unknown_study": "Sample record for a study that does not exist",
     "unmapped_value": "A value that could not be mapped",
 }
+TOOL = {
+    "list_studies": "List of studies",
+    "get_study": "Study details",
+    "cro_scorecard": "Lab scorecard",
+    "sample_status": "Sample counts",
+    "overdue_milestones": "Overdue milestones",
+    "portfolio_summary": "Portfolio summary",
+    "data_quality_report": "Data quality report",
+    "forecast_slip": "Delay forecast",
+}
 CALL = {
     "answered": "answered",
     "refused": "refused, with a reason",
@@ -38,10 +48,10 @@ CALL = {
     "no_result": "no result",
 }
 ENDED = {
-    "error_max_turns": "it used all the responses it was allowed",
-    "error_max_budget_usd": "it reached the cost limit for one question",
+    "error_max_turns": "it reached its limit on steps for one question",
+    "error_max_budget_usd": "it reached its limit for one question",
     "timed_out": "it ran out of time",
-    "wrong_tools": "the session did not have exactly the eight tools, so nothing was asked",
+    "wrong_tools": "the assistant could not start safely, so nothing was asked",
 }
 
 
@@ -58,6 +68,10 @@ def problem(value: str) -> str:
     return PROBLEM.get(value, value.replace("_", " "))
 
 
+def tool(value: str) -> str:
+    return TOOL.get(value, value)
+
+
 def call_status(value: str) -> str:
     return CALL.get(value, value)
 
@@ -67,7 +81,7 @@ def ended(value: str) -> str:
 
 
 def day(value: date | None) -> str:
-    return UNKNOWN if value is None else f"{value.day} {value:%b %Y}"
+    return UNKNOWN if value is None else f"{value:%b} {value.day}, {value.year}"
 
 
 def days(value: float | None) -> str:
@@ -88,10 +102,6 @@ def chance(value: float | None) -> str:
     if value is None:
         return UNKNOWN
     return "over 99%" if value >= 0.995 else "under 1%" if value < 0.005 else f"{value:.0%}"
-
-
-def usd(value: float | None) -> str:
-    return UNKNOWN if value is None else f"{value:.4f} USD"
 
 
 _markdown = (

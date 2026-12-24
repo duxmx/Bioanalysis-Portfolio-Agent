@@ -376,6 +376,14 @@ def _load_web(parser: argparse.ArgumentParser) -> Runner:
             chat.close()
             print(exc, file=sys.stderr)
             return 1
+        # Said here and not on the pages, which are written for a visitor.
+        needs = {
+            "no_key": "the assistant is off: set ANTHROPIC_API_KEY and start again to use it",
+            "no_sdk": "the assistant is off: pip install -r requirements-assistant.txt",
+            None: f"each question is billed to your API key, at most about {args.max_cost:.2f} USD,"
+            f" and {args.max_total:.2f} USD until a restart",
+        }
+        print(needs[chat.missing()])
         print(f"open http://{HOST}:{args.port} (Ctrl+C stops it)")
         uvicorn.run(app, host=HOST, port=args.port, log_level="warning")
         return 0

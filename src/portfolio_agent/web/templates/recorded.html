@@ -1,8 +1,8 @@
 {% extends "base.html" %}
-{% block title %}Recorded answers{% endblock %}
+{% block title %}Assistant test results{% endblock %}
 {% block main %}
-<h1>Recorded answers</h1>
-<p class="lead">Two models were each asked the same {{ total }} questions once, on {{ asked_on | day }}, about the portfolio on these pages. Every answer is here, wrong ones included. You cannot ask anything new here.</p>
+<h1>Assistant test results</h1>
+<p class="lead">Two AI models were each asked the same {{ total }} questions once, on {{ asked_on | day }}, about the portfolio on this site. Every answer is here, including the wrong ones.</p>
 <div class="wide"><table>
 <thead><tr><th scope="col">Model</th><th scope="col">Right</th></tr></thead>
 <tbody>
@@ -10,7 +10,7 @@
 <tr><th scope="row">{{ model }}</th><td>{{ p.share(right / total, right, total) }}</td></tr>
 {% endfor %}
 </tbody></table></div>
-<p>The answers were fixed before any model was asked. A question with a definite answer is scored on its last line only. <a href="{{ repository }}/blob/main/docs/evaluation.md">How it was measured, and what went wrong</a> is in the repository.</p>
+<p>The correct answers were written down before either model was asked. Where a question has one definite answer, only the last line of the reply is scored. <a href="{{ repository }}/blob/main/docs/evaluation.md">Read how it was measured, and what went wrong</a>.</p>
 {% for category, questions in categories %}
 <h2>{{ category }}</h2>
 {% for q in questions %}
@@ -20,7 +20,7 @@
 {% for a in q.answers %}
 <h4>{{ a.model }}: <span class="{{ "problem" if a.wrong else "right" }}">{{ "wrong" if a.wrong else "right" }}</span>{% if a.wrong %} <span class="quiet">({{ a.wrong }})</span>{% endif %}</h4>
 <div class="answer">{{ a.attempt.answer | answer }}</div>
-{% if a.attempt.tool_calls %}{{ p.calls(a.attempt.tool_calls) }}{% else %}<p class="quiet">No call to the data.</p>{% endif %}
+{% if a.attempt.tool_calls %}{{ p.calls(a.attempt.tool_calls) }}{% else %}<p class="quiet">No data was looked up.</p>{% endif %}
 {% endfor %}
 </details>
 {% endfor %}

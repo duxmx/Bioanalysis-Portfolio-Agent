@@ -1,7 +1,7 @@
-"""What makes a page safe to open (M8-REQ-03, ADR-0012).
+"""What makes a page safe to open (M8-REQ-03, ADR-0012, ADR-0013).
 
-* **Headers on every response.** The policy has no script source, so markup that
-  slipped past escaping still could not run.
+* **Headers on every response.** The policy allows scripts from our own files
+  only, so markup that slipped past escaping still could not run (ADR-0013).
 * **A known host.** A page on another site can point its own name at 127.0.0.1 and so
   reach a server that only listens locally. It cannot make the browser send our name.
 * **A same-origin check and a token** on every form. A question is billed, so one from
@@ -27,6 +27,8 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 PAGE_POLICY = "; ".join(
     (
         "default-src 'none'",
+        "script-src 'self'",
+        "connect-src 'self'",
         "style-src 'self'",
         "img-src 'self'",
         "form-action 'self'",

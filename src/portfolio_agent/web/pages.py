@@ -21,6 +21,7 @@ from portfolio_agent.web.security import PAGE_POLICY
 
 HERE = Path(__file__).resolve().parent
 STATIC = HERE / "static"
+REPOSITORY = "https://github.com/duxmx/Bioanalysis-Portfolio-Agent"
 
 Page = tuple[str, dict[str, Any]]
 Link = Callable[..., str]
@@ -44,11 +45,12 @@ def environment() -> jinja2.Environment:
         lstrip_blocks=True,
     )
     for name in (
-        "known", "status", "problem", "call_status", "ended",
-        "day", "days", "percent", "chance", "usd", "answer",
+        "known", "status", "problem", "tool", "call_status", "ended",
+        "day", "days", "percent", "chance", "answer",
     ):  # fmt: skip
         env.filters[name] = getattr(views, name)
     env.globals["page_policy"] = PAGE_POLICY
+    env.globals["repository"] = REPOSITORY
     return env
 
 

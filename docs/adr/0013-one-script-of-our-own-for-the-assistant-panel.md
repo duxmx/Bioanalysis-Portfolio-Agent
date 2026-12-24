@@ -32,8 +32,9 @@ The rest of ADR-0012 stands, including that the public demo has no model.
 
 ## Enforced by
 
-- Planned in M8: `tests/test_web.py` and `tests/test_web_demo.py`, on the policy, on every
-  page loading that one file and no other, and on what the script may not call.
+- `web/security.py`, which sets the policy; `tests/test_web.py` checks it, checks that
+  pages load that one file and no other, and reads the script for calls that make markup.
+- `tests/test_web_demo.py` checks the same of every page of the demo.
 
 ## Known gaps
 

@@ -2,19 +2,19 @@
 {% block title %}Overview{% endblock %}
 {% block main %}
 <h1>Portfolio overview</h1>
-<p class="lead">As of {{ summary.as_of | day }}, the date of the data.</p>
+<p class="lead">Drug studies send their samples to outside labs, called contract research organizations (CROs), to be measured. This page shows which labs are on schedule, what is likely to be late, and what already is. Data as of {{ summary.as_of | day }}.</p>
 
 <dl class="tiles">
 <div><dt>Studies</dt><dd><a href="{{ link("studies") }}">{{ summary.studies }}</a></dd></div>
-<div><dt>Overdue milestones</dt><dd><a href="#overdue">{{ overdue.count }}</a></dd><dd class="quiet">{{ stalled_count }} of them stalled</dd></div>
+<div><dt>Overdue milestones</dt><dd><a href="#overdue">{{ overdue.count }}</a></dd><dd class="quiet">{{ stalled_count }} of them look stalled</dd></div>
 <div><dt>Samples awaiting analysis</dt><dd>{{ "{:,}".format(samples.totals.awaiting_analysis) }}</dd><dd class="quiet">{{ samples.studies_without_a_record | length }} studies have no sample record</dd></div>
-<div><dt>Data problems</dt><dd><a href="{{ link("problems") }}">{{ problems.count }}</a></dd><dd class="quiet">reported, not guessed at</dd></div>
+<div><dt>Data quality issues</dt><dd><a href="{{ link("problems") }}">{{ problems.count }}</a></dd><dd class="quiet">found and flagged for review</dd></div>
 </dl>
 
-<h2>How each CRO is doing</h2>
-<p class="quiet">On time is the share of milestones due by now that finished by their planned end. Slip counts finished milestones only, so overdue work is not in it.</p>
+<h2>How each lab is doing</h2>
+<p class="quiet">On time is the share of milestones due so far that finished by their planned date. Average slip is how late finished milestones were, and a negative number means early. Overdue work is not in the slip until it finishes.</p>
 <div class="wide"><table>
-<thead><tr><th scope="col">CRO</th><th scope="col">On time</th><th scope="col" class="n">Average slip</th><th scope="col" class="n">Overdue</th><th scope="col" class="n">Awaiting analysis</th><th scope="col" class="n">Studies</th><th scope="col" class="n">Active</th></tr></thead>
+<thead><tr><th scope="col">Lab (CRO)</th><th scope="col">On time</th><th scope="col" class="n">Average slip</th><th scope="col" class="n">Overdue</th><th scope="col" class="n">Samples waiting</th><th scope="col" class="n">Studies</th><th scope="col" class="n">Active studies</th></tr></thead>
 <tbody>
 {% for row in summary.rows %}
 <tr><th scope="row">{{ p.cro_link(row.group, row.name) }}</th>
@@ -28,9 +28,9 @@
 </tbody></table></div>
 
 <h2>Likely to be late soon</h2>
-<p class="quiet">Due in the next {{ soon_days }} days and more likely late than not, highest chance first. A forecast is an estimate from past work. The range is the middle half of likely outcomes.</p>
+<p class="quiet">Milestones due in the next {{ soon_days }} days that will probably finish late, most likely first. These are estimates from how past work went. The dates in brackets are the likely range: about half of outcomes should fall inside it.</p>
 <div class="wide"><table>
-<thead><tr><th scope="col">Milestone</th><th scope="col">Study</th><th scope="col">CRO</th><th scope="col">Planned end</th><th scope="col">Predicted end</th><th scope="col" class="n">Chance of being late</th></tr></thead>
+<thead><tr><th scope="col">Milestone</th><th scope="col">Study</th><th scope="col">Lab (CRO)</th><th scope="col">Planned end</th><th scope="col">Predicted end</th><th scope="col" class="n">Chance of being late</th></tr></thead>
 <tbody>
 {% for f in soon %}
 <tr><th scope="row">{{ f.kind | known }} <span class="id">{{ f.milestone_id }}</span></th><td>{{ p.study_link(f.study_id) }}</td><td>{{ p.cro_link(f.cro_id, f.cro) }}</td>{{ p.forecast_cells(f) }}</tr>
@@ -40,9 +40,9 @@
 </tbody></table></div>
 
 <h2 id="overdue">Overdue now</h2>
-<p class="quiet">Longest first. Stalled means under way for longer, against its plan, than anything that has finished. Someone should ask about those.</p>
+<p class="quiet">Longest overdue first. Stalled marks work that has run further past its plan than anything that ever finished, so it is worth asking the lab about.</p>
 <div class="wide"><table>
-<thead><tr><th scope="col">Milestone</th><th scope="col">Study</th><th scope="col">CRO</th><th scope="col">State</th><th scope="col">Planned end</th><th scope="col" class="n">Overdue by</th></tr></thead>
+<thead><tr><th scope="col">Milestone</th><th scope="col">Study</th><th scope="col">Lab (CRO)</th><th scope="col">Status</th><th scope="col">Planned end</th><th scope="col" class="n">Overdue by</th></tr></thead>
 <tbody>
 {% for m in overdue.milestones %}
 <tr><th scope="row">{{ m.kind | known }} <span class="id">{{ m.milestone_id }}</span></th>

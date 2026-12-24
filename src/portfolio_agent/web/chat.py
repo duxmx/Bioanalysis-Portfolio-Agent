@@ -7,6 +7,7 @@ kept in the query log and not here; this remembers only which entries belong to 
 from __future__ import annotations
 
 import importlib.util
+import logging
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -20,9 +21,14 @@ from portfolio_agent.db.query_log import open_query_log
 DEFAULT_MAX_TOTAL_USD = 1.0
 MAX_QUESTION = 2000
 
+logger = logging.getLogger(__name__)
+
 
 class NotAskedError(Exception):
-    """The question was not put to the model, and nothing was billed. Says why."""
+    """The question was not put to the model, and nothing was billed.
+
+    Says why to a visitor. What only the person running the server can act on is logged.
+    """
 
 
 class Chat:
@@ -41,6 +47,7 @@ class Chat:
         self.max_total = max_total
         self.spent = 0.0
         self.entries: list[int] = []
+        self.pending: str | None = None
         self._sdk = sdk
         self._last: assistant.Outcome | None = None
         self._asking = Lock()
@@ -73,21 +80,30 @@ class Chat:
         if len(question) > MAX_QUESTION:
             raise NotAskedError(f"A question can be at most {MAX_QUESTION} characters long.")
         if self.missing():
-            raise NotAskedError("The assistant is not set up, so nothing was asked.")
+            raise NotAskedError("The assistant is not available right now.")
         with self._turn():
             if self.spent + self.max_cost > self.max_total:
+                logger.warning(
+                    "About %.2f of the %.2f USD allowed is spent, so no more is asked. Restart"
+                    " the server to go on, or raise --max-total.",
+                    self.spent,
+                    self.max_total,
+                )
                 raise NotAskedError(
-                    f"This server has spent about {self.spent:.2f} of the {self.max_total:.2f}"
-                    " USD it may, and another question could pass that. Restart it to go on."
+                    "The assistant has reached its limit for this session. Everything else on"
+                    " this site still works."
                 )
             try:
                 log = open_query_log(self.db_path)
             except sqlite3.Error as exc:
-                raise NotAskedError(
-                    f"The question log cannot be written, so nothing was asked: {exc}"
-                ) from exc
-            with closing(log):
-                return self._put(question, log)
+                logger.warning("The question log cannot be written: %s", exc)
+                raise NotAskedError("The assistant is not available right now.") from exc
+            self.pending = question
+            try:
+                with closing(log):
+                    return self._put(question, log)
+            finally:
+                self.pending = None
 
     def _put(self, question: str, log: sqlite3.Connection) -> int:
         options = assistant.build_options(
@@ -120,7 +136,9 @@ class _Turn:
 
     def __enter__(self) -> None:
         if not self._lock.acquire(blocking=False):
-            raise NotAskedError("Another question is being answered. Wait for it, then try again.")
+            raise NotAskedError(
+                "Another question is being answered. Please wait for it, then try again."
+            )
 
     def __exit__(self, *_: object) -> None:
         self._lock.release()
