@@ -80,3 +80,4 @@ CAP-nn (capability)
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |
 | ADR-0010 | Forecasts use shrunken effects and learn from unfinished work | Accepted | M4 (enforced) |
 | ADR-0011 | The assistant has only our tools, and writes only its own log | Accepted | M6 (enforced) |
+| ADR-0012 | Pages have no scripts, and the public demo has no model | Accepted | M8 (planned) |

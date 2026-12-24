@@ -7,7 +7,7 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M7 of 10, version 1.0.0.** Built: the foundation (package, tests, CI, eleven
+> **Status: M7 of 10, version 1.0.0.** Built: the foundation (package, tests, CI, twelve
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
 > query layer over it, the forecaster, the MCP server that offers them to a
@@ -118,7 +118,7 @@ Each is planned in [`specs/`](specs/) before it is built, and closed with a
 
 ## Decisions
 
-Eleven records, written before the code they constrain, in
+Twelve records, written before the code they constrain, in
 [`docs/adr/`](docs/adr/). The first eight are invariants: breaking one takes a
 superseding record, never an edit.
 
@@ -135,6 +135,7 @@ superseding record, never an edit.
 | [ADR-0009](docs/adr/0009-plan-first-spec-driven-development.md) | Plan-first, spec-driven development with traceability IDs |
 | [ADR-0010](docs/adr/0010-forecasts-learn-from-unfinished-work.md) | Forecasts use shrunken effects and learn from unfinished work |
 | [ADR-0011](docs/adr/0011-the-assistant-has-only-our-tools-and-writes-only-its-log.md) | The assistant has only our tools, and writes only its own log |
+| [ADR-0012](docs/adr/0012-pages-have-no-scripts-and-the-demo-no-model.md) | Pages have no scripts, and the public demo has no model |
 
 ## Traceability
 
