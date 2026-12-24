@@ -67,6 +67,15 @@ stays as it was.
 without an answer for a reason outside the model, such as a network failure, is asked
 again. Both attempts are kept, and the number is reported.
 
+## Frozen before the test runs
+
+The development set was asked twice on each model. After the first pass the prompt was
+changed in three places: do not answer other subjects from general knowledge, use only the
+date of the data, and write IDs in full. The second pass was 15 of 15 on both models, and
+the prompt, tools and limits were frozen there. Both test runs have to carry the setup
+`9a57ac6315d987a0`, which is a fingerprint of those and the test questions. Every answer
+in `runs/` records the setup it was given under.
+
 ## Reported beside the score
 
 - **Numbers that no tool returned.** The assistant is told to use only the tools'
