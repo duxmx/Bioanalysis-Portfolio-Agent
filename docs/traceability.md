@@ -51,7 +51,7 @@ CAP-nn (capability)
 | CAP-01 | done | `standardize/`, `quality_issues`, `docs/data-standards.md`, `tests/test_standardize_mapping.py`, `tests/test_standardize_pipeline.py` | M2 |
 | CAP-02 | done | `portfolio_summary` by program, CRO or assay type, `list_studies`, `get_study`; `tests/test_query_studies.py`, `tests/test_query_oversight.py` | M1, M3 |
 | CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py`; the overview and CRO pages of `bpa web`, `tests/test_web.py` | M3, M8 |
-| CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py` | M4 |
+| CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py`. Tested on real trials by `scripts/backtest_trials.py`, where its dates were worse than the plan's on trials that finished; `tests/test_forecast_trials.py`, ADR-0014 | M4, M10 |
 | CAP-05 | done | 45 labeled questions and a separate development set, with rules fixed before any run (`evaluation/README.md`), a harness checked with a scripted model, and one test run on each of two live models with scores by category and every miss (`docs/evaluation.md`, `evaluation/runs/`); `tests/test_evaluation_scoring.py`, `tests/test_evaluation_run.py`. `docs/validation-v1.md` says what V1 is and is not validated for. | M7 |
 | CAP-06 | done | `bpa assistant` with follow-ups, `docs/assistant.md`, ADR-0011; `tests/test_assistant.py`, `scripts/assistant_dry_check.py`. Two live models answered 41 and 44 of 45 labeled questions (`docs/evaluation.md`). In a browser with `bpa web`, `docs/web.md`. | M6, M7, M8 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
@@ -75,9 +75,10 @@ CAP-nn (capability)
 | ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 (enforced) |
 | ADR-0006 | Original values are kept beside standardized ones | Accepted | M2 (enforced) |
 | ADR-0007 | The project runs and is tested with zero credentials | Accepted | M0 |
-| ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 (enforced) |
+| ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 (enforced); one exception in ADR-0014 |
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |
 | ADR-0010 | Forecasts use shrunken effects and learn from unfinished work | Accepted | M4 (enforced) |
 | ADR-0011 | The assistant has only our tools, and writes only its own log | Accepted | M6 (enforced) |
 | ADR-0012 | Pages have no scripts, and the public demo has no model | Accepted | M8 (enforced); the ban on scripts superseded by ADR-0013 |
 | ADR-0013 | One script of our own, for the assistant panel | Accepted | M8 (enforced) |
+| ADR-0014 | Public trial records are used for one backtest, and nowhere else | Accepted | M10 (enforced) |

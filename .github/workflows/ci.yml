@@ -100,3 +100,16 @@ jobs:
           cache: pip
       - run: pip install .
       - run: bpa backtest --seeds 5000-5029 --studies ${{ matrix.studies }} --check docs/forecasting.md
+
+  # The same for the result on public trial records (M10-REQ-03c).
+  backtest-trials:
+    name: backtest on real trials
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install .
+      - run: python scripts/backtest_trials.py --check docs/forecasting.md

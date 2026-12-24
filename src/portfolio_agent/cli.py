@@ -30,7 +30,7 @@ DESCRIPTION = "Read-only agent over standardized bioanalytical portfolio data."
 # The epilog carries the one thing a reader should know before running
 # anything: none of this is real, and nothing can write (ADR-0001, ADR-0008).
 EPILOG = """\
-All data is synthetic and every CRO name is fictional. No command writes to
+All data these commands use is synthetic and every CRO name is fictional. No command writes to
 any source system. The query, server and assistant commands read the store
 through a read-only connection, and the assistant also keeps a log of questions.
 """

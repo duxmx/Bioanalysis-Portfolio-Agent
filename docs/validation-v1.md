@@ -23,6 +23,7 @@ without a check, or for questions on other subjects.
 | Its numbers come from the tools | Every number in an answer is looked for in the tools' results | 89 of 90 test answers had none that was not found. The other was in a Python function |
 | It can write an oversight brief | One, read against the data | No wrong figure and five other faults ([`sample-brief.md`](sample-brief.md)) |
 | Forecasts beat the plan's own dates | Backtest on 30 generated portfolios | Wrong by 4.36 days on average, against 5.43 ([`forecasting.md`](forecasting.md)) |
+| The same on real records (added after V1, in M10) | Backtest on public clinical trials | **No.** On trials that finished, wrong by 472 days on average, against 253 for the plan |
 
 Scores and every miss are in [`evaluation.md`](evaluation.md).
 
@@ -36,12 +37,12 @@ Scores and every miss are in [`evaluation.md`](evaluation.md).
 
 ## Do not use it for
 
-- **Real studies.** Every source is a mock and every record is synthetic. Real data would
+- **Real studies.** Every source is a mock and every record it shows is synthetic. Real data would
   be messy in ways that nobody planted.
 - **A decision with no person checking.** An answer can be right and still leave out what
   matters, as the sample brief did.
-- **Forecasts as commitments.** They were tested only on data from the generator that the
-  model was improved against.
+- **Forecasts as commitments.** They beat the plan only on data from the generator that the
+  model was improved against, and lost to it on real clinical trials.
 - **Anything regulated.**
 
 ## What was not tested

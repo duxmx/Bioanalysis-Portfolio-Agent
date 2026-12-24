@@ -7,9 +7,14 @@ where not to trust it. The decision is
 **In short:** on generated portfolios the model had never seen, its dates were
 wrong by 4.36 days on average, against 5.43 for the plan. Its chance of being
 late was a little better than quoting the overall share late: 0.228 against
-0.242, where lower is better. **All of this data is synthetic, and the model has
-the same shape as the generator that made it.** Nothing here says how it would do
-on real studies.
+0.242, where lower is better. That data is synthetic, and the model has the same
+shape as the generator that made it.
+
+**On real records its dates were worse than the plan.** On public clinical trials
+that finished, they were wrong by 472 days on average, against 253 for the plan.
+Its chance of being late beat a flat guess there, 0.176 against 0.251, but did not
+beat a simple rule based on how near the planned date is. See
+[Real trials](#real-trials).
 
 ## The method
 
@@ -111,6 +116,154 @@ The model's date error was lower than the plan's in 30 of 30 portfolios, and low
 - **Work called stalled rarely finished:** 5 of 434 did, in the 40-study run.
   That partly reflects how the generator makes late studies.
 
+## Real trials
+
+`python scripts/backtest_trials.py`
+
+The model was run, unchanged, on 6,850 industry trials from ClinicalTrials.gov that
+were open in November 2022. **The plan as of November 2022** is the primary completion
+date each had in the registry then. It is not the plan the trial began with: delays up
+to that point are already built into it. The outcome is what the registry said on
+2026-12-24, counted up to 2026-09-01. The lead sponsor stands in for the CRO and the
+phase for the type of milestone.
+
+A trial whose estimated date has passed, with no actual date, is **unknown**. It may
+have finished without anyone saying so. These are counted separately.
+
+The rules were [written down](../specs/m10-real-records/design.md) before any outcome
+was fetched, and this is the first run. The records and their sources are in
+[`evaluation/trials/`](../evaluation/trials/README.md).
+
+6850 trials were selected. By 2026-09-01, 3831 had finished, 933 were still running and 683 were unknown. 1399 had been stopped early and 4 had no usable date, and are left out. The rest have 1795 sponsors.
+
+21075 forecasts at 9 quarterly cutoffs, 2024-04-01 to 2026-04-01: 6573 for trials that have since finished, 8386 for trials still running and 6116 for unknown ones. 53 more were left out as stalled. 2287 trials had finished by the first cutoff.
+
+| Method | Mean error, days | Median error | Bias | Error with those still running, at least |
+|---|---|---|---|---|
+| the plan as of November 2022 | 253 | 184 | +131 | 308 |
+| plus the usual delay | 253 | 185 | +129 | 307 |
+| times the usual overrun | 724 | 556 | -699 | 343 |
+| model | 472 | 324 | -417 | 250 |
+
+| The model against | Difference in mean error, days | 95% interval | Result |
+|---|---|---|---|
+| the plan as of November 2022 | +219.7 | +187.7 to +251.3 | the model is worse |
+| plus the usual delay | +219.3 | +187.6 to +251.0 | the model is worse |
+| times the usual overrun | -251.5 | -299.7 to -201.3 | the model is better |
+
+| Chance of being late | Forecasts | Score, share late so far | Score, model | Ranking, model |
+|---|---|---|---|---|
+| without the unknown trials | 4213 | 0.251 | 0.176 | 0.72 |
+| with them counted as late | 4876 | 0.251 | 0.154 | 0.74 |
+
+The model's range held 37% of the outcomes. It should hold about half.
+
+With the 1326 terminated trials counted as finished, the differences are +223.6 (+200.4 to +247.4) against the plan as of November 2022; +223.0 (+199.9 to +246.9) against plus the usual delay; -218.4 (-259.5 to -172.0) against times the usual overrun.
+
+"Plus the usual delay" is the planned date plus the median delay, in days, of the trials
+finished by then. "Times the usual overrun" is the same model without the sponsor and
+the phase. The intervals come from resampling whole sponsors.
+
+### What it shows
+
+- **On trials that finished, the model's dates are clearly worse than the plan's,** and
+  than adding the usual delay. Its dates were too late by more than a year on average.
+- **It would have been wrong to expect otherwise from the generated data.** There it won
+  in 30 of 30 portfolios, because the generator delays work the way the model assumes.
+- **Knowing the sponsor and the phase does help.** Without them the same model is worse
+  still.
+- **Its chance of being late beat a flat guess,** but not a simple rule based on how near
+  the planned date is. See [Checked after the result](#checked-after-the-result).
+- **Its range is too narrow or in the wrong place:** it held 37% of the outcomes of
+  trials that finished, and not half.
+
+### Why, as far as can be told
+
+This was looked at after the result, so it is an explanation and not a finding.
+
+At the first cutoff the typical finished trial had taken 1.00 times its planned duration,
+and at the last 1.05 times. The model stretched them all by about 1.4 to 1.5 times before
+the sponsor and phase came in. Three things push it that way. Unfinished work counts as
+evidence of delay, and 683 unknown trials never stop counting. It assumes that delay grows
+with the length of the plan, and these plans are years long. And it takes the whole trial as
+open to delay, although the part before November 2022 was already over.
+
+The errors are also only of trials that finished, which favors early dates. Counting those
+still running at the least they could be wrong, the model has the lowest figure, 250 days
+against 308. That is a minimum and not an error, so it does not rescue the result.
+
+**The model was not changed afterward.** Fitting it to these trials would use up the only
+real test there is.
+
+### Checked after the result
+
+These checks were chosen after the result was known, in review. They explain it and do not
+replace it. The same script computes them, and no figure above was changed.
+
+**Is its chance of being late better than a simple rule?** The rule is: the fewer days left
+until the planned date, the likelier a trial is to be late. It uses nothing but the plan.
+Both were scored on the same forecasts, unknown trials left out.
+
+| Ranking of late trials above ones on time | AUC |
+|---|---|
+| model | 0.719 |
+| days left until the planned date | 0.744 |
+
+The model less the rule: -0.024, 95% interval -0.050 to +0.004, over 4213 forecasts.
+
+The model is not better than the rule. The interval includes zero, so it is not shown to be
+worse either. It beat a flat guess, but anyone could do as well by sorting on the planned
+date.
+
+**What the error leaves out.** Only a trial that has finished has an error. At later cutoffs
+there was less time to finish, so fewer were scored:
+
+| Cutoff | Forecasts | Share scored | Error of the plan, days | Error of the model, days |
+|---|---|---|---|---|
+| 2024-04-01 | 3149 | 49% | 288 | 406 |
+| 2024-07-01 | 2897 | 44% | 277 | 429 |
+| 2024-10-01 | 2660 | 39% | 262 | 440 |
+| 2025-01-01 | 2440 | 34% | 249 | 457 |
+| 2025-04-01 | 2272 | 29% | 232 | 501 |
+| 2025-07-01 | 2116 | 24% | 215 | 553 |
+| 2025-10-01 | 1958 | 18% | 184 | 590 |
+| 2026-01-01 | 1839 | 13% | 160 | 702 |
+| 2026-04-01 | 1744 | 8% | 147 | 852 |
+
+Scoring only finished trials favors early dates. The ones scored are those that ended soonest,
+and a method that says "soon" is close to them. A trial that is years late is missing, and so is
+the error of the method that expected it on time. A date after 2026-09-01 can only be scored if
+the trial ended before it, so it always counts as too late. The model gives many such dates, and
+its error grows as the share scored falls, while the plan's shrinks.
+
+**How many had finished by the date they were given?** This counts unfinished trials too. It
+takes the trials not yet due at the cutoff, and each method's dates up to 2026-09-01. A date in
+the middle of what is likely should have about half finished by then.
+
+| Method | Dates given | Trials finished by then | With unknown trials as not finished |
+|---|---|---|---|
+| the plan as of November 2022 | 3904 | 19% | 16% of 4540 |
+| model | 1398 | 51% | 45% of 1577 |
+
+By this measure the plan's dates were much too early, and the model's were about where a middle
+date should be. Two cautions. The rows are not of the same trials, because the model gave far
+fewer dates in that time. And it shows how often a date was met, not how close it was.
+
+So the plan had the smaller error on trials that finished, and was still a date that most of these
+missed. Neither is a date to promise.
+
+### What it does not show
+
+- **A trial is not a bioanalytical milestone.** It takes years and not weeks, and its end
+  depends on recruiting patients. This is evidence that the model does not carry over to
+  real work by itself, and not a measure of its error on CRO milestones.
+- **The plan is 17 to 41 months old at the cutoffs.** Sponsors went on revising it.
+  That made it easier to beat, and it still won.
+- **1,399 trials that were stopped early are left out,** which nobody could have done at
+  the time. Counting terminated ones as finished gives the same answer.
+- **Trials that finished before November 2022 are missing,** so early training data
+  leans toward slow ones.
+
 ## How the model came to be this one
 
 The order matters, because a model changed after seeing its score can look better
@@ -138,11 +291,13 @@ than it is.
    changed.
 
 So the unseen seeds rule out luck and tuning. They do not rule out that the model
-suits this generator better than it would suit real CROs.
+suits this generator better than it would suit real CROs. On real trials it did not
+beat the plan.
 
 ## Limits
 
-- **The data is synthetic.** See above. A backtest on real data is separate work.
+- **It does not carry over to real work as it is.** See [Real trials](#real-trials).
+  Everything else in this document is about synthetic data.
 - **The backtest cannot see the worst cases.** A milestone that never finished has
   no error to measure, only a minimum, and the stalled ones are left out.
 - **"Stalled" is a comparison, not a diagnosis.** It means longer than anything on

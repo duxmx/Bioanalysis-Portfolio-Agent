@@ -19,8 +19,9 @@ and exposed as read-only tools that a model may call but never write through.
 It forecasts milestone slip, and it is benchmarked on a labeled question set
 before anything relies on it.
 
-All data is synthetic. Nothing here is validated software and it makes no
-regulatory compliance claim.
+All data the agent uses is synthetic. The one exception in the repository is an
+extract of public trial records that only a backtest reads (ADR-0014). Nothing
+here is validated software and it makes no regulatory compliance claim.
 
 Author: Maddux Taukave-Castro.
 
@@ -70,7 +71,8 @@ one means a superseding record, never an edit.
 5. Standardization reports what it cannot map, and never guesses (ADR-0005).
 6. Original values are kept beside standardized ones (ADR-0006).
 7. The project runs and is tested with zero credentials (ADR-0007).
-8. Synthetic data is deterministic, and never real (ADR-0008).
+8. Synthetic data is deterministic, and never real (ADR-0008). Public trial
+   records are used for one backtest and nowhere else (ADR-0014).
 
 The three worth restating, because they are the ones a plausible-looking
 change breaks:
