@@ -44,6 +44,9 @@ def test_an_empty_database_gets_the_current_schema(db):
         "audit_log_no_update",
         "audit_log_no_delete",
         "audit_log_no_replace",
+        "query_log_no_update",
+        "query_log_no_delete",
+        "query_log_no_replace",
     }
     assert db.execute("PRAGMA user_version").fetchone()[0] == schema_version()
 

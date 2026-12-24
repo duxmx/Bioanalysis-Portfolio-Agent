@@ -59,8 +59,10 @@ loading data is a human action with an audit entry, not a conversational one.
   lists every registered tool and fails if one lacks `readOnlyHint=True`, and
   `::test_a_tool_that_tried_to_write_would_fail` shows the connection refuses a
   write from inside each one.
-- Planned in M6: the assistant is given this server's tools and no others
-  (ADR-0002).
+- M6: the assistant is given this server's tools and no others;
+  `tests/test_assistant.py::test_the_session_gets_our_tools_and_nothing_from_the_machine`.
+  Its process holds one connection that is not `mode=ro`, which can add to
+  `query_log` and do nothing else (ADR-0011).
 
 ## Known gaps
 

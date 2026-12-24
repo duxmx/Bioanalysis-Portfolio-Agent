@@ -10,6 +10,7 @@ import math
 import sqlite3
 from datetime import date, timedelta
 from itertools import groupby
+from typing import Annotated
 
 from pydantic import Field
 
@@ -24,9 +25,18 @@ from portfolio_agent.forecast.model import (
     longest_finished,
 )
 from portfolio_agent.query.connection import one_state
-from portfolio_agent.query.errors import StoreNotReadyError, UnknownValueError
+from portfolio_agent.query.errors import MismatchError, StoreNotReadyError, UnknownValueError
 from portfolio_agent.query.models import Result
-from portfolio_agent.query.queries import checked, data_date, find_cro, find_study
+from portfolio_agent.query.queries import (
+    check_study_cro,
+    checked,
+    data_date,
+    find_cro,
+    find_study,
+)
+
+# More than any portfolio here holds open, so that a person can ask for them all.
+MOST = 1000
 
 _LEVELS = [(i + 0.5) / 200 for i in range(200)]
 
@@ -91,9 +101,13 @@ class SlipForecasts(Result):
     as_of: date
     trained_on_finished: int
     trained_on_under_way: int
-    count: int
-    stalled_count: int
+    count: int = Field(description="Every open milestone that matches, shown here or not.")
+    stalled_count: int = Field(description="Of count, how many look stalled.")
+    overdue_count: int = Field(description="Of count, how many are past their planned end.")
+    shown: int
+    more: str | None = Field(description="Set when the list is cut short. Empty when it is whole.")
     forecasts: list[SlipForecast]
+    not_forecast_count: int
     not_forecast: list[NotForecast]
 
 
@@ -185,8 +199,13 @@ def forecast_slip(
     study_id: str | None = None,
     milestone_id: str | None = None,
     cro: str | None = None,
+    include_overdue: bool = True,
+    limit: Annotated[int, Field(ge=1, le=MOST)] = 10,
 ) -> SlipForecasts:
-    """Predicted finish and chance of being late. Stalled work first, then by risk."""
+    """Predicted finish and chance of being late. Stalled work first, then by risk.
+
+    The counts cover everything that matches, and the lists stop at ``limit``.
+    """
     with one_state(conn):
         as_of = data_date(conn)
         chosen_study = None if study_id is None else find_study(conn, study_id)
@@ -201,6 +220,17 @@ def forecast_slip(
         }
         if milestone_id is not None and milestone_id not in everything:
             raise UnknownValueError("milestone", milestone_id, everything)
+        if milestone_id is not None and chosen_study not in (
+            None,
+            own_study := everything[milestone_id]["study_id"],
+        ):
+            raise MismatchError(
+                f"milestone {milestone_id} belongs to study {own_study}, not to {chosen_study}"
+            )
+        if chosen_cro is not None:
+            study = chosen_study if milestone_id is None else everything[milestone_id]["study_id"]
+            if study is not None:
+                check_study_cro(conn, study, chosen_cro)
         milestones = read_milestones(conn)
 
     # An unfinished milestone in a stopped study will never finish, so it says
@@ -265,7 +295,8 @@ def forecast_slip(
         ):
             continue
         if name in forecasts:
-            chosen.append(forecasts[name])
+            if include_overdue or not forecasts[name].already_overdue:
+                chosen.append(forecasts[name])
         elif (why := reason(row)) is not None:
             missing.append(NotForecast(milestone_id=name, study_id=row["study_id"], reason=why))
     chosen.sort(
@@ -277,6 +308,12 @@ def forecast_slip(
         )
     )
 
+    more = None
+    if len(chosen) > limit:
+        more = (
+            f"These are the {limit} highest risks of {len(chosen)}. {len(chosen) - limit} more"
+            " exist. Raise limit, or choose a study or a CRO."
+        )
     finished = sum(e.finished for e in training)
     return SlipForecasts(
         as_of=as_of,
@@ -284,6 +321,10 @@ def forecast_slip(
         trained_on_under_way=len(training) - finished,
         count=len(chosen),
         stalled_count=sum(f.stalled for f in chosen),
-        forecasts=chosen,
-        not_forecast=missing,
+        overdue_count=sum(f.already_overdue for f in chosen),
+        shown=min(limit, len(chosen)),
+        more=more,
+        forecasts=chosen[:limit],
+        not_forecast_count=len(missing),
+        not_forecast=missing[:limit],
     )

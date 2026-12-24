@@ -7,11 +7,12 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M5 of 8.** Built: the foundation (package, tests, CI, ten
+> **Status: M6 of 8.** Built: the foundation (package, tests, CI, eleven
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
-> query layer over it, the forecaster, and the MCP server that offers them to a
-> model as tools. Not built: the assistant and the evaluation harness. The table under [Milestones](#milestones) says exactly what is
+> query layer over it, the forecaster, the MCP server that offers them to a
+> model as tools, and the assistant that runs one. Not built: the evaluation. **No
+> live model has been run yet**, so nothing here shows how well it answers. The table under [Milestones](#milestones) says exactly what is
 > built and what is not, and is accurate at every commit.
 
 ## The problem
@@ -102,7 +103,7 @@ the driver. The reasoning is in
 | M3 | Read-only query layer | **built** |
 | M4 | Forecasting | **built** |
 | M5 | MCP server | **built** |
-| M6 | Assistant | not started |
+| M6 | Assistant | **built**, not yet run with a live model |
 | M7 | Evaluation and V1 | not started |
 | M8 | Documentation and polish | not started |
 
@@ -112,7 +113,7 @@ Each is planned in [`specs/`](specs/) before it is built, and closed with a
 
 ## Decisions
 
-Ten records, written before the code they constrain, in
+Eleven records, written before the code they constrain, in
 [`docs/adr/`](docs/adr/). The first eight are invariants: breaking one takes a
 superseding record, never an edit.
 
@@ -128,6 +129,7 @@ superseding record, never an edit.
 | [ADR-0008](docs/adr/0008-synthetic-data-is-deterministic.md) | Synthetic data is deterministic, and never real |
 | [ADR-0009](docs/adr/0009-plan-first-spec-driven-development.md) | Plan-first, spec-driven development with traceability IDs |
 | [ADR-0010](docs/adr/0010-forecasts-learn-from-unfinished-work.md) | Forecasts use shrunken effects and learn from unfinished work |
+| [ADR-0011](docs/adr/0011-the-assistant-has-only-our-tools-and-writes-only-its-log.md) | The assistant has only our tools, and writes only its own log |
 
 ## Traceability
 
@@ -201,7 +203,11 @@ overdue are defined in
 
 `bpa mcp` offers the same eight questions as tools over the Model Context
 Protocol. [`docs/mcp.md`](docs/mcp.md) has the tools, the setup and the limits.
-No live model has been run against it yet.
+
+`bpa assistant "Which CRO needs a check-in, and why?"` puts a question to a model
+that has those tools and no others. It needs an API key, is billed, stops at 10
+responses or 0.10 USD a question by default, and logs every question and tool call.
+[`docs/assistant.md`](docs/assistant.md) has the setup, the log and a free check.
 
 **How good the forecasts are:** on 30 generated portfolios the model had not
 seen, its dates were wrong by 4.36 days on average, against 5.43 for the plan.

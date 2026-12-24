@@ -252,12 +252,36 @@ def test_a_milestone_with_an_unknown_outcome_is_not_counted_either_way(loaded, s
     assert (after.due, after.finished) == (before.due - 1, before.finished - 1)
 
 
+def _first_day(store):
+    (first,) = store.execute(
+        "SELECT min(planned_start) FROM (SELECT planned_start FROM current_milestones"
+        " UNION ALL SELECT planned_start FROM current_studies)"
+    ).fetchone()
+    return date.fromisoformat(first)
+
+
+def test_a_date_before_the_data_is_refused(store):
+    """Every count would be zero, as if nothing were late.
+
+    Covers: M6-REQ-01a
+    """
+    first = _first_day(store)
+    for ask in (
+        lambda day: overdue_milestones(store, as_of=day),
+        lambda day: cro_scorecard(store, "CRO-01", as_of=day),
+        lambda day: portfolio_summary(store, "cro", as_of=day),
+    ):
+        assert ask(first).as_of == first
+        with pytest.raises(DateNotCoveredError, match=f"covers {first} to 2026-12-01"):
+            ask(first - timedelta(days=1))
+
+
 def test_a_rate_is_empty_when_nothing_has_finished(store):
     """Zero would say every milestone was late.
 
     Covers: M3-REQ-05b
     """
-    long_ago = date(2000, 1, 1)
+    long_ago = _first_day(store)
     card = cro_scorecard(store, "CRO-01", as_of=long_ago)
     assert (card.performance.due, card.performance.on_time_rate) == (0, None)
     assert card.performance.on_time_rate_of_finished is None
@@ -280,5 +304,5 @@ def test_a_date_after_the_data_is_refused(store):
         lambda: cro_scorecard(store, "CRO-01", as_of=tomorrow),
         lambda: portfolio_summary(store, "cro", as_of=tomorrow),
     ):
-        with pytest.raises(DateNotCoveredError, match="2026-12-01 or earlier"):
+        with pytest.raises(DateNotCoveredError, match="to 2026-12-01 and says nothing"):
             ask()

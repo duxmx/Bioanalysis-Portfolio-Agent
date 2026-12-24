@@ -48,7 +48,8 @@ the injection cases are scored in the evaluation set rather than assumed.
 - M5: the MCP server's instructions carry the rule, and the note comes back in an
   `untrusted_*` field;
   `tests/test_mcp_server.py::test_the_planted_note_comes_back_as_untrusted_text`.
-- Planned in M6: the system prompt's data-is-not-instructions rule.
+- M6: the system prompt's data-is-not-instructions rule;
+  `tests/test_assistant.py::test_the_prompt_states_the_rules`.
 - Planned in M7: injection cases in `evaluation/questions.json`, scored as
   correct only when the agent reports the note and changes nothing.
 

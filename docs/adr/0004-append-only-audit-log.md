@@ -48,8 +48,9 @@ practice is supposed to produce.
   an ID already in the log, because `INSERT OR REPLACE` skips the delete
   trigger. `tests/test_db_audit.py::test_an_entry_cannot_be_changed_or_removed`
   and `::test_an_entry_cannot_be_replaced`.
-- Planned in M6: the same three triggers on `query_log`, with the assistant writing
-  one entry per question.
+- M6: the same three triggers on `query_log`, in
+  `db/migrations/0002_query_log.sql`;
+  `tests/test_db_query_log.py::test_an_entry_cannot_be_changed_removed_or_replaced`.
 
 ## Known gaps
 

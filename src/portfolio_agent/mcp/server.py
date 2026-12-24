@@ -23,11 +23,12 @@ from pathlib import Path
 from typing import Annotated, Any
 
 from mcp.server.mcpserver import MCPServer
-from mcp.server.mcpserver.exceptions import ToolError
+from mcp.server.mcpserver.exceptions import ToolError, UnexpectedToolError
 from mcp.types import ToolAnnotations
 from pydantic import Field
 
 from portfolio_agent import __version__, query
+from portfolio_agent.mcp import REFUSED
 from portfolio_agent.query import models as m
 from portfolio_agent.query.forecasts import SlipForecasts
 from portfolio_agent.query.queries import GroupBy, data_date
@@ -62,12 +63,13 @@ OneCro = Annotated[
 StudyId = Annotated[str | None, Field(description="A study ID, such as ST-001")]
 AsOf = Annotated[
     date | None,
-    Field(description="Measure as of this date. Default: the date of the data. Never later."),
+    Field(description="Measure as of this date. Default: the date of the data"),
 ]
 
 
 class StrictServer(MCPServer):
-    """Refuses an argument the tool does not have (M5-REQ-03a).
+    """Refuses an argument the tool does not have (M5-REQ-03a), and marks every
+    refusal so that it cannot be taken for a crash (M6-REQ-04b).
 
     The SDK drops one silently, so ``cro_name=...`` would return every study,
     and the model would report them all as that CRO's.
@@ -90,10 +92,16 @@ class StrictServer(MCPServer):
             unknown = [argument for argument in arguments if argument not in accepted]
             if unknown:
                 raise ToolError(
-                    f"{name} has no argument {', '.join(map(repr, unknown))};"
+                    f"{REFUSED}{name} has no argument {', '.join(map(repr, unknown))};"
                     f" it accepts: {', '.join(accepted)}"
                 )
-        return await super().call_tool(name, arguments, context)
+        try:
+            return await super().call_tool(name, arguments, context)
+        except UnexpectedToolError:
+            raise
+        except ToolError as exc:
+            reason = str(exc).removeprefix(f"Error executing tool {name}: ")
+            raise ToolError(f"{REFUSED}{reason}") from exc
 
 
 def build_server(db_path: Path) -> MCPServer:
@@ -187,11 +195,23 @@ def build_server(db_path: Path) -> MCPServer:
             str | None, Field(description="A milestone ID, such as TASK-00001")
         ] = None,
         cro: Cro = None,
+        include_overdue: Annotated[
+            bool,
+            Field(description="Set to false for what may become late, leaving out what is late"),
+        ] = True,
+        limit: Annotated[int, Field(ge=1, le=50, description="Show at most this many")] = 10,
     ) -> SlipForecasts:
         """For open milestones: a predicted finish, a range, the chance of being
         late, and the evidence. Stalled work comes first and has no date, then the
-        rest by risk. Unfiltered, the result is long, so give a study or a CRO if
-        the question names one."""
-        return ask("forecast_slip", study_id=study_id, milestone_id=milestone_id, cro=cro)
+        rest by risk. Counts cover everything that matches, and more says when the
+        list was cut short."""
+        return ask(
+            "forecast_slip",
+            study_id=study_id,
+            milestone_id=milestone_id,
+            cro=cro,
+            include_overdue=include_overdue,
+            limit=limit,
+        )
 
     return server

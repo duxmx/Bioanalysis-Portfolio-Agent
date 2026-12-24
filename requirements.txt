@@ -8,6 +8,3 @@ pydantic>=2.14.4,<3
 #
 # The MCP server (M5): the official SDK, 2.x, where FastMCP became MCPServer.
 mcp>=2.3,<3
-#
-# Still expected, each to arrive with the milestone that imports it:
-#   claude-agent-sdk   M6, the assistant

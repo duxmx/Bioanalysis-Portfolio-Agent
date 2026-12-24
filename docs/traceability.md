@@ -54,13 +54,13 @@ CAP-nn (capability)
 | CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py` | M3 |
 | CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py` | M4 |
 | CAP-05 | planned | `evaluation/questions.json`, per-category scores, `docs/validation-v1.md` | M7 |
-| CAP-06 | planned | Claude Agent SDK assistant, `bpa assistant` | M6 |
+| CAP-06 | partial | `bpa assistant` with follow-ups, `docs/assistant.md`, ADR-0011; `tests/test_assistant.py`, `scripts/assistant_dry_check.py`. No live model has been run; that is M7. | M6, M7 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
-| CAP-08 | partial | ADR-0004, ADR-0006, `audit_log` and its triggers, `source_records`, `tests/test_db_audit.py`. `query_log` is M6. | M2, M6 |
+| CAP-08 | done | ADR-0004, ADR-0006, `source_records`, and `audit_log` and `query_log` with their triggers; `tests/test_db_audit.py`, `tests/test_db_query_log.py` | M2, M6 |
 | CAP-09 | partial | ADR-0001, ADR-0003; read-only connector protocols, the planted injection note, and a connection that cannot write (`tests/test_query_connection.py`), including from inside every tool (`tests/test_mcp_server.py`). Refusals are scored in M7. | M1, M3, M5, M7 |
-| CAP-10 | planned | decision-shaped questions with evidence, the weekly oversight brief | M6 |
+| CAP-10 | partial | `cro_scorecard` and `forecast_slip` return their evidence, and `bpa assistant --brief` asks for a weekly oversight brief. A sample brief from a live run is M7. | M3, M4, M6, M7 |
 | CAP-11 | done | hand-written SQL in `query/queries.py`, checked against an independent calculation in `tests/test_query_oversight.py` | M3 |
-| CAP-12 | partial | MCP server, `bpa mcp`, `docs/mcp.md`; `tests/test_mcp_server.py`, `tests/test_mcp_stdio.py`. The Agent SDK session is M6. | M5, M6 |
+| CAP-12 | done | MCP server, `bpa mcp`, `docs/mcp.md`, and the Agent SDK session in `assistant.py`; `tests/test_mcp_server.py`, `tests/test_mcp_stdio.py`, `tests/test_assistant.py` | M5, M6 |
 | CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
 | CAP-14 | partial | program, phase, assay type and milestone kind in `generate.py` and the fixtures; glossary is M8 | M1, M8 |
 | CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
@@ -69,13 +69,14 @@ CAP-nn (capability)
 
 | ID | Decision | Status | Enforced from |
 |---|---|---|---|
-| ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3, M5 (enforced), M6 |
-| ADR-0002 | The model never computes a number | Accepted | M3 (enforced), M6, M7 |
-| ADR-0003 | Text inside the data is data, never instructions | Accepted | M1 (fixture), M5 (instructions), M6, M7 |
-| ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2 (enforced), M6 |
+| ADR-0001 | The agent reads, and cannot write, enforced at the database | Accepted | M3, M5, M6 (enforced); one sentence superseded by ADR-0011 |
+| ADR-0002 | The model never computes a number | Accepted | M3 (enforced), M6 (prompt, log), M7 |
+| ADR-0003 | Text inside the data is data, never instructions | Accepted | M1 (fixture), M5 (instructions), M6 (prompt), M7 |
+| ADR-0004 | The audit log is append-only, enforced by the database | Accepted | M2, M6 (enforced) |
 | ADR-0005 | Standardization reports what it cannot map, and never guesses | Accepted | M2 (enforced) |
 | ADR-0006 | Original values are kept beside standardized ones | Accepted | M2 (enforced) |
 | ADR-0007 | The project runs and is tested with zero credentials | Accepted | M0 |
 | ADR-0008 | Synthetic data is deterministic, and never real | Accepted | M1 (enforced) |
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |
 | ADR-0010 | Forecasts use shrunken effects and learn from unfinished work | Accepted | M4 (enforced) |
+| ADR-0011 | The assistant has only our tools, and writes only its own log | Accepted | M6 (enforced) |

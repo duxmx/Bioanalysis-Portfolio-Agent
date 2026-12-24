@@ -5,6 +5,7 @@ from collections.abc import Callable
 from portfolio_agent.query.connection import open_read_only
 from portfolio_agent.query.errors import (
     DateNotCoveredError,
+    MismatchError,
     QueryError,
     StoreNotReadyError,
     UnknownValueError,
@@ -28,6 +29,7 @@ QUERIES: dict[str, Callable[..., Result]] = {**SQL_QUERIES, "forecast_slip": for
 __all__ = [
     "QUERIES",
     "DateNotCoveredError",
+    "MismatchError",
     "QueryError",
     "StoreNotReadyError",
     "UnknownValueError",
