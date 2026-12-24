@@ -7,13 +7,14 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M6 of 8.** Built: the foundation (package, tests, CI, eleven
+> **Status: M7 of 8, version 1.0.0.** Built: the foundation (package, tests, CI, eleven
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
 > query layer over it, the forecaster, the MCP server that offers them to a
 > model as tools, and the assistant that runs one. It has been measured with two live
 > models: on 45 labeled questions, asked once, **Claude Haiku 5.5 got 41 right and
-> Claude Sonnet 5.6 got 44**. [`docs/evaluation.md`](docs/evaluation.md) has every miss.
+> Claude Sonnet 5.6 got 44**. [`docs/evaluation.md`](docs/evaluation.md) has every miss, and
+> [`docs/validation-v1.md`](docs/validation-v1.md) says what V1 is and is not fit for.
 > The table under [Milestones](#milestones) says exactly what is built and what is not,
 > and is accurate at every commit.
 
@@ -106,7 +107,7 @@ the driver. The reasoning is in
 | M4 | Forecasting | **built** |
 | M5 | MCP server | **built** |
 | M6 | Assistant | **built** |
-| M7 | Evaluation and V1 | evaluated; validation record and V1 not finished |
+| M7 | Evaluation and V1 | **built** |
 | M8 | Documentation and polish | not started |
 
 Each is planned in [`specs/`](specs/) before it is built, and closed with a
@@ -138,7 +139,7 @@ superseding record, never an edit.
 [`docs/traceability.md`](docs/traceability.md) maps each capability this
 project sets out to demonstrate to the code, tests and documents that show it.
 Rows read `planned` until a passing test or an openable file says otherwise.
-Several still read `planned` today.
+CAP-13, CAP-14 and CAP-15 are not finished.
 
 ## The data
 
