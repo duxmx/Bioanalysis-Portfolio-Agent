@@ -14,6 +14,6 @@ from __future__ import annotations
 
 # The single definition. pyproject.toml reads this attribute for the
 # distribution's version, so the two cannot drift (M0-REQ-01b).
-__version__ = "0.1.0"
+__version__ = "1.0.0"
 
 __all__ = ["__version__"]

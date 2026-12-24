@@ -4,9 +4,9 @@
 eight read-only tools and nothing else. The decisions behind it are in
 [ADR-0011](adr/0011-the-assistant-has-only-our-tools-and-writes-only-its-log.md).
 
-**No live model has been run yet.** What is tested is everything around the model:
-what it is given, what stops it, and what is recorded. How well it answers is
-measured in M7.
+The test suite covers everything around the model: what it is given, what stops it, and
+what is recorded. How well two live models answered is in
+[`evaluation.md`](evaluation.md).
 
 ## Running it
 
@@ -22,6 +22,9 @@ bpa assistant "Which CRO needs a check-in, and why?"
 bpa assistant                       # several questions in turn, with follow-ups
 bpa assistant --brief               # a weekly oversight brief
 ```
+
+On Claude Sonnet 5.6 a brief cost 0.14 USD, so it needs `--max-cost 0.50`.
+[`sample-brief.md`](sample-brief.md) is that brief, with its errors marked.
 
 The key is read from the environment only. A Claude login on the machine is not
 used, so nothing is billed by surprise.
@@ -89,6 +92,6 @@ account.
 ## Limits
 
 - The prompt asks the model to use only the tools' numbers. Nothing forces it to,
-  and M7 measures how often it does.
+  and [`evaluation.md`](evaluation.md) measures how often it does.
 - A process that is killed outright writes no entry for the question it was on.
 - Calls from another host, such as Claude Code, are not in the log.

@@ -5,9 +5,9 @@ Model Context Protocol. A host such as Claude Code starts it and talks to it
 through stdin and stdout.
 
 **What is tested:** every tool through the SDK's own client, and the command in a
-real child process. **What is not:** no live model has been run against it, and
-the host setup below follows the host's documentation and is not run by the
-project's checks.
+real child process. Two live models have used the tools through this project's own
+assistant ([`evaluation.md`](evaluation.md)). **What is not:** the host setup below
+follows the host's documentation and is not run by the project's checks.
 
 ## The tools
 

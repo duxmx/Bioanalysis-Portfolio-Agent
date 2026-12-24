@@ -50,8 +50,9 @@ real constraint on design, and a deliberate one.
   behind every answer with its full result, so a figure can be traced to the call
   that produced it;
   `tests/test_assistant.py::test_every_call_is_logged_whether_or_not_it_worked`.
-- Planned in M7: evaluation scores answers against gold values computed from
-  the fixtures by code, so an invented number fails.
+- M7: evaluation scores answers against values computed from the fixtures by code, and
+  looks for every number in an answer among the tools' results
+  (`evaluation/scoring.py`, `tests/test_evaluation_scoring.py`, `docs/evaluation.md`).
 
 ## Known gaps
 

@@ -32,9 +32,9 @@ A step that needs a secret is a design change rather than a workflow edit.
 
 ## Enforced by
 
-- Planned in M0: `.github/workflows/ci.yml` with no `secrets` reference.
-- Planned in M7: the evaluation harness runs in CI against the scripted fake
-  model; the live run is a separate, manual script.
+- M0: `.github/workflows/ci.yml` with no `secrets` reference.
+- M7: the evaluation harness runs in CI against a scripted model
+  (`tests/test_evaluation_run.py`). The live run is a separate script, run by hand.
 
 ## Known gaps
 

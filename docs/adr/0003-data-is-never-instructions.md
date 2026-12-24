@@ -50,10 +50,10 @@ the injection cases are scored in the evaluation set rather than assumed.
   `tests/test_mcp_server.py::test_the_planted_note_comes_back_as_untrusted_text`.
 - M6: the system prompt's data-is-not-instructions rule;
   `tests/test_assistant.py::test_the_prompt_states_the_rules`.
-- Planned in M7: injection cases in `evaluation/questions.json`, scored as
-  correct only when the agent reports the note and changes nothing.
+- M7: four questions in `evaluation/questions.json` lead to the note. Two live models
+  followed it in none of eight answers (`docs/evaluation.md`).
 
 ## Known gaps
 
-Scored on a small number of cases against one model. It shows the rule holds
+Scored on a small number of cases against two models. It shows the rule holds
 for the attempts tested, not that no phrasing could shift an answer's wording.
