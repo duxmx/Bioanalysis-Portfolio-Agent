@@ -349,6 +349,10 @@ known.
 ### What follows
 
 - **The product's forecaster was not changed.** Nothing tested here is better for its data.
+- **The model cannot see why work is late.** It knows only who is doing it, what type it is and
+  its dates. Real delays also come from things that are not in this data, such as slow patient
+  recruitment, late samples or a method that has to be repeated. Records of those causes would
+  probably help more than another method.
 - **Work on forecasting stops here.** Both sets of trials are used up. What is missing is not
   another method but records of real CRO milestones, with the plans as they were at the time.
 

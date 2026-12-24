@@ -51,7 +51,8 @@ The forecaster was improved after looking at how the generator creates delays. I
 of being late scored 0.228 against 0.242 for a flat guess (lower is better), which is a
 small gain. On real trials it did not beat a simple rule based on how near the planned date
 is. A second test on 9,898 fresh trials tried to close both gaps and could not, so use the
-forecasts as a prompt to ask, and not as dates.
+forecasts as a prompt to ask, and not as dates. The model knows who is doing the work and its
+dates, but not why work runs late.
 [`docs/evaluation.md`](docs/evaluation.md) and [`docs/forecasting.md`](docs/forecasting.md)
 have every miss, and what went wrong on the way.
 
