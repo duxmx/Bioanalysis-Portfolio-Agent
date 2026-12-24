@@ -61,8 +61,8 @@ CAP-nn (capability)
 | CAP-10 | done | `cro_scorecard` and `forecast_slip` return their evidence, and `bpa assistant --brief` asks for a weekly oversight brief. A brief from a live run is in `docs/sample-brief.md`, with its errors marked. | M3, M4, M6, M7 |
 | CAP-11 | done | hand-written SQL in `query/queries.py`, checked against an independent calculation in `tests/test_query_oversight.py` | M3 |
 | CAP-12 | done | MCP server, `bpa mcp`, `docs/mcp.md`, and the Agent SDK session in `assistant.py`; `tests/test_mcp_server.py`, `tests/test_mcp_stdio.py`, `tests/test_assistant.py` | M5, M6 |
-| CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M8 |
-| CAP-14 | partial | program, phase, assay type and milestone kind in `generate.py` and the fixtures; glossary is M8 | M1, M8 |
+| CAP-13 | planned | user guide, scientist one-pager, architecture doc, live-run write-up | M7, M9 |
+| CAP-14 | partial | program, phase, assay type and milestone kind in `generate.py` and the fixtures; glossary is M9 | M1, M9 |
 | CAP-15 | partial | ADR-0009, `specs/m0-foundation/` with results, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 |
 
 ## Decisions
