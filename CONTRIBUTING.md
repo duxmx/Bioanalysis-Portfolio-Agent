@@ -27,7 +27,7 @@ edit to the old one.
 6. Original values are kept beside standardized ones (ADR-0006).
 7. The project runs and is tested with zero credentials (ADR-0007).
 8. Synthetic data is deterministic, and never real (ADR-0008). Public trial
-   records are used for one backtest and nowhere else (ADR-0014).
+   records are used for two backtests and nowhere else (ADR-0014, ADR-0015).
 
 If a change would break one, stop and say so.
 

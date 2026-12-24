@@ -101,10 +101,14 @@ jobs:
       - run: pip install .
       - run: bpa backtest --seeds 5000-5029 --studies ${{ matrix.studies }} --check docs/forecasting.md
 
-  # The same for the result on public trial records (M10-REQ-03c).
+  # The same for the results on public trial records (M10-REQ-03c, M11-REQ-03c).
   backtest-trials:
-    name: backtest on real trials
+    name: ${{ matrix.script }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [backtest_trials, backtest_fresh_trials]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -112,4 +116,4 @@ jobs:
           python-version: "3.11"
           cache: pip
       - run: pip install .
-      - run: python scripts/backtest_trials.py --check docs/forecasting.md
+      - run: python scripts/${{ matrix.script }}.py --check docs/forecasting.md

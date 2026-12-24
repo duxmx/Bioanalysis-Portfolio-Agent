@@ -121,6 +121,18 @@ def test_the_whole_test_runs_and_agrees_with_m10():
     assert f.PLUS_A_YEAR in report(result)
 
 
+def test_saying_never_is_wrong_only_about_what_finished():
+    """Covers: M11-REQ-03a"""
+    made = invented(120)
+    stood = {x.number: t.outcome(x) for x in made}
+    milestones = [t.milestone(x, stood[x.number]) for x in made]
+    guesses = f.guesses_at(milestones, stood, t.CUTOFFS[0])
+    never = f.against_never(guesses)
+    ended = [g.milestone.actual_end for g in guesses if g.milestone.actual_end]
+    assert never.error == sum((f.OUTCOMES_TO - e).days for e in ended) / len(guesses)
+    assert never.finished == len(ended) / len(guesses)
+
+
 def test_the_second_set_has_no_sponsor_of_the_first():
     """Covers: M11-REQ-01b"""
     other = {**ROW, "source_class": "OTHER"}

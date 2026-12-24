@@ -41,7 +41,8 @@ average, against 5.43 for the plan. The data came from a generator that the mode
 improved against. On real public clinical trials the same model did worse than the plan: on
 trials that finished, it was wrong by 472 days on average, against 253. So read a forecast
 date as a prompt to ask, and not as a better date than the plan's. Its chance of being late
-beat a flat guess there, but not a simple rule based on how near the planned date is.
+did not beat a simple rule based on how near the planned date is. A second test on other
+trials found the same.
 [`forecasting.md`](forecasting.md) has the method and every result.
 
 ## What happens to a record that does not make sense

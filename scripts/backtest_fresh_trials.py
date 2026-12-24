@@ -32,7 +32,8 @@ def main() -> int:
     folder = "trials" if options.development else "trials-other-sponsors"
     found = trials.read(EVALUATION / folder / "trials.csv")
     with ProcessPoolExecutor(4) as pool:
-        parts = [report.fresh_trials(fresh_trials.run(found, pool.map))]
+        result = fresh_trials.run(found, pool.map)
+        parts = [report.fresh_trials(result), report.against_never(result)]
         if not options.development:
             pairs = [p for p in pool.map(fresh_trials.portfolio_rankings, SEEDS) if p]
             parts.append(report.against_days_left(pairs))

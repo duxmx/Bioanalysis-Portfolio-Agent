@@ -24,6 +24,7 @@ without a check, or for questions on other subjects.
 | It can write an oversight brief | One, read against the data | No wrong figure and five other faults ([`sample-brief.md`](sample-brief.md)) |
 | Forecasts beat the plan's own dates | Backtest on 30 generated portfolios | Wrong by 4.36 days on average, against 5.43 ([`forecasting.md`](forecasting.md)) |
 | The same on real records (added after V1, in M10) | Backtest on public clinical trials | **No.** On trials that finished, wrong by 472 days on average, against 253 for the plan |
+| The same on a second set (added in M11) | Backtest on 9,898 other trials | **No.** Its dates did no better than never giving one, and its chance of being late did worse than sorting by the planned date |
 
 Scores and every miss are in [`evaluation.md`](evaluation.md).
 

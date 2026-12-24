@@ -45,6 +45,7 @@ SEEN_FROM = date(2022, 11, 3)
 PLUS_A_YEAR = "a year past the plan"
 A_YEAR = timedelta(days=365)
 FINISH_RATE = "finish rate"
+NEVER = "not before the end"
 DAYS_LEFT = "days left"
 DATES = (TRIAL_PLAN, PLUS_A_YEAR, FULL, FINISH_RATE)
 CHANCES = (DAYS_LEFT, FULL, FINISH_RATE)
@@ -93,6 +94,16 @@ class Scores:
 
 
 @dataclass(frozen=True)
+class Never:
+    """Checked after the result: against always answering "not before the end"."""
+
+    error: float
+    gains: list[Gain]
+    # Of all forecasts, the share whose trial had finished by the end.
+    finished: float
+
+
+@dataclass(frozen=True)
 class Result:
     stood: Counter[Outcome]
     sponsors: int
@@ -100,6 +111,7 @@ class Result:
     # With the unknown trials counted as still open.
     everything: Scores
     finished_errors: dict[str, float]
+    never: Never
 
 
 def guesses_at(milestones: list[Milestone], stood: dict[str, Outcome], cutoff: date) -> list[Guess]:
@@ -206,6 +218,20 @@ def score(guesses: list[Guess]) -> Scores:
     )
 
 
+def against_never(guesses: list[Guess]) -> Never:
+    never = [error(OUTCOMES_TO, g.milestone.actual_end) for g in guesses]
+    gains = []
+    for method in (FULL, FINISH_RATE):
+        less = [
+            (g.milestone.cro_id or "", error(g.dates[method], g.milestone.actual_end) - n)
+            for g, n in zip(guesses, never, strict=True)
+        ]
+        low, high = mean_interval(less)
+        value = mean(v for _, v in less)
+        gains.append(Gain(method, NEVER, value, low, high, lower_is_better=True))
+    return Never(mean(never), gains, mean(g.milestone.actual_end is not None for g in guesses))
+
+
 def run(trials: list[Trial], over: Callable = map) -> Result:
     """``over`` may be a pool's ``map``, to work side by side."""
     stood = {t.number: outcome(t) for t in trials}
@@ -227,6 +253,7 @@ def run(trials: list[Trial], over: Callable = map) -> Result:
         finished_errors={
             n: mean(abs((g.dates[n] - g.milestone.actual_end).days) for g in ended) for n in DATES
         },
+        never=against_never(known),
     )
 
 

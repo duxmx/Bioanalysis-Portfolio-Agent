@@ -255,6 +255,22 @@ def fresh_trials(result: FreshResult) -> str:
     return "\n".join(lines)
 
 
+def against_never(result: FreshResult) -> str:
+    """Checked after the result of M11 was known."""
+    never = result.never
+    lines = [
+        (
+            f'Always answering "not before {OUTCOMES_TO}" is wrong by {never.error:.0f} days.'
+            f" {never.finished:.0%} of the forecasts are of trials that had finished by then."
+        ),
+        "",
+        "| Dates of | Against | Difference in days | 95% interval | Result |",
+        "|---|---|---|---|---|",
+        *(_gain(g, "+.1f") for g in never.gains),
+    ]
+    return "\n".join(lines)
+
+
 def against_days_left(pairs: Sequence[tuple[float, float]]) -> str:
     """The product's model and the days left, ranking late work on generated portfolios."""
     model, days_left = (mean(side) for side in zip(*pairs, strict=True))

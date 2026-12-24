@@ -41,12 +41,14 @@ evidence.
   the same shape as the model, they beat the plan by about one day in five and a half. On
   public clinical trials that finished, they were wrong by 472 days on average, against 253
   for the plan ([`forecasting.md`](forecasting.md#real-trials)). Most trials missed the plan's
-  date too, so neither is one to promise.
+  date too, so neither is one to promise. A second test, on fresh trials, found that the model
+  did no better than never giving a date
+  ([results](forecasting.md#a-second-test-on-fresh-trials)).
 - **They have not been tested on real bioanalytical milestones.** A trial is longer, and ends
   for other reasons.
-- **The chance of being late adds little.** On generated data it is a little better than a
-  flat guess. On those trials it beat a flat guess, but not a simple rule based on how near
-  the planned date is. It is a reason to ask, not to act.
+- **The chance of being late is a reason to ask, not to act.** On generated portfolios it is a
+  little better than a flat guess, and ranks late work better than sorting by the planned
+  date. On two sets of real trials it did not beat that sorting.
 - **Forecasts for work that has not started are untested.**
 
 ## The pages

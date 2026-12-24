@@ -26,8 +26,10 @@ were left out because their sponsor is not classed as industry. Nobody has read 
 
 ## Enforced by
 
-- Planned in M11: the tests of ADR-0014, extended to the second extract.
+- M11, in `tests/test_forecast_trials.py`: the tests named in ADR-0014, which now cover both
+  extracts, and `::test_no_trial_is_in_both_extracts`.
 
 ## Known gaps
 
-Nothing but the history of the repository shows that the second set was used once.
+Nothing but the history of the repository shows how the second set was used. The test was run
+twice, because the first run had a defect.

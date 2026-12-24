@@ -13,8 +13,9 @@ shape as the generator that made it.
 **On real records its dates were worse than the plan.** On public clinical trials
 that finished, they were wrong by 472 days on average, against 253 for the plan.
 Its chance of being late beat a flat guess there, 0.176 against 0.251, but did not
-beat a simple rule based on how near the planned date is. See
-[Real trials](#real-trials).
+beat a simple rule based on how near the planned date is. A
+[second test](#a-second-test-on-fresh-trials), on trials nobody had looked at, tried to
+close both gaps and did not.
 
 ## The method
 
@@ -263,6 +264,93 @@ missed. Neither is a date to promise.
   the time. Counting terminated ones as finished gives the same answer.
 - **Trials that finished before November 2022 are missing,** so early training data
   leans toward slow ones.
+
+## A second test, on fresh trials
+
+`python scripts/backtest_fresh_trials.py`
+
+The first test left two gaps: the dates, and the chance of being late. This one tried to close
+them on 9,898 other trials from the same 2022 copy, whose sponsors are not classed as industry.
+The [rules](../specs/m11-fresh-trials/design.md) and the methods were pushed before any of their
+outcomes was fetched.
+
+Two things are new:
+
+- **The error counts unfinished trials.** The forecast and the finish are both taken as no later
+  than 2026-09-01.
+- **A second method, the finish rate.** For each two weeks before or after a planned date, it
+  takes the share of open trials that finished in them, adjusted for the sponsor and the phase.
+  It was developed on the first set of trials.
+
+9898 trials were selected. By 2026-09-01, 4525 had finished, 2549 were still running and 1600 were unknown. 1214 had been stopped early and 10 had no usable date, and are left out. The rest have 1351 sponsors. 32889 forecasts, or 47120 with those of unknown trials.
+
+| Dates | Error, unfinished trials included | With unknown trials as open | Finished trials only |
+|---|---|---|---|
+| the plan as of November 2022 | 337 | 380 | 271 |
+| a year past the plan | 147 | 152 | 270 |
+| model | 116 | 99 | 959 |
+| finish rate | 110 | 78 | 879 |
+
+| Dates of | Against | Difference in days | 95% interval | Result |
+|---|---|---|---|---|
+| model | a year past the plan | -30.9 | -44.2 to -17.0 | better |
+| model | the plan as of November 2022 | -221.3 | -251.0 to -189.9 | better |
+| finish rate | a year past the plan | -37.2 | -51.9 to -21.9 | better |
+
+| Chance of being late | Ranking | With unknown trials as open | Squared error |
+|---|---|---|---|
+| days left | 0.737 | 0.739 |  |
+| model | 0.671 | 0.698 | 0.162 |
+| finish rate | 0.738 | 0.753 | 0.148 |
+
+| Ranking of | Against | Difference | 95% interval | Result |
+|---|---|---|---|---|
+| finish rate | days left | +0.001 | -0.025 to +0.027 | not told apart |
+| model | days left | -0.066 | -0.098 to -0.036 | worse |
+
+Lateness is scored on 7140 forecasts, 80% of them late. With unknown trials as open, the differences in the order above are -53.3 (-61.1 to -45.2) days; -281.1 (-297.7 to -264.5) days; -73.7 (-81.4 to -65.6) days; +0.014 (-0.005 to +0.033); -0.041 (-0.066 to -0.015).
+
+This is the second run. The first had a defect in the finish rate, and is in
+[`results.md`](../specs/m11-fresh-trials/results.md). The figures of the other methods were the
+same in both.
+
+### Was the gap in dates closed?
+
+**No, although the model passed the test set for it.** The bar was a rule that says "a year past
+the plan", and the model beat it by 31 days. After the result, it was compared with an answer
+that has no information in it at all:
+
+Always answering "not before 2026-09-01" is wrong by 111 days. 30% of the forecasts are of trials that had finished by then.
+
+| Dates of | Against | Difference in days | 95% interval | Result |
+|---|---|---|---|---|
+| model | not before the end | +5.2 | +1.4 to +9.0 | worse |
+| finish rate | not before the end | -1.0 | -2.4 to -0.0 | better |
+
+Most of these trials had not finished, so any method that gives late dates does well. The model
+does slightly worse than never giving a date. The finish rate is ahead by a day, which is of no
+use to anyone. The bar was too low. "Never" had already been tried on the first set, where it did
+worse than the model, and it should have been in the rules.
+
+### Was the gap in lateness closed?
+
+**No.** The finish rate and the days left ranked late trials equally well. The model did worse
+than the days left. The planned date itself says most of what can be known here.
+
+### The product's own kind of data
+
+Over 30 generated portfolios, the product's model ranked late work at 0.64 on average, and the days left at 0.49. The model ranked better in 28.
+
+These are seeds 5000 to 5029, with 40 studies each. So on portfolios shaped like the product's,
+its chance of being late does say more than the planned date. Those portfolios are generated,
+with delays that depend on the CRO and the type of work. Whether real ones are like that is not
+known.
+
+### What follows
+
+- **The product's forecaster was not changed.** Nothing tested here is better for its data.
+- **Work on forecasting stops here.** Both sets of trials are used up. What is missing is not
+  another method but records of real CRO milestones, with the plans as they were at the time.
 
 ## How the model came to be this one
 
