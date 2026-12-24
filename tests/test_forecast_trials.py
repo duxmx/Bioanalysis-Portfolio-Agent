@@ -5,10 +5,13 @@ Written before any outcome was fetched, so that a defect shows here first.
 
 from __future__ import annotations
 
+import csv
 import math
 import random
+import re
 from dataclasses import replace
 from datetime import date, timedelta
+from pathlib import Path
 
 import pytest
 
@@ -217,3 +220,56 @@ def test_terminated_trials_are_left_out_or_counted_as_finished():
 def test_the_run_gives_the_same_result_twice(result):
     """Covers: M10-REQ-03c"""
     assert t.run(invented(240)) == result
+
+
+REPOSITORY = Path(__file__).resolve().parent.parent
+EXTRACT = REPOSITORY / "evaluation" / "trials" / "trials.csv"
+
+
+def test_the_extract_has_only_the_allowed_columns_and_no_names():
+    """Covers: M10-REQ-01d, ADR-0014"""
+    with EXTRACT.open(encoding="utf-8", newline="") as file:
+        rows = list(csv.reader(file))
+    assert rows[0] == [
+        "number", "sponsor", "phase", "start", "planned_end", "status", "end", "end_is_actual",
+    ]  # fmt: skip
+    a_date = r"\d{4}-\d\d-\d\d"
+    allowed = [
+        r"NCT\d{8}", r"\d+", "|".join(t.PHASES), a_date, a_date, "[A-Z_]*", f"({a_date})?", "[01]",
+    ]  # fmt: skip
+    for row in rows[1:]:
+        assert len(row) == len(allowed)
+        assert all(re.fullmatch(a, value) for a, value in zip(allowed, row, strict=True)), row
+
+
+def test_the_description_credits_its_sources_and_says_it_is_frozen():
+    """Covers: M10-REQ-01d, ADR-0014"""
+    text = (EXTRACT.parent / "README.md").read_text(encoding="utf-8")
+    for needed in (
+        "National Library of Medicine",
+        "Clinical Trials Transformation Initiative",
+        "10.5281/zenodo.10058991",
+        "CC BY 4.0",
+        "frozen copy",
+        "not kept current",
+        "What was changed",
+    ):
+        assert needed in text
+    assert f"{len(t.read(EXTRACT))} clinical trials" in text
+
+
+def test_only_the_backtest_reads_the_extract():
+    """Covers: ADR-0014"""
+    naming = {
+        path.relative_to(REPOSITORY).as_posix()
+        for folder in ("src", "scripts")
+        for path in (REPOSITORY / folder).rglob("*.py")
+        if "trials.csv" in path.read_text(encoding="utf-8")
+    }
+    assert naming == {"scripts/backtest_trials.py", "scripts/fetch_trials.py"}
+    importing = {
+        path.relative_to(REPOSITORY).as_posix()
+        for path in (REPOSITORY / "src").rglob("*.py")
+        if "forecast.trials import" in path.read_text(encoding="utf-8")
+    }
+    assert importing == {"src/portfolio_agent/forecast/report.py"}

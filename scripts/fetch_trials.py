@@ -84,7 +84,7 @@ extract or what is done with it.
 - Each lead sponsor, by its exact name, was replaced by a number. No name is kept.
 - A date given only as a month became the last day of that month.
 - Columns were renamed, and the two sources joined on the registry number. {missing} of the
-  trials had no record any more, and have no status.
+  trials had no record under their number any more, and have no status.
 """
 
 
