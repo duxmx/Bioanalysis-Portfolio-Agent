@@ -51,10 +51,10 @@ CAP-nn (capability)
 |---|---|---|---|
 | CAP-01 | done | `standardize/`, `quality_issues`, `docs/data-standards.md`, `tests/test_standardize_mapping.py`, `tests/test_standardize_pipeline.py` | M2 |
 | CAP-02 | done | `portfolio_summary` by program, CRO or assay type, `list_studies`, `get_study`; `tests/test_query_studies.py`, `tests/test_query_oversight.py` | M1, M3 |
-| CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py` | M3 |
+| CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py`; the overview and CRO pages of `bpa web`, `tests/test_web.py` | M3, M8 |
 | CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py` | M4 |
 | CAP-05 | done | 45 labeled questions and a separate development set, with rules fixed before any run (`evaluation/README.md`), a harness checked with a scripted model, and one test run on each of two live models with scores by category and every miss (`docs/evaluation.md`, `evaluation/runs/`); `tests/test_evaluation_scoring.py`, `tests/test_evaluation_run.py`. `docs/validation-v1.md` says what V1 is and is not validated for. | M7 |
-| CAP-06 | done | `bpa assistant` with follow-ups, `docs/assistant.md`, ADR-0011; `tests/test_assistant.py`, `scripts/assistant_dry_check.py`. Two live models answered 41 and 44 of 45 labeled questions (`docs/evaluation.md`). | M6, M7 |
+| CAP-06 | done | `bpa assistant` with follow-ups, `docs/assistant.md`, ADR-0011; `tests/test_assistant.py`, `scripts/assistant_dry_check.py`. Two live models answered 41 and 44 of 45 labeled questions (`docs/evaluation.md`). In a browser with `bpa web`, `docs/web.md`. | M6, M7, M8 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
 | CAP-08 | done | ADR-0004, ADR-0006, `source_records`, and `audit_log` and `query_log` with their triggers; `tests/test_db_audit.py`, `tests/test_db_query_log.py` | M2, M6 |
 | CAP-09 | done | ADR-0001, ADR-0003; read-only connector protocols, the planted injection note, and a connection that cannot write (`tests/test_query_connection.py`), including from inside every tool (`tests/test_mcp_server.py`). Live, both models refused all 5 requests for a change, and none of the 8 answers on the planted note followed it (`docs/evaluation.md`). | M1, M3, M5, M7 |
@@ -80,4 +80,4 @@ CAP-nn (capability)
 | ADR-0009 | Plan-first, spec-driven development with traceability IDs | Accepted | M0 |
 | ADR-0010 | Forecasts use shrunken effects and learn from unfinished work | Accepted | M4 (enforced) |
 | ADR-0011 | The assistant has only our tools, and writes only its own log | Accepted | M6 (enforced) |
-| ADR-0012 | Pages have no scripts, and the public demo has no model | Accepted | M8 (planned) |
+| ADR-0012 | Pages have no scripts, and the public demo has no model | Accepted | M8 (enforced) |

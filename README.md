@@ -7,11 +7,11 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M7 of 10, version 1.0.0.** Built: the foundation (package, tests, CI, twelve
+> **Status: M8 of 10, version 1.0.0.** Built: the foundation (package, tests, CI, twelve
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
 > query layer over it, the forecaster, the MCP server that offers them to a
-> model as tools, and the assistant that runs one. It has been measured with two live
+> model as tools, the assistant that runs one, and pages to use it in a browser. It has been measured with two live
 > models: on 45 labeled questions, asked once, **Claude Haiku 5.5 got 41 right and
 > Claude Sonnet 5.6 got 44**. [`docs/evaluation.md`](docs/evaluation.md) has every miss, and
 > [`docs/validation-v1.md`](docs/validation-v1.md) says what V1 is and is not fit for.
@@ -108,7 +108,7 @@ the driver. The reasoning is in
 | M5 | MCP server | **built** |
 | M6 | Assistant | **built** |
 | M7 | Evaluation and V1 | **built** |
-| M8 | Web front end: a portfolio page and a chat page, both read-only | not started |
+| M8 | Web front end: portfolio pages and a chat page, both read-only | **built**, demo not online yet |
 | M9 | Documentation and polish | not started |
 | M10 | Forecasts tested on real ClinicalTrials.gov records | not started |
 
@@ -214,6 +214,10 @@ Protocol. [`docs/mcp.md`](docs/mcp.md) has the tools, the setup and the limits.
 that has those tools and no others. It needs an API key, is billed, stops at 10
 responses or 0.10 USD a question by default, and logs every question and tool call.
 [`docs/assistant.md`](docs/assistant.md) has the setup, the log and a free check.
+
+`bpa web` opens the same portfolio and the assistant in a browser, on your computer only.
+All of it but the chat works without a key. [`docs/web.md`](docs/web.md) has the pages
+and their limits.
 
 **How good the forecasts are:** on 30 generated portfolios the model had not
 seen, its dates were wrong by 4.36 days on average, against 5.43 for the plan.

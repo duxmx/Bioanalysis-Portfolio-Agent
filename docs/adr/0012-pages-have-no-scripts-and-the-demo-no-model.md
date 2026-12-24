@@ -28,8 +28,10 @@ money, and a link that a reviewer can open is worth having.
 
 ## Enforced by
 
-- Planned in M8: tests that plant markup in a note and in an answer, post a question
-  from another site, and read every page of the demo for scripts, forms and dead links.
+- `web/security.py` and `web/views.py`; `tests/test_web.py` plants markup in the data and
+  in answers, and posts questions from another site.
+- `web/demo.py`; `tests/test_web_demo.py` reads every page of the demo for scripts, forms,
+  dead links and a key.
 
 ## Known gaps
 
