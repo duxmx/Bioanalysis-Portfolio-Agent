@@ -1,6 +1,6 @@
 """The forecaster on public trial records (M10, ADR-0014).
 
-The plan as of October 2023 against what the registry said later. The rules were written
+The plan as of November 2022 against what the registry said later. The rules were written
 before any outcome was fetched (``specs/m10-real-records/design.md``). The model is the
 one ``forecast_slip`` uses, with the same settings, and nothing here changes it.
 
@@ -47,7 +47,7 @@ UPDATED_WITHIN = timedelta(days=365)
 RESAMPLES = 2_000
 SEED = 20_231_001
 
-PLAN = "the plan as of October 2023"
+PLAN = "the plan as of November 2022"
 USUAL_DELAY = "plus the usual delay"
 USUAL_OVERRUN = "times the usual overrun"
 METHODS = (PLAN, USUAL_DELAY, USUAL_OVERRUN, FULL)
@@ -70,7 +70,7 @@ class Outcome(StrEnum):
 
 @dataclass(frozen=True)
 class Plan:
-    """A trial as the registry had it in October 2023."""
+    """A trial as the registry had it in November 2022."""
 
     number: str
     # A number and not a name (ADR-0014).
@@ -104,7 +104,7 @@ def copied_on(rows: Iterable[Mapping[str, str]]) -> date:
 
 
 def select(rows: Iterable[Mapping[str, str]], copied: date) -> tuple[list[Plan], Counter[str]]:
-    """The trials to test on, from the 2023 copy alone, and why others are not.
+    """The trials to test on, from the 2022 copy alone, and why others are not.
 
     The reasons are counted in order, so each trial is counted once.
     """

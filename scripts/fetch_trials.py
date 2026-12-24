@@ -3,7 +3,7 @@
     python scripts/fetch_trials.py FOLDER
     python scripts/fetch_trials.py FOLDER --go
 
-The first downloads the October 2023 copy (290 MB) into FOLDER, which should be outside the
+The first downloads the November 2022 copy (290 MB) into FOLDER, which should be outside the
 repository, and says which trials it selects. With ``--go`` it also reads what the registry
 says about those trials now, and writes the extract. The committed one was made once and is
 not kept current: running this again gives later outcomes and so a different test.
@@ -43,7 +43,7 @@ DESCRIPTION = """\
 # Public trial records, for one backtest
 
 `trials.csv` has {count} clinical trials: when each was planned to reach its primary
-completion **as of October 2023**, and what the registry said about it on {today}. It is used
+completion **as of November 2022**, and what the registry said about it on {today}. It is used
 by `scripts/backtest_trials.py` and by nothing else (ADR-0014).
 
 **It is a frozen copy and is not kept current.** For anything about a trial, look it up at
@@ -68,7 +68,7 @@ extract or what is done with it.
 | `sponsor` | a number standing for the lead sponsor | plan, changed |
 | `phase` | phase | plan |
 | `start` | start date | plan |
-| `planned_end` | anticipated primary completion date, as of October 2023 | plan |
+| `planned_end` | anticipated primary completion date, as of November 2022 | plan |
 | `status` | overall status now | outcome |
 | `end` | primary completion date now | outcome |
 | `end_is_actual` | 1 if that date is marked as actual | outcome |

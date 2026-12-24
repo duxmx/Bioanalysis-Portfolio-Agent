@@ -85,7 +85,7 @@ def test_a_month_becomes_its_last_day():
         ({"last_update_posted_date": "2022-10-29"}, "not updated"),
     ],
 )
-def test_who_is_in_is_decided_from_the_2023_record(change, reason):
+def test_who_is_in_is_decided_from_the_2022_record(change, reason):
     """Covers: M10-REQ-01b, M10-REQ-01c"""
     plans, left_out = t.select([ROW, {**ROW, **change}], COPIED)
     assert len(plans) == 1

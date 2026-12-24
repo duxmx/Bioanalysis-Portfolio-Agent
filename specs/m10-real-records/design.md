@@ -1,11 +1,22 @@
 # M10: Forecasts on real records - Design
 
-Written and pushed before any outcome was fetched. Of the 2023 file, only the header and
+Written and pushed before any outcome was fetched. Of the 2022 file, only the header and
 three rows had been read, to see its columns.
+
+## Correction made before any outcome was fetched
+
+This design first said October 2023 throughout. That is when the file was **uploaded** to the
+archive. The latest update in it is of 2022-11-03, and it was made on 2022-11-04. Its page
+does not say so, and it was found when the trials were selected. The plan is therefore the
+plan as of **November 2022**, and is called that everywhere.
+
+No rule was changed. The date of the copy was already defined as the latest update in it. The
+cutoffs were kept, so the plan is 17 to 41 months old at them and not 5 to 29. That leaves
+more finished trials to learn from, and makes the plan easier to beat.
 
 ## Where a plan comes from
 
-**The plan as of October 2023** is what this test uses, and what every document calls it. It
+**The plan as of November 2022** is what this test uses, and what every document calls it. It
 is not the plan a trial began with. Most of these trials had been running for some time, and
 their sponsors had already moved the date for delays so far. Those delays are built into the
 plan, so the test is only about what came after.
@@ -15,16 +26,16 @@ its earlier versions, and the registry's documented interface does not return th
 address its website uses for them refuses scripts, which is respected.
 
 Copies of the whole registry are made by the Clinical Trials Transformation Initiative as
-the AACT database. One from October 2023 is archived in the open:
+the AACT database. One from November 2022, uploaded in October 2023, is archived in the open:
 
-- **The plan as of October 2023:** `AACT_studies.txt`, 290 MB, <https://doi.org/10.5281/zenodo.10058991>, CC BY 4.0 (confirmed on
+- **The plan as of November 2022:** `AACT_studies.txt`, 290 MB, <https://doi.org/10.5281/zenodo.10058991>, CC BY 4.0 (confirmed on
   its page on 2026-12-24).
 - **Outcome:** the registry's documented interface, version 2, read once, 100 trials to a
   request and one request a second at most.
 
 ## Which trials
 
-Decided from the 2023 record:
+Decided from the 2022 record:
 
 1. interventional, in phase 1, 1/2, 2, 2/3 or 3, with a sponsor classed as industry;
 2. recruiting, active and not recruiting, or enrolling by invitation;
@@ -39,7 +50,7 @@ The date of the copy is the latest update date in it.
 | The model's term | Here |
 |---|---|
 | Milestone | from the trial's start to its primary completion, one for each trial |
-| Planned end | the primary completion date as of October 2023 |
+| Planned end | the primary completion date as of November 2022 |
 | Actual end | the primary completion date now, if marked as actual |
 | CRO | the lead sponsor, by its exact name |
 | Type | the phase |
@@ -59,7 +70,7 @@ A trial whose record is gone, or has no usable date, is left out and counted.
 | Its record now | Counted as |
 |---|---|
 | An actual completion date by then | finished, on that date |
-| No actual date by then, and an estimated or actual one after it | still running, and late if the plan as of October 2023 has passed |
+| No actual date by then, and an estimated or actual one after it | still running, and late if the plan as of November 2022 has passed |
 | No actual date, and an estimated date that has passed | **unknown** |
 
 An unknown trial may have finished without anyone saying so. Such trials are counted
@@ -106,12 +117,12 @@ beaten by it if the whole interval is above. Otherwise the two are not told apar
 
 - **A trial is not a milestone at a CRO.** It is years and not weeks, and its end depends
   on recruiting patients.
-- **The plan stays that of October 2023 at every cutoff.** Sponsors went on revising it, so
+- **The plan stays that of November 2022 at every cutoff.** Sponsors went on revising it, so
   by a later cutoff they knew better than this. That makes it easier to beat, for every other
   method.
-- **Delays before October 2023 are already in it.** That makes it harder to beat than the
+- **Delays before November 2022 are already in it.** That makes it harder to beat than the
   plan a trial began with.
-- **Only trials still open in October 2023 are in.** Those that finished sooner are missing,
+- **Only trials still open in November 2022 are in.** Those that finished sooner are missing,
   so early training data leans toward slow ones.
 - **An actual date is used from the day it happened,** although it was reported later.
 
@@ -120,7 +131,7 @@ beaten by it if the whole interval is above. Otherwise the two are not told apar
 Committed in `evaluation/trials/`, with a description beside it that:
 
 - credits ClinicalTrials.gov and the National Library of Medicine, AACT and the Clinical
-  Trials Transformation Initiative, and the person who archived the 2023 copy;
+  Trials Transformation Initiative, and the person who archived the 2022 copy;
 - gives the date of each source and the date it was processed;
 - lists every change made: which trials and columns were kept, sponsors replaced by numbers,
   and months turned into days;
