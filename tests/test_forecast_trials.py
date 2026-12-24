@@ -262,12 +262,16 @@ def test_two_equal_rankings_have_no_difference():
 
 
 REPOSITORY = Path(__file__).resolve().parent.parent
-EXTRACT = REPOSITORY / "evaluation" / "trials" / "trials.csv"
+EXTRACTS = [
+    REPOSITORY / "evaluation" / folder / "trials.csv"
+    for folder in ("trials", "trials-other-sponsors")
+]
 
 
-def test_the_extract_has_only_the_allowed_columns_and_no_names():
-    """Covers: M10-REQ-01d, ADR-0014"""
-    with EXTRACT.open(encoding="utf-8", newline="") as file:
+@pytest.mark.parametrize("extract", EXTRACTS, ids=lambda p: p.parent.name)
+def test_the_extract_has_only_the_allowed_columns_and_no_names(extract):
+    """Covers: M10-REQ-01d, M11-REQ-01b, ADR-0014, ADR-0015"""
+    with extract.open(encoding="utf-8", newline="") as file:
         rows = list(csv.reader(file))
     assert rows[0] == [
         "number", "sponsor", "phase", "start", "planned_end", "status", "end", "end_is_actual",
@@ -281,9 +285,10 @@ def test_the_extract_has_only_the_allowed_columns_and_no_names():
         assert all(re.fullmatch(a, value) for a, value in zip(allowed, row, strict=True)), row
 
 
-def test_the_description_credits_its_sources_and_says_it_is_frozen():
-    """Covers: M10-REQ-01d, ADR-0014"""
-    text = (EXTRACT.parent / "README.md").read_text(encoding="utf-8")
+@pytest.mark.parametrize("extract", EXTRACTS, ids=lambda p: p.parent.name)
+def test_the_description_credits_its_sources_and_says_it_is_frozen(extract):
+    """Covers: M10-REQ-01d, M11-REQ-01b, ADR-0014, ADR-0015"""
+    text = (extract.parent / "README.md").read_text(encoding="utf-8")
     for needed in (
         "National Library of Medicine",
         "Clinical Trials Transformation Initiative",
@@ -294,11 +299,17 @@ def test_the_description_credits_its_sources_and_says_it_is_frozen():
         "What was changed",
     ):
         assert needed in text
-    assert f"{len(t.read(EXTRACT))} clinical trials" in text
+    assert f"{len(t.read(extract))} clinical trials" in text
 
 
-def test_only_the_backtest_reads_the_extract():
-    """Covers: ADR-0014"""
+def test_no_trial_is_in_both_extracts():
+    """Covers: M11-REQ-01b, ADR-0015"""
+    first, second = ({x.number for x in t.read(path)} for path in EXTRACTS)
+    assert not first & second
+
+
+def test_only_the_backtests_read_the_extracts():
+    """Covers: ADR-0014, ADR-0015"""
     naming = {
         path.relative_to(REPOSITORY).as_posix()
         for folder in ("src", "scripts")
