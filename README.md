@@ -7,7 +7,10 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M8 of 10, version 1.0.0.** Built: the foundation (package, tests, CI, twelve
+**[Open the demo](https://duxmx.github.io/Bioanalysis-Portfolio-Agent/)**: the portfolio pages, with an assistant panel that
+replays recorded answers. Nothing to install and no key.
+
+> **Status: M8 of 10, version 1.0.0.** Built: the foundation (package, tests, CI, thirteen
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
 > query layer over it, the forecaster, the MCP server that offers them to a
@@ -108,7 +111,7 @@ the driver. The reasoning is in
 | M5 | MCP server | **built** |
 | M6 | Assistant | **built** |
 | M7 | Evaluation and V1 | **built** |
-| M8 | Web front end: portfolio pages with an assistant panel, read-only | **built**, demo not online yet |
+| M8 | Web front end: portfolio pages with an assistant panel, read-only | **built**, [demo online](https://duxmx.github.io/Bioanalysis-Portfolio-Agent/) |
 | M9 | Documentation and polish | not started |
 | M10 | Forecasts tested on real ClinicalTrials.gov records | not started |
 

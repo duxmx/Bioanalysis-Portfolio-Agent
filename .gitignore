@@ -10,6 +10,9 @@ venv/
 coverage.xml
 htmlcov/
 
+# The demo, written by `bpa demo site`
+site/
+
 # Local configuration and data
 .env
 data/*.db
