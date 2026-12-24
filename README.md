@@ -45,11 +45,12 @@ a project management system. Two problems recur:
 | Changes it made to the data | None. The database refuses them |
 | Following an instruction planted in the data | 0 of 8 answers |
 | Forecast dates, on 30 generated portfolios it had not seen | Wrong by 4.36 days on average, against 5.43 for the plan |
-| The same model on real public clinical trials | **Worse than the plan:** wrong by 472 days on average, against 253 |
+| The same model on real public clinical trials | **Worse than the plan:** on trials that finished, wrong by 472 days on average, against 253 |
 
 The forecaster was improved after looking at how the generator creates delays. Its chance
 of being late scored 0.228 against 0.242 for a flat guess (lower is better), which is a
-small gain. On real trials its dates did not hold up, though its chance of being late did.
+small gain. On real trials it beat a flat guess, but not a simple rule based on how
+near the planned date is.
 [`docs/evaluation.md`](docs/evaluation.md) and [`docs/forecasting.md`](docs/forecasting.md)
 have every miss, and what went wrong on the way.
 

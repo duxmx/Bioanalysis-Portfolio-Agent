@@ -39,12 +39,14 @@ evidence.
 
 - **Their dates did not hold up on real records.** On generated data, from a generator with
   the same shape as the model, they beat the plan by about one day in five and a half. On
-  public clinical trials they were wrong by 472 days on average, against 253 for the plan
-  ([`forecasting.md`](forecasting.md#real-trials)). Trust the plan's date over the forecast's.
+  public clinical trials that finished, they were wrong by 472 days on average, against 253
+  for the plan ([`forecasting.md`](forecasting.md#real-trials)). Most trials missed the plan's
+  date too, so neither is one to promise.
 - **They have not been tested on real bioanalytical milestones.** A trial is longer, and ends
   for other reasons.
-- **The chance of being late is a little better than a flat guess** on generated data, and
-  clearly better on those trials. It is a reason to ask, not to act.
+- **The chance of being late adds little.** On generated data it is a little better than a
+  flat guess. On those trials it beat a flat guess, but not a simple rule based on how near
+  the planned date is. It is a reason to ask, not to act.
 - **Forecasts for work that has not started are untested.**
 
 ## The pages

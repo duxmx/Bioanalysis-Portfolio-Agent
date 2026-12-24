@@ -16,8 +16,10 @@ from pathlib import Path
 import pytest
 
 from portfolio_agent.forecast import trials as t
+from portfolio_agent.forecast import trials_after as after
 from portfolio_agent.forecast.backtest import FULL, LATE_SHARE
 from portfolio_agent.forecast.report import trials as report
+from portfolio_agent.forecast.report import trials_after as after_report
 
 COPIED = date(2023, 10, 30)
 ROW = {
@@ -222,6 +224,43 @@ def test_the_run_gives_the_same_result_twice(result):
     assert t.run(invented(240)) == result
 
 
+def test_the_later_checks_score_the_same_forecasts_as_the_result(result):
+    """Covers: M10-REQ-04a, M10-REQ-04b"""
+    checks = after.check(invented(240))
+    assert checks.lateness_scored == result.lateness_scored
+    assert checks.model_ranking == pytest.approx(result.scores[FULL].ranking)
+    assert checks.low <= checks.model_ranking - checks.days_left_ranking <= checks.high
+    assert sum(c.scored for c in checks.cutoffs) == result.forecasts[t.Outcome.FINISHED]
+    for method, name in ((t.PLAN, "plan_error"), (FULL, "model_error")):
+        total = sum(getattr(c, name) * c.scored for c in checks.cutoffs if c.scored)
+        average = total / sum(c.scored for c in checks.cutoffs)
+        assert average == pytest.approx(result.scores[method].mean_error_days)
+    assert "days left until the planned date" in after_report(checks)
+
+
+def test_a_trial_still_running_counts_as_not_finished_by_its_date():
+    """Covers: M10-REQ-04c"""
+    made = invented(240)
+    ended = t.Trial(
+        "NCT99999999", 1, "Phase 2", date(2022, 1, 1), date(2026, 7, 1),
+        "COMPLETED", date(2026, 6, 1), True,
+    )  # fmt: skip
+    running = replace(ended, status="RECRUITING", end=date(2027, 6, 1), end_is_actual=False)
+    before = after.check([*made, ended]).finished[t.PLAN]
+    now = after.check([*made, running]).finished[t.PLAN]
+    assert now.dates == before.dates
+    assert round((before.share - now.share) * now.dates) == len(t.CUTOFFS)
+
+
+def test_two_equal_rankings_have_no_difference():
+    """Covers: M10-REQ-04a"""
+    draw = random.Random(3)
+    same = [(f"S{i % 9}", c := draw.random(), c, draw.random() < c) for i in range(200)]
+    assert after.ranking_interval(same) == (0, 0)
+    better = [(s, float(late), c, late) for s, _, c, late in same]
+    assert after.ranking_interval(better)[0] > 0
+
+
 REPOSITORY = Path(__file__).resolve().parent.parent
 EXTRACT = REPOSITORY / "evaluation" / "trials" / "trials.csv"
 
@@ -272,4 +311,7 @@ def test_only_the_backtest_reads_the_extract():
         for path in (REPOSITORY / "src").rglob("*.py")
         if "forecast.trials import" in path.read_text(encoding="utf-8")
     }
-    assert importing == {"src/portfolio_agent/forecast/report.py"}
+    assert importing == {
+        "src/portfolio_agent/forecast/report.py",
+        "src/portfolio_agent/forecast/trials_after.py",
+    }

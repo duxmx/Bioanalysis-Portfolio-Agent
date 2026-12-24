@@ -54,7 +54,8 @@ half of outcomes should fall. The other half falls outside, so do not pass it on
 commitment.
 
 **Chance of being late.** Good for deciding what to ask about first. It is not much
-better than a flat guess, so do not act on it alone.
+better than a flat guess, so do not act on it alone. On real clinical trials, sorting by the
+nearest planned date did as well.
 
 **Unknown.** The source has no value, or one that could not be recognized. It does not mean
 zero, and it does not mean fine.

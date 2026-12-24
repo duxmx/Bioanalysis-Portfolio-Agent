@@ -8,6 +8,7 @@ from statistics import mean
 from portfolio_agent.forecast.backtest import FIRST, FULL, LATE_SHARE, METHODS, PLAN, Backtest
 from portfolio_agent.forecast.trials import CUTOFFS, OUTCOMES_TO, Outcome, Result
 from portfolio_agent.forecast.trials import METHODS as TRIAL_METHODS
+from portfolio_agent.forecast.trials_after import Checks
 
 # (heading, field, format)
 _COLUMNS = (
@@ -148,5 +149,44 @@ def trials(result: Result, other_way: Result) -> str:
             f"With the {count[Outcome.TERMINATED]} terminated trials counted as finished, the"
             f" differences are {against}."
         ),
+    ]
+    return "\n".join(lines)
+
+
+def trials_after(checks: Checks) -> str:
+    """The checks made after the result on public trial records was known."""
+
+    def days(error: float | None) -> str:
+        return "" if error is None else f"{error:.0f}"
+
+    lines = [
+        "| Ranking of late trials above ones on time | AUC |",
+        "|---|---|",
+        f"| model | {checks.model_ranking:.3f} |",
+        f"| days left until the planned date | {checks.days_left_ranking:.3f} |",
+        "",
+        (
+            f"The model less the rule: {checks.model_ranking - checks.days_left_ranking:+.3f}, 95%"
+            f" interval {checks.low:+.3f} to {checks.high:+.3f}, over {checks.lateness_scored}"
+            " forecasts."
+        ),
+        "",
+        "| Cutoff | Forecasts | Share scored | Error of the plan, days | Error of the model, days |",
+        "|---|---|---|---|---|",
+    ]
+    lines += [
+        f"| {c.on} | {c.forecasts} | {c.scored / c.forecasts:.0%} | {days(c.plan_error)}"
+        f" | {days(c.model_error)} |"
+        for c in checks.cutoffs
+    ]
+    lines += [
+        "",
+        "| Method | Dates given | Trials finished by then | With unknown trials as not finished |",
+        "|---|---|---|---|",
+    ]
+    lines += [
+        f"| {name} | {f.dates} | {f.share:.0%} | {f.share_with_unknown:.0%}"
+        f" of {f.dates_with_unknown} |"
+        for name, f in checks.finished.items()
     ]
     return "\n".join(lines)

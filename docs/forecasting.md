@@ -10,9 +10,10 @@ late was a little better than quoting the overall share late: 0.228 against
 0.242, where lower is better. That data is synthetic, and the model has the same
 shape as the generator that made it.
 
-**On real records its dates were worse than the plan.** Over public clinical
-trials they were wrong by 472 days on average, against 253 for the plan. Its
-chance of being late did hold up there: 0.176 against 0.251. See
+**On real records its dates were worse than the plan.** On public clinical trials
+that finished, they were wrong by 472 days on average, against 253 for the plan.
+Its chance of being late beat a flat guess there, 0.176 against 0.251, but did not
+beat a simple rule based on how near the planned date is. See
 [Real trials](#real-trials).
 
 ## The method
@@ -165,17 +166,16 @@ the phase. The intervals come from resampling whole sponsors.
 
 ### What it shows
 
-- **On dates the model is clearly worse than the plan,** and than adding the usual
-  delay. Its dates were too late by more than a year on average.
+- **On trials that finished, the model's dates are clearly worse than the plan's,** and
+  than adding the usual delay. Its dates were too late by more than a year on average.
 - **It would have been wrong to expect otherwise from the generated data.** There it won
   in 30 of 30 portfolios, because the generator delays work the way the model assumes.
 - **Knowing the sponsor and the phase does help.** Without them the same model is worse
   still.
-- **Its chance of being late is useful here.** It ranked a late trial above one on time
-  72% of the time, and more if the unknown ones were in fact late. Part of that may only
-  be how near the planned date is, which was not tested separately.
-- **Its range is too narrow or in the wrong place:** it held 37% of outcomes and not
-  half.
+- **Its chance of being late beat a flat guess,** but not a simple rule based on how near
+  the planned date is. See [Checked after the result](#checked-after-the-result).
+- **Its range is too narrow or in the wrong place:** it held 37% of the outcomes of
+  trials that finished, and not half.
 
 ### Why, as far as can be told
 
@@ -194,6 +194,63 @@ against 308. That is a minimum and not an error, so it does not rescue the resul
 
 **The model was not changed afterward.** Fitting it to these trials would use up the only
 real test there is.
+
+### Checked after the result
+
+These checks were chosen after the result was known, in review. They explain it and do not
+replace it. The same script computes them, and no figure above was changed.
+
+**Is its chance of being late better than a simple rule?** The rule is: the fewer days left
+until the planned date, the likelier a trial is to be late. It uses nothing but the plan.
+Both were scored on the same forecasts, unknown trials left out.
+
+| Ranking of late trials above ones on time | AUC |
+|---|---|
+| model | 0.719 |
+| days left until the planned date | 0.744 |
+
+The model less the rule: -0.024, 95% interval -0.050 to +0.004, over 4213 forecasts.
+
+The model is not better than the rule. The interval includes zero, so it is not shown to be
+worse either. It beat a flat guess, but anyone could do as well by sorting on the planned
+date.
+
+**What the error leaves out.** Only a trial that has finished has an error. At later cutoffs
+there was less time to finish, so fewer were scored:
+
+| Cutoff | Forecasts | Share scored | Error of the plan, days | Error of the model, days |
+|---|---|---|---|---|
+| 2024-04-01 | 3149 | 49% | 288 | 406 |
+| 2024-07-01 | 2897 | 44% | 277 | 429 |
+| 2024-10-01 | 2660 | 39% | 262 | 440 |
+| 2025-01-01 | 2440 | 34% | 249 | 457 |
+| 2025-04-01 | 2272 | 29% | 232 | 501 |
+| 2025-07-01 | 2116 | 24% | 215 | 553 |
+| 2025-10-01 | 1958 | 18% | 184 | 590 |
+| 2026-01-01 | 1839 | 13% | 160 | 702 |
+| 2026-04-01 | 1744 | 8% | 147 | 852 |
+
+Scoring only finished trials favors early dates. The ones scored are those that ended soonest,
+and a method that says "soon" is close to them. A trial that is years late is missing, and so is
+the error of the method that expected it on time. A date after 2026-09-01 can only be scored if
+the trial ended before it, so it always counts as too late. The model gives many such dates, and
+its error grows as the share scored falls, while the plan's shrinks.
+
+**How many had finished by the date they were given?** This counts unfinished trials too. It
+takes the trials not yet due at the cutoff, and each method's dates up to 2026-09-01. A date in
+the middle of what is likely should have about half finished by then.
+
+| Method | Dates given | Trials finished by then | With unknown trials as not finished |
+|---|---|---|---|
+| the plan as of November 2022 | 3904 | 19% | 16% of 4540 |
+| model | 1398 | 51% | 45% of 1577 |
+
+By this measure the plan's dates were much too early, and the model's were about where a middle
+date should be. Two cautions. The rows are not of the same trials, because the model gave far
+fewer dates in that time. And it shows how often a date was met, not how close it was.
+
+So the plan had the smaller error on trials that finished, and was still a date that most of these
+missed. Neither is a date to promise.
 
 ### What it does not show
 

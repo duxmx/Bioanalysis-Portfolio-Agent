@@ -23,7 +23,7 @@ without a check, or for questions on other subjects.
 | Its numbers come from the tools | Every number in an answer is looked for in the tools' results | 89 of 90 test answers had none that was not found. The other was in a Python function |
 | It can write an oversight brief | One, read against the data | No wrong figure and five other faults ([`sample-brief.md`](sample-brief.md)) |
 | Forecasts beat the plan's own dates | Backtest on 30 generated portfolios | Wrong by 4.36 days on average, against 5.43 ([`forecasting.md`](forecasting.md)) |
-| The same on real records (added after V1, in M10) | Backtest on public clinical trials | **No.** Wrong by 472 days on average, against 253 for the plan |
+| The same on real records (added after V1, in M10) | Backtest on public clinical trials | **No.** On trials that finished, wrong by 472 days on average, against 253 for the plan |
 
 Scores and every miss are in [`evaluation.md`](evaluation.md).
 

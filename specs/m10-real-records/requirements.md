@@ -40,6 +40,15 @@ whichever way it goes.
 - **c** Anyone can compute the result again from the committed extract, with no key and no
   network.
 
+### M10-REQ-04: Checked after the result
+Added in review, once the result was known. Reported in a section that says so, and computed by
+the same script. The result, the model and its scores do not change.
+
+- **a** The model's lateness ranking is compared with using only the days left until the planned
+  date, with an interval from resampling sponsors.
+- **b** The error is shown by cutoff, with the share of trials scored.
+- **c** The share of trials finished by each method's date is given, unfinished ones included.
+
 ## Out of scope
 
 Improving the model, forecasts for these trials on the pages, and anything about their
