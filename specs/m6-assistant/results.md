@@ -6,8 +6,8 @@
 ## Outcome
 
 A = `test_assistant.py`, L = `test_db_query_log.py`, F = `test_forecast_slip.py`,
-D = a check in `scripts/assistant_dry_check.py`, run by hand on 2026-12-23 with
-`claude-agent-sdk` 0.2.204, all 13 passing.
+D = a check in `scripts/assistant_dry_check.py`, run by hand on 2026-12-24 with
+`claude-agent-sdk` 0.2.204, all 18 passing in both environments.
 
 | Requirement | Met | Evidence |
 |---|---|---|
@@ -15,8 +15,11 @@ D = a check in `scripts/assistant_dry_check.py`, run by hand on 2026-12-23 with
 | M6-REQ-01b | yes | F `test_filters_that_do_not_belong_together_are_an_error`, `test_query_studies.py::test_a_study_and_a_cro_that_do_not_match_are_an_error` |
 | M6-REQ-01c | yes | F `test_the_list_is_short_by_default_and_says_so`, `test_a_list_exactly_at_the_limit_is_whole` |
 | M6-REQ-01d | yes | F `test_work_already_late_can_be_left_out` |
-| M6-REQ-02a | yes | A `test_the_session_gets_our_tools_and_nothing_from_the_machine`, `test_a_session_with_the_wrong_tools_is_not_trusted`, D |
+| M6-REQ-02a | yes | A `test_the_session_gets_our_tools_and_nothing_from_the_machine`, `test_nothing_is_asked_when_the_tools_are_wrong`, D |
 | M6-REQ-02b | yes | A `test_the_session_runs_in_empty_folders`, D |
+| M6-REQ-02c | yes | A `test_browser_control_is_switched_off_three_ways`, D |
+| M6-REQ-02d | yes | A `test_any_other_tool_is_refused_before_it_runs`, D, with a harmless tool of the script's own |
+| M6-REQ-02e | yes | A `test_nothing_is_asked_when_the_tools_are_wrong`, `test_the_session_that_checks_the_tools_never_reaches_the_model`, `test_tools_that_change_after_the_check_end_the_session`, D |
 | M6-REQ-03a | yes | A `test_a_question_is_bounded_by_default`, `test_a_limit_cannot_be_switched_off`, `test_a_session_that_hangs_is_ended_and_logged`, D |
 | M6-REQ-03b | yes | D "the length limit is sent" |
 | M6-REQ-03c | yes | A `test_a_question_that_hits_a_limit_is_not_answered`, `test_an_incomplete_answer_is_said_to_be_one` |
@@ -32,13 +35,18 @@ D = a check in `scripts/assistant_dry_check.py`, run by hand on 2026-12-23 with
 | M6-REQ-07a | yes | `tests/test_assistant.py` |
 | M6-REQ-07b | yes | D |
 
-384 tests pass, 98 per cent coverage. Six deliberate mistakes (a built-in tool
+392 tests pass, 98 per cent coverage. Six deliberate mistakes (a built-in tool
 allowed, the key given to the server, no entry for a broken question, a follow-up
 charged for the session, an unrestricted log connection, a missing no-replace
 trigger) each failed a test.
 
 ## Where the plan changed
 
+- **Review found browser tools in the session.** The options did not cover them and
+  the dry check did not notice. ADR-0011 has the finding and what was done. Ending
+  the session when its tools are wrong was not enough by itself: while the SDK shut
+  down, the scripted API still received several requests. The tools are therefore
+  checked first, in a session that never reaches the model.
 - **A time limit was added.** One run of the suite and the dry check together did
   not finish. It could not be reproduced, including with the same combination, and
   the cause is not known. It showed that nothing would end a session that hangs, so

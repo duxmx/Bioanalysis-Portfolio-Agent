@@ -26,6 +26,15 @@ bpa assistant --brief               # a weekly oversight brief
 The key is read from the environment only. A Claude login on the machine is not
 used, so nothing is billed by surprise.
 
+## What keeps it to the eight tools
+
+The Claude Agent SDK is Claude Code as a library, and its options turned out not to
+cover every tool: with certain variables set, it added control of the user's browser
+(see [ADR-0011](adr/0011-the-assistant-has-only-our-tools-and-writes-only-its-log.md)).
+So a hook refuses every other tool before it runs, and the list of tools is checked
+before each question, in a session that never reaches the model. If the list is not
+exactly the eight, nothing is asked and the command says which tools were wrong.
+
 ## Limits on each question
 
 | Limit | Default | Change it with |
@@ -67,7 +76,8 @@ python scripts/assistant_dry_check.py
 
 This runs the real SDK and the real server against a scripted stand-in for the
 Claude API on this machine. It checks the tools, the limits, follow-up questions
-and the log.
+and the log, once with the environment as it is and once with the variables that
+added the browser tools. It never calls a browser tool.
 
 ## What leaves the machine
 
