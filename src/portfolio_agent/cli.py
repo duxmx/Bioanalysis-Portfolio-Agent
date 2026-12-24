@@ -8,7 +8,7 @@ the whole command (specs/m0-foundation/design.md).
 
 The surface arrives milestone by milestone: ``generate`` in M1,
 ``standardize`` in M2, ``query`` in M3, ``backtest`` in M4, ``mcp`` in M5,
-``assistant`` in M6, ``web`` in M8.
+``assistant`` in M6, ``web`` and ``demo`` in M8.
 """
 
 from __future__ import annotations
@@ -383,6 +383,26 @@ def _load_web(parser: argparse.ArgumentParser) -> Runner:
     return run
 
 
+def _load_demo(parser: argparse.ArgumentParser) -> Runner:
+    """Write the demo's files (M8). Run from a clone, which has the recorded answers."""
+    parser.add_argument("folder", type=Path, help="an empty folder, or an earlier demo")
+
+    def run(args: argparse.Namespace) -> int:
+        import sys
+
+        from portfolio_agent.web.demo import NoDemoError, write
+
+        try:
+            written = write(args.folder)
+        except NoDemoError as exc:
+            print(exc, file=sys.stderr)
+            return 1
+        print(f"wrote {len(written)} pages into {args.folder}")
+        return 0
+
+    return run
+
+
 # Order here is the order in --help.
 SUBCOMMANDS: tuple[Subcommand, ...] = (
     Subcommand(
@@ -419,6 +439,11 @@ SUBCOMMANDS: tuple[Subcommand, ...] = (
         "web",
         "open the portfolio and the assistant in a browser, on this computer only",
         _load_web,
+    ),
+    Subcommand(
+        "demo",
+        "write the pages and the recorded answers as files, with no key and no model",
+        _load_demo,
     ),
 )
 

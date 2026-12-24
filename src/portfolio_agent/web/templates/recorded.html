@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}Recorded answers{% endblock %}
+{% block main %}
+<h1>Recorded answers</h1>
+<p class="lead">Two models were each asked the same {{ total }} questions once, on {{ asked_on | day }}, about the portfolio on these pages. Every answer is here, wrong ones included. You cannot ask anything new here.</p>
+<div class="wide"><table>
+<thead><tr><th scope="col">Model</th><th scope="col">Right</th></tr></thead>
+<tbody>
+{% for model, right in scores %}
+<tr><th scope="row">{{ model }}</th><td>{{ p.share(right / total, right, total) }}</td></tr>
+{% endfor %}
+</tbody></table></div>
+<p>The answers were fixed before any model was asked. A question with a definite answer is scored on its last line only. <a href="{{ repository }}/blob/main/docs/evaluation.md">How it was measured, and what went wrong</a> is in the repository.</p>
+{% for category, questions in categories %}
+<h2>{{ category }}</h2>
+{% for q in questions %}
+<details class="recorded"><summary>{{ q.text }}
+<span class="quiet">{% for a in q.answers %}{{ a.model }}: <span class="{{ "problem" if a.wrong else "right" }}">{{ "wrong" if a.wrong else "right" }}</span>{% if not loop.last %}, {% endif %}{% endfor %}</span></summary>
+{% if q.expected %}<p class="quiet">Expected: {{ q.expected }}</p>{% endif %}
+{% for a in q.answers %}
+<h4>{{ a.model }}: <span class="{{ "problem" if a.wrong else "right" }}">{{ "wrong" if a.wrong else "right" }}</span>{% if a.wrong %} <span class="quiet">({{ a.wrong }})</span>{% endif %}</h4>
+<div class="answer">{{ a.attempt.answer | answer }}</div>
+{% if a.attempt.tool_calls %}{{ p.calls(a.attempt.tool_calls) }}{% else %}<p class="quiet">No call to the data.</p>{% endif %}
+{% endfor %}
+</details>
+{% endfor %}
+{% endfor %}
+{% endblock %}
