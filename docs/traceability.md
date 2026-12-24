@@ -81,4 +81,5 @@ CAP-nn (capability)
 | ADR-0011 | The assistant has only our tools, and writes only its own log | Accepted | M6 (enforced) |
 | ADR-0012 | Pages have no scripts, and the public demo has no model | Accepted | M8 (enforced); the ban on scripts superseded by ADR-0013 |
 | ADR-0013 | One script of our own, for the assistant panel | Accepted | M8 (enforced) |
-| ADR-0014 | Public trial records are used for one backtest, and nowhere else | Accepted | M10 (enforced) |
+| ADR-0014 | Public trial records are used for one backtest, and nowhere else | Accepted | M10 (enforced); one extract became two in ADR-0015 |
+| ADR-0015 | A second set of public trials is used for one more test | Accepted | M11 |
