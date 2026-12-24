@@ -118,7 +118,7 @@ Each is planned in [`specs/`](specs/) before it is built, and closed with a
 
 ## Decisions
 
-Twelve records, written before the code they constrain, in
+Thirteen records, written before the code they constrain, in
 [`docs/adr/`](docs/adr/). The first eight are invariants: breaking one takes a
 superseding record, never an edit.
 
@@ -135,7 +135,8 @@ superseding record, never an edit.
 | [ADR-0009](docs/adr/0009-plan-first-spec-driven-development.md) | Plan-first, spec-driven development with traceability IDs |
 | [ADR-0010](docs/adr/0010-forecasts-learn-from-unfinished-work.md) | Forecasts use shrunken effects and learn from unfinished work |
 | [ADR-0011](docs/adr/0011-the-assistant-has-only-our-tools-and-writes-only-its-log.md) | The assistant has only our tools, and writes only its own log |
-| [ADR-0012](docs/adr/0012-pages-have-no-scripts-and-the-demo-no-model.md) | Pages have no scripts, and the public demo has no model |
+| [ADR-0012](docs/adr/0012-pages-have-no-scripts-and-the-demo-no-model.md) | Pages have no scripts (superseded by ADR-0013), and the public demo has no model |
+| [ADR-0013](docs/adr/0013-one-script-of-our-own-for-the-assistant-panel.md) | One script of our own, for the assistant panel |
 
 ## Traceability
 

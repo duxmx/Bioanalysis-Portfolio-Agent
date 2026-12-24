@@ -1,6 +1,6 @@
 # ADR-0012: Pages have no scripts, and the public demo has no model
 
-- **Status:** Accepted
+- **Status:** Accepted; the ban on scripts is superseded by ADR-0013
 - **Date:** 2026-12-24
 
 ## Context
