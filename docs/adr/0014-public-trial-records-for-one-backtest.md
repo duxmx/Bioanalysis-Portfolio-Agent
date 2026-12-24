@@ -1,6 +1,6 @@
 # ADR-0014: Public trial records are used for one backtest, and nowhere else
 
-- **Status:** Proposed; waits for the author, because it changes an invariant
+- **Status:** Accepted
 - **Date:** 2026-12-24
 - **Traces to:** CAP-04
 - **Supersedes:** ADR-0008, where it says that no data here is real, for this one use
@@ -18,7 +18,9 @@ a planned end, run by named organizations.
 - It holds a registry number, a phase, four dates and a status. Sponsors are replaced by
   numbers. It has no names, contacts, locations or free text.
 - It is never loaded into the store, so no page, tool or answer can show it.
-- Its sources, their dates and what was changed are written beside it.
+- Its sources, the dates it was processed and what was changed are written beside it. It is a
+  frozen copy.
+- No sponsor is named in a result or a document.
 
 ## Consequences
 

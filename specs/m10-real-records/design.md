@@ -5,15 +5,22 @@ three rows had been read, to see its columns.
 
 ## Where a plan comes from
 
-A current record of a finished trial has only its actual end. The date once planned is in
+**The plan as of October 2023** is what this test uses, and what every document calls it. It
+is not the plan a trial began with. Most of these trials had been running for some time, and
+their sponsors had already moved the date for delays so far. Those delays are built into the
+plan, so the test is only about what came after.
+
+A current record of a finished trial has only its actual end. The dates once planned are in
 its earlier versions, and the registry's documented interface does not return those. The
 address its website uses for them refuses scripts, which is respected.
 
 Copies of the whole registry are made by the Clinical Trials Transformation Initiative as
 the AACT database. One from October 2023 is archived in the open:
 
-- **Plan:** `AACT_studies.txt`, 290 MB, <https://doi.org/10.5281/zenodo.10058991>, CC BY 4.0.
-- **Outcome:** the registry's documented interface, version 2, read once.
+- **The plan as of October 2023:** `AACT_studies.txt`, 290 MB, <https://doi.org/10.5281/zenodo.10058991>, CC BY 4.0 (confirmed on
+  its page on 2026-12-24).
+- **Outcome:** the registry's documented interface, version 2, read once, 100 trials to a
+  request and one request a second at most.
 
 ## Which trials
 
@@ -32,7 +39,7 @@ The date of the copy is the latest update date in it.
 | The model's term | Here |
 |---|---|
 | Milestone | from the trial's start to its primary completion, one for each trial |
-| Planned end | the primary completion date in the 2023 copy |
+| Planned end | the primary completion date as of October 2023 |
 | Actual end | the primary completion date now, if marked as actual |
 | CRO | the lead sponsor, by its exact name |
 | Type | the phase |
@@ -47,6 +54,19 @@ stopping early is not finishing. This uses hindsight, since nobody knew it at th
 the result is also given with terminated trials counted as finished on their actual date.
 A trial whose record is gone, or has no usable date, is left out and counted.
 
+**Three ways a trial can stand on 2026-09-01:**
+
+| Its record now | Counted as |
+|---|---|
+| An actual completion date by then | finished, on that date |
+| No actual date by then, and an estimated or actual one after it | still running, and late if the plan as of October 2023 has passed |
+| No actual date, and an estimated date that has passed | **unknown** |
+
+An unknown trial may have finished without anyone saying so. Such trials are counted
+separately, and are left out of the errors and of the lateness score. The lateness score is
+also given with them counted as late. The model still sees them as under way at each cutoff,
+because that is what the registry showed at the time.
+
 ## The backtest
 
 The code of M4 unchanged: at each cutoff the model learns from what had finished by then
@@ -56,6 +76,7 @@ and forecasts what was under way. Cutoffs are the first day of each quarter, fro
 | Method | What it is |
 |---|---|
 | the plan | the planned date, or the next day if that has passed |
+| usual delay | the planned date plus the median delay, in days, among the trials that had finished by that cutoff, or the next day if that has passed |
 | usual overrun | the same model with no effects: every trial stretched by the same factor |
 | model | as used by `forecast_slip` |
 
@@ -63,14 +84,19 @@ and forecasts what was under way. Cutoffs are the first day of each quarter, fro
 
 1. **The main result:** the mean error in days of the model, less that of the plan, over
    forecasts whose trial has since finished.
-2. The same against the usual overrun. This says whether knowing the sponsor and the phase
-   helps.
-3. For all methods: median error, bias, and the error with unfinished trials counted at
+2. The same against the usual delay, which anyone could work out in a spreadsheet, and
+   against the usual overrun. The second says whether knowing the sponsor and the phase helps.
+3. For all methods: median error, bias, and the error with trials still running counted at
    the least they could be.
 4. For the model: the share of outcomes within the range, which should be near 0.5, the
-   score of its chance of being late against the share late so far, and its ranking.
+   score of its chance of being late against the share late so far, and its ranking. The last
+   two are given without the unknown trials, and again with them counted as late.
+5. How many trials were selected, finished, still running, unknown and left out.
 
-**How sure:** a 95% interval for 1 and 2, from 2,000 resamples of whole sponsors with a
+Results are given for all sponsors together. No sponsor is named or singled out, in the
+results or anywhere else.
+
+**How sure:** a 95% interval for each comparison in 1 and 2, from 2,000 resamples of whole sponsors with a
 fixed seed, because one sponsor's trials are alike and one trial is forecast several times.
 
 **What will be said:** the model beats a method if the whole interval is below zero, and is
@@ -80,13 +106,30 @@ beaten by it if the whole interval is above. Otherwise the two are not told apar
 
 - **A trial is not a milestone at a CRO.** It is years and not weeks, and its end depends
   on recruiting patients.
-- **The plan is that of October 2023 throughout.** Sponsors revise it, so at a later cutoff
-  they knew better than this. That makes the plan easier to beat, for both other methods.
+- **The plan stays that of October 2023 at every cutoff.** Sponsors went on revising it, so
+  by a later cutoff they knew better than this. That makes it easier to beat, for every other
+  method.
+- **Delays before October 2023 are already in it.** That makes it harder to beat than the
+  plan a trial began with.
 - **Only trials still open in October 2023 are in.** Those that finished sooner are missing,
   so early training data leans toward slow ones.
 - **An actual date is used from the day it happened,** although it was reported later.
 
+## The extract
+
+Committed in `evaluation/trials/`, with a description beside it that:
+
+- credits ClinicalTrials.gov and the National Library of Medicine, AACT and the Clinical
+  Trials Transformation Initiative, and the person who archived the 2023 copy;
+- gives the date of each source and the date it was processed;
+- lists every change made: which trials and columns were kept, sponsors replaced by numbers,
+  and months turned into days;
+- says that it is a frozen copy, is not kept current, and is not a source for anything about
+  these trials.
+
 ## Decisions
+
+- **One day of work.** If something here does not fit in it, it is left out and said to be.
 
 - **Industry sponsors only.** They are closest to the portfolios this project is about.
 - **Quarterly, not monthly.** Trials move slowly, and neighboring months would repeat each
