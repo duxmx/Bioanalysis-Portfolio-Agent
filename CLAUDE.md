@@ -97,11 +97,12 @@ Each is planned in `specs/` before it is built. Order is a plan, not a law.
 | M5 MCP server | tools with read-only annotations | CAP-12 |
 | M6 Assistant | Agent SDK session, system prompt, query log | CAP-06, CAP-10 |
 | M7 Evaluation and V1 | labeled set, scorer, live run, `v1.0.0` | CAP-05 |
-| M8 Documentation and polish | three audience docs, glossary, limitations | CAP-13 |
+| M8 Web front end | a read-only portfolio page, a local chat page, a public demo with no key | CAP-03, CAP-06, CAP-10 |
+| M9 Documentation and polish | three audience docs, glossary, limitations, screenshots | CAP-13, CAP-14 |
+| M10 Forecasts on real records | backtest on public ClinicalTrials.gov data | CAP-04 |
 
-Stretch, only after M8: a small dashboard, a snapshot-to-snapshot change
-report, or an OpenAI tool-use version of the assistant scored on the same
-questions.
+Stretch, only after M10: an OpenAI tool-use version of the assistant scored on
+the same questions, or a snapshot-to-snapshot change report.
 
 ### Reuse Countersign, and say so
 

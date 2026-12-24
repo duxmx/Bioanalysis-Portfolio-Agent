@@ -1,6 +1,6 @@
 # M7: Evaluation and V1 - Results
 
-- **Status:** Done, except the `v1.0.0` tag, which follows the merge
+- **Status:** Done
 - **Capabilities:** CAP-05, CAP-06, CAP-09, CAP-10
 
 ## Outcome
@@ -20,7 +20,7 @@ S = `test_evaluation_scoring.py`, R = `test_evaluation_run.py`.
 | M7-REQ-04b | yes | `docs/evaluation.md` |
 | M7-REQ-05a | yes | `docs/validation-v1.md` |
 | M7-REQ-05b | yes | `docs/sample-brief.md` |
-| M7-REQ-05c | after the merge | the version is set to 1.0.0 |
+| M7-REQ-05c | yes | tag `v1.0.0` on merge commit `2bbae02` |
 
 The live runs cost about 0.91 USD together, by the SDK's estimate.
 

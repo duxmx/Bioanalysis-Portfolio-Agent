@@ -59,7 +59,7 @@ record, which at this scale is nothing.
   `snapshot_id` are `NOT NULL` on the standardized tables;
   `tests/test_standardize_pipeline.py::test_every_row_traces_to_the_record_as_it_arrived`
   and `::test_a_rejected_record_is_stored_and_reported`.
-- Planned in M8: `docs/adr` and the README state the no-compliance-claim
+- Planned in M9: `docs/adr` and the README state the no-compliance-claim
   position in the same words.
 
 ## Known gaps

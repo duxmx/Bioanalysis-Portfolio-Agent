@@ -7,7 +7,7 @@ to the data and measured against a labeled benchmark.
 **All data in this repository is synthetic.** Every study, program, CRO,
 person and date is invented, and every CRO name is fictional.
 
-> **Status: M7 of 8, version 1.0.0.** Built: the foundation (package, tests, CI, eleven
+> **Status: M7 of 10, version 1.0.0.** Built: the foundation (package, tests, CI, eleven
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
 > query layer over it, the forecaster, the MCP server that offers them to a
@@ -108,7 +108,9 @@ the driver. The reasoning is in
 | M5 | MCP server | **built** |
 | M6 | Assistant | **built** |
 | M7 | Evaluation and V1 | **built** |
-| M8 | Documentation and polish | not started |
+| M8 | Web front end: a portfolio page and a chat page, both read-only | not started |
+| M9 | Documentation and polish | not started |
+| M10 | Forecasts tested on real ClinicalTrials.gov records | not started |
 
 Each is planned in [`specs/`](specs/) before it is built, and closed with a
 `results.md` comparing the outcome to the plan
