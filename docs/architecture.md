@@ -26,7 +26,7 @@ flowchart TD
 | `connectors/` | Two read-only protocols, their record types and mocks | the committed fixtures |
 | `standardize/` | Raw records in, standard rows and `quality_issues` out | connectors, `db/` |
 | `db/` | Migrations, the writing connection, the audit log and the query log | nothing else here |
-| `query/` | The eight questions in hand-written SQL, on a read-only connection | `db/` for the schema version, `standardize/` for spellings, `forecast/` |
+| `query/` | The eight questions in hand-written SQL, on a read-only connection | `db/` for the schema version, `standardize/` for tidying IDs and names, `forecast/` |
 | `forecast/` | The model and its backtest | the rows it is given; the backtest also generates and loads portfolios |
 | `mcp/` | The eight questions as tools | `query/` |
 | `assistant.py` | One question to a model: options, hooks, limits, log | `mcp/` by name, `db/` for the log |
@@ -45,7 +45,7 @@ that can add an entry and do nothing else.
 2. the standard rows (`studies`, `milestones`, `sample_counts`), where a value that could
    not be mapped is `NULL`;
 3. a row in `quality_issues` for each of those, and for each contradiction;
-4. an entry in `audit_log`.
+4. an entry for each source in `audit_log`.
 
 Vocabularies are mapped by exact match against tables kept by hand in
 [`reference.py`](../src/portfolio_agent/standardize/reference.py). Nothing is matched by

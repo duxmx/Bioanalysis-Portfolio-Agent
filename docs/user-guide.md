@@ -38,6 +38,8 @@ It shows and never changes. Updates still go into the project system.
 4. **Check "Data quality".** Send each record to whoever can correct it.
    [`data-standards.md`](data-standards.md) says what would prevent each kind.
 
+![A lab's page: its on-time rate with the count beside it, average slip, overdue milestones, and the same by type of milestone](images/lab.png)
+
 ## Reading the figures
 
 **On time.** Of the milestones that should be done by now, the share that finished by
