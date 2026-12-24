@@ -1,6 +1,7 @@
 # M8: Web front end - Results
 
-- **Status:** Built. The demo is not online, which waits for the author's approval
+- **Status:** Built, and the demo is online at
+  <https://duxmx.github.io/Bioanalysis-Portfolio-Agent/>
 - **Capabilities:** CAP-03, CAP-06, CAP-08, CAP-10
 
 ## Outcome
@@ -26,7 +27,7 @@ with a scripted model that took 4 seconds to answer.
 | M8-REQ-03d | yes | W `test_a_question_from_another_page_is_not_asked` |
 | M8-REQ-04a, c | yes | D `test_every_link_leads_to_a_file`, `test_nothing_private_is_in_the_demo` |
 | M8-REQ-04b | yes | D `test_every_recorded_answer_is_there_with_its_score` |
-| M8-REQ-04d | waits | for approval |
+| M8-REQ-04d | yes | approved by the author on 2026-12-24; `.github/workflows/demo.yml`, and `test_no_workflow_reads_a_secret` |
 | M8-REQ-04e | yes | D `test_the_panel_offers_every_question_and_marks_the_wrong_answers`, B |
 | M8-REQ-05a | in part | B: a question asked by keyboard only, no page wider than a 360 pixel screen, light and dark looked at |
 | M8-REQ-05b | yes | W `test_the_pages_say_nothing_of_keys_or_cost`; no outside reader has tried the wording yet |

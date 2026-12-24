@@ -40,6 +40,9 @@ and [ADR-0013](adr/0013-one-script-of-our-own-for-the-assistant-panel.md).
 
 ## The demo
 
+<https://duxmx.github.io/Bioanalysis-Portfolio-Agent/> is written again from `main` on every change to it, by
+`.github/workflows/demo.yml`.
+
 `bpa demo FOLDER`, run in a clone of the repository, writes the pages as files for any
 static host. Its assistant panel offers the 45 questions of the
 [evaluation](evaluation.md) and shows the answers recorded from the default model. Another

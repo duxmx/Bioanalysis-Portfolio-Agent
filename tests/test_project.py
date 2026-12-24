@@ -61,6 +61,15 @@ def test_ci_defines_no_secrets():
     assert "${{ secrets" not in workflow
 
 
+@pytest.mark.parametrize("path", sorted(WORKFLOW.parent.glob("*.yml")), ids=lambda p: p.name)
+def test_no_workflow_reads_a_secret(path: Path):
+    """The demo is published by a second workflow, which must have no key either.
+
+    Covers: M8-REQ-04c, M8-REQ-04d, ADR-0007
+    """
+    assert "secrets." not in path.read_text(encoding="utf-8").lower()
+
+
 def test_ci_tests_the_supported_python_versions():
     """The matrix still covers the oldest and newest versions claimed.
 
