@@ -19,6 +19,7 @@ from claude_agent_sdk import (
     AssistantMessage,
     ClaudeAgentOptions,
     ClaudeSDKError,
+    HookMatcher,
     ResultMessage,
     SystemMessage,
     TextBlock,
@@ -68,10 +69,16 @@ def result(subtype="success", *, text="ST-001 is a PK study.", cost=0.002):
 
 
 def scripted(*messages, raises=None):
-    """A stand-in for the SDK. What ``query`` was called with is kept in ``seen``."""
+    """A stand-in for the SDK. What ``query`` was called with is kept in ``seen``.
+
+    The session that only checks the tools gets the first message and is not kept.
+    """
     seen = []
 
     async def query(*, prompt, options):
+        if "UserPromptSubmit" in options.hooks:
+            yield messages[0]
+            return
         seen.append((prompt, options))
         for message in messages:
             yield message
@@ -79,7 +86,10 @@ def scripted(*messages, raises=None):
             raise raises
 
     sdk = SimpleNamespace(
-        query=query, ClaudeAgentOptions=ClaudeAgentOptions, ClaudeSDKError=ClaudeSDKError
+        query=query,
+        ClaudeAgentOptions=ClaudeAgentOptions,
+        ClaudeSDKError=ClaudeSDKError,
+        HookMatcher=HookMatcher,
     )
     return sdk, seen
 
@@ -118,7 +128,7 @@ def test_the_session_gets_our_tools_and_nothing_from_the_machine(options, path):
     assert options["tools"] == options["setting_sources"] == []
     assert options["skills"] == options["plugins"] == []
     assert options["strict_mcp_config"] is True
-    assert options["allowed_tools"] == ["mcp__portfolio__*"]
+    assert options["allowed_tools"] == sorted(OURS)
     assert options["permission_mode"] == "dontAsk"
     (server,) = options["mcp_servers"].values()
     assert (server["command"], server["args"]) == (
@@ -126,6 +136,42 @@ def test_the_session_gets_our_tools_and_nothing_from_the_machine(options, path):
         ["-m", "portfolio_agent", "mcp", "--db", str(path.resolve())],
     )
     assert server["env"]["ANTHROPIC_API_KEY"] == ""
+
+
+def test_browser_control_is_switched_off_three_ways(path, tmp_path, monkeypatch):
+    """With these two variables set, the SDK added 20 browser tools by itself.
+
+    Covers: M6-REQ-02c, ADR-0011
+    """
+    monkeypatch.setenv("CLAUDE_CODE_REMOTE", "true")
+    monkeypatch.setenv("CLAUDE_CODE_ENABLE_CFC", "1")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "somewhere else")
+    options = assistant.build_options(path, tmp_path / "session")
+    assert options["extra_args"] == {"no-chrome": None}
+    assert options["disallowed_tools"] == ["mcp__claude-in-chrome"]
+    env = options["env"]
+    assert (env["CLAUDE_CODE_REMOTE"], env["CLAUDE_CODE_ENABLE_CFC"]) == ("", "")
+    # Ours are not emptied with the rest.
+    assert Path(env["CLAUDE_CONFIG_DIR"]).is_relative_to(tmp_path)
+    assert env["CLAUDE_CODE_MAX_OUTPUT_TOKENS"] == "8000"
+
+
+@pytest.mark.parametrize(
+    "tool", ["Bash", "mcp__other__get_study", "mcp__portfolio__delete_study", "get_study", None]
+)
+def test_any_other_tool_is_refused_before_it_runs(options, log, tool):
+    """Covers: M6-REQ-02d, ADR-0011"""
+    sdk, seen = scripted(init(), result())
+    assistant.ask("q", options, sdk=sdk, log=log)
+    (matcher,) = seen[0][1].hooks["PreToolUse"]
+    # No matcher means every tool, and a hook that breaks blocks the call.
+    assert (matcher.matcher, matcher.on_failure) == (None, "block")
+    (hook,) = matcher.hooks
+    decision = anyio.run(hook, {"tool_name": tool}, "t1", None)["hookSpecificOutput"]
+    assert (decision["hookEventName"], decision["permissionDecision"]) == ("PreToolUse", "deny")
+    assert decision["permissionDecisionReason"].startswith(REFUSED)
+    for ours in OURS:
+        assert anyio.run(hook, {"tool_name": ours}, "t1", None) == {}
 
 
 def test_the_session_runs_in_empty_folders(options, tmp_path):
@@ -251,16 +297,48 @@ def test_a_session_that_hangs_is_ended_and_logged(options, log, monkeypatch):
     ("tools", "stray", "missing"),
     [([*OURS, "Bash"], ("Bash",), ()), (OURS[1:], (), (OURS[0],)), ([], (), tuple(sorted(OURS)))],
 )
-def test_a_session_with_the_wrong_tools_is_not_trusted(options, log, tools, stray, missing):
+def test_nothing_is_asked_when_the_tools_are_wrong(options, log, tools, stray, missing):
     """Without its tools a model can still write a confident answer.
 
-    Covers: M6-REQ-02a
+    Covers: M6-REQ-02a, M6-REQ-02e
     """
-    sdk, _ = scripted(init(tools), result())
+    sdk, seen = scripted(init(tools), use(1), returned(1, "{}"), result())
     outcome = assistant.ask("q", options, sdk=sdk, log=log)
     assert (outcome.stray_tools, outcome.missing_tools) == (stray, missing)
-    assert outcome.ended == "success"
     assert not outcome.ok
+    assert seen == []
+    assert (outcome.turns, outcome.tool_calls, outcome.answer) == (0, [], "")
+    assert [e.ended for e in list_queries(log)] == [outcome.ended] == ["wrong_tools"]
+
+
+def test_the_session_that_checks_the_tools_never_reaches_the_model(options):
+    """Covers: M6-REQ-02e"""
+    sdk, _ = scripted()
+    assert "UserPromptSubmit" not in assistant.guarded(options, sdk).hooks
+    (matcher,) = assistant.guarded(options, sdk, asking=False).hooks["UserPromptSubmit"]
+    assert (matcher.matcher, matcher.on_failure) == (None, "block")
+    assert anyio.run(matcher.hooks[0], {}, None, None)["continue_"] is False
+
+
+def test_tools_that_change_after_the_check_end_the_session(options, log):
+    """Covers: M6-REQ-02e"""
+    closed = []
+
+    async def query(*, prompt, options):
+        if "UserPromptSubmit" in options.hooks:
+            yield init()
+            return
+        try:
+            yield init([*OURS, "Bash"])
+            await anyio.sleep(30)
+            yield result()
+        finally:
+            closed.append(True)
+
+    sdk, _ = scripted()
+    sdk.query = query
+    assert assistant.ask("q", options, sdk=sdk, log=log).ended == "wrong_tools"
+    assert closed == [True]
 
 
 def test_a_follow_up_resumes_and_is_charged_for_itself(options, log):
@@ -320,7 +398,7 @@ def test_an_incomplete_answer_is_said_to_be_one(command):
     assert "not a complete answer: error_max_turns" in err
     code, _, err = command(scripted(init([]), result())[0], "q")
     assert code == 1
-    assert "do not rely on this" in err
+    assert "did not have exactly the eight tools" in err
 
 
 def test_questions_can_be_asked_in_turn(command, monkeypatch, log):

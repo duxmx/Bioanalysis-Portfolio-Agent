@@ -22,9 +22,12 @@ only on the tools, at a known maximum cost, with a record of how it was reached.
 
 ### M6-REQ-02: Only this project's tools
 - **a** The model gets the eight tools and no built-in one, and nothing is loaded
-  from the machine. A session offered anything else is reported as failed.
+  from the machine.
 - **b** The session runs in empty temporary folders, so it neither describes this
   machine's project to the model's provider nor leaves a transcript behind.
+- **c** The SDK's browser tools stay off whatever the environment holds.
+- **d** Any tool but the eight is refused before it runs, whatever added it.
+- **e** Nothing is asked unless a session starts with exactly the eight.
 
 ### M6-REQ-03: Bounded
 - **a** Each question has a turn limit, 10 by default, and a cost limit, 0.10 USD

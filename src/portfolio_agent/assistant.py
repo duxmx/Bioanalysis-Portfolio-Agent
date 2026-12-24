@@ -2,7 +2,9 @@
 
 The Claude Agent SDK is Claude Code as a library, and by default its model can
 read files and run commands. ``build_options`` turns all of that off. The model
-gets the eight tools in ``docs/mcp.md`` and loads nothing from the machine.
+gets the eight tools in ``docs/mcp.md`` and loads nothing from the machine. Because
+an option can turn out not to cover something, a hook refuses every other tool
+before it runs, and nothing is asked unless a session starts with exactly the eight.
 
 Tested with a scripted stand-in for the SDK's ``query``, and by hand with the real
 SDK against a scripted API (``scripts/assistant_dry_check.py``). **No live model
@@ -29,6 +31,7 @@ from portfolio_agent.query import QUERIES
 SERVER = "portfolio"
 # How the SDK names an MCP server's tools: mcp__<server>__<tool>.
 TOOL_PREFIX = f"mcp__{SERVER}__"
+OUR_TOOLS = frozenset(TOOL_PREFIX + name for name in QUERIES)
 
 DEFAULT_MODEL = "claude-haiku-5-5"
 DEFAULT_MAX_TURNS = 10
@@ -85,6 +88,9 @@ def build_options(
     folder.mkdir(parents=True, exist_ok=True)
     configuration.mkdir(exist_ok=True)
     source = str(Path(__file__).resolve().parents[1])
+    # The SDK passes this process's variables on, and some of Claude Code's own add
+    # tools or a login. They cannot be removed from here, only emptied.
+    inherited = {name: "" for name in os.environ if name.upper().startswith("CLAUDE")}
     return {
         # No built-in tool: no files, no shell, no web.
         "tools": [],
@@ -102,8 +108,13 @@ def build_options(
         "setting_sources": [],
         "skills": [],
         "plugins": [],
-        # Our tools run without a prompt, and anything else is denied without one.
-        "allowed_tools": [f"{TOOL_PREFIX}*"],
+        # Browser control is not covered by any option above: with two variables set,
+        # the SDK adds it by itself (ADR-0011).
+        "extra_args": {"no-chrome": None},
+        "disallowed_tools": ["mcp__claude-in-chrome"],
+        # Our tools run without a prompt. "dontAsk" does not deny everything else, so
+        # ``only_our_tools`` does.
+        "allowed_tools": sorted(OUR_TOOLS),
         "permission_mode": "dontAsk",
         "system_prompt": SYSTEM_PROMPT,
         "model": model,
@@ -113,11 +124,44 @@ def build_options(
         "effort": "low",
         "cwd": str(folder),
         "env": {
+            **inherited,
+            # What the SDK sets by itself, unless it is emptied above.
+            "CLAUDE_CODE_ENTRYPOINT": "sdk-py",
             "CLAUDE_CONFIG_DIR": str(configuration),
             "CLAUDE_CODE_MAX_OUTPUT_TOKENS": str(MAX_OUTPUT_TOKENS),
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
         },
     }
+
+
+async def only_our_tools(call: Any, _tool_use_id: str | None, _context: Any) -> dict[str, Any]:
+    """Refuse a call to any tool but the eight, before it runs.
+
+    A ``PreToolUse`` hook. It goes by the exact name and does not depend on how the
+    tool came to be there. An empty answer leaves the call to the other rules.
+    """
+    if call.get("tool_name") in OUR_TOOLS:
+        return {}
+    return {
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": f"{REFUSED}only the portfolio tools can be used",
+        }
+    }
+
+
+async def ask_nothing(_call: Any, _tool_use_id: str | None, _context: Any) -> dict[str, Any]:
+    """Stop a session before its prompt reaches the model. A ``UserPromptSubmit`` hook."""
+    return {"continue_": False, "stopReason": "only checking the tools"}
+
+
+def guarded(options: dict[str, Any], sdk: Any, *, asking: bool = True) -> Any:
+    """The SDK's options, with the hooks. A hook that breaks blocks what it guards."""
+    hooks = {"PreToolUse": [sdk.HookMatcher(hooks=[only_our_tools], on_failure="block")]}
+    if not asking:
+        hooks["UserPromptSubmit"] = [sdk.HookMatcher(hooks=[ask_nothing], on_failure="block")]
+    return sdk.ClaudeAgentOptions(**options, hooks=hooks)
 
 
 @dataclass
@@ -126,8 +170,8 @@ class Outcome:
     interrupted question can still be logged with what it had done."""
 
     answer: str = ""
-    # The SDK's word for how it ended ("success", "error_max_turns", ...), or the
-    # class of the error that ended it.
+    # The SDK's word for how it ended ("success", "error_max_turns", ...), ours
+    # ("timed_out", "wrong_tools"), or the class of the error that ended it.
     ended: str = "no_result"
     is_error: bool = True
     # Responses from the model.
@@ -173,8 +217,8 @@ def ask(
 
     async def follow() -> None:
         with anyio.move_on_after(MAX_SECONDS) as limit:
-            await _follow(question, options, sdk, outcome)
-        if limit.cancelled_caught:
+            await _follow(question, options, sdk, outcome, limit)
+        if limit.cancelled_caught and outcome.ended != "wrong_tools":
             outcome.ended, outcome.is_error = "timed_out", True
 
     asked_at = utc_now()
@@ -199,25 +243,39 @@ def ask(
     return outcome
 
 
-async def _follow(question: str, options: dict[str, Any], sdk: Any, outcome: Outcome) -> None:
+async def _follow(
+    question: str, options: dict[str, Any], sdk: Any, outcome: Outcome, limit: Any
+) -> None:
     """Read the session's messages into ``outcome``.
 
     ``sdk`` is the ``claude_agent_sdk`` module or a stand-in. Messages are told
     apart by class name, so that this module never imports it. The loop is not
-    broken out of, which the SDK warns against, except when the time runs out.
+    broken out of, which the SDK warns against. ``limit`` is the cancel scope around
+    it: cancelling that stops the SDK's program, as running out of time does.
+
+    A session says which tools it has only once it is under way, and one that is
+    being stopped can still reach the model. So a first session, which never does,
+    is opened to read the list, and the question is asked only if the list is right.
     """
     earlier_cost = outcome.session_cost_usd
     responses: set[str] = set()
     places: dict[str, int] = {}
     try:
-        async for message in sdk.query(prompt=question, options=sdk.ClaudeAgentOptions(**options)):
+        checking = guarded(options, sdk, asking=False)
+        async for message in sdk.query(prompt="Tool check", options=checking):
+            _read_tools(message, outcome)
+        if outcome.stray_tools or outcome.missing_tools:
+            outcome.ended = "wrong_tools"
+            return
+        async for message in sdk.query(prompt=question, options=guarded(options, sdk)):
+            if outcome.ended == "wrong_tools":
+                continue
             kind = type(message).__name__
-            if kind == "SystemMessage" and message.subtype == "init":
-                offered = {str(tool) for tool in message.data.get("tools") or []}
-                expected = {TOOL_PREFIX + name for name in QUERIES}
-                outcome.stray_tools = tuple(sorted(offered - expected))
-                outcome.missing_tools = tuple(sorted(expected - offered))
+            if _read_tools(message, outcome):
                 outcome.session_id = message.data.get("session_id") or outcome.session_id
+                if outcome.stray_tools or outcome.missing_tools:
+                    outcome.ended = "wrong_tools"
+                    limit.cancel()
             elif kind == "AssistantMessage":
                 # One response can arrive as several messages.
                 responses.add(message.message_id or f"message {len(responses)}")
@@ -249,6 +307,16 @@ async def _follow(question: str, options: dict[str, Any], sdk: Any, outcome: Out
         if outcome.ended in ("no_result", "success"):
             outcome.ended = type(exc).__name__
         outcome.is_error = True
+
+
+def _read_tools(message: Any, outcome: Outcome) -> bool:
+    """Compare a session's list of tools with ours, if this message has it."""
+    if type(message).__name__ != "SystemMessage" or message.subtype != "init":
+        return False
+    offered = {str(tool) for tool in message.data.get("tools") or []}
+    outcome.stray_tools = tuple(sorted(offered - OUR_TOOLS))
+    outcome.missing_tools = tuple(sorted(OUR_TOOLS - offered))
+    return True
 
 
 def _text(content: Any) -> str:

@@ -332,7 +332,9 @@ def _print_outcome(outcome: Outcome, model: str) -> None:
     print(f"\n[{model}; responses: {outcome.turns}; tool calls: {calls}; cost: {cost}]")
     if outcome.stray_tools or outcome.missing_tools:
         wrong = ", ".join((*outcome.stray_tools, *outcome.missing_tools))
-        print(f"do not rely on this: the session had the wrong tools: {wrong}", file=sys.stderr)
+        print(
+            f"stopped: the session did not have exactly the eight tools: {wrong}", file=sys.stderr
+        )
     elif not outcome.ok:
         print(f"this is not a complete answer: {outcome.ended}", file=sys.stderr)
 
