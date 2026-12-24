@@ -144,7 +144,7 @@ declaration, and checked by a test:
 | M7 | Evaluation, released as version 1.0.0 | **built** |
 | M8 | Web pages and the public demo | **built** |
 | M9 | Documentation | **built** |
-| M10 | Forecasts tested on real ClinicalTrials.gov records | not started |
+| M10 | Forecasts tested on real ClinicalTrials.gov records | planned |
 
 Each was planned in [`specs/`](specs/) before it was built, and closed with a comparison of
 the outcome to the plan. [`docs/traceability.md`](docs/traceability.md) maps every

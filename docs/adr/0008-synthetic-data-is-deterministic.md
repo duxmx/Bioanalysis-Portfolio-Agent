@@ -1,6 +1,6 @@
 # ADR-0008: Synthetic data is deterministic, and never real
 
-- **Status:** Accepted
+- **Status:** Accepted; ADR-0014 allows public trial records in one backtest
 - **Date:** 2026-12-23
 - **Traces to:** CAP-05, CAP-14
 
