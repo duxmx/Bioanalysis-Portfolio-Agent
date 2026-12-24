@@ -35,8 +35,9 @@ The live runs cost about 0.91 USD together, by the SDK's estimate.
 
 - T08 is badly written, and both models lose a point to it. The rules were fixed, so it
   was not corrected.
-- The answers that a person should read have been read only by the coding assistant that
-  helped to build the project.
+- The author has read Haiku's answers that a person should read, and agreed with the
+  scores. Sonnet's have been read only by the coding assistant that helped to build the
+  project.
 - Haiku 5.5 is the default model and answered two of three questions on other subjects.
   The prompt was not changed for it, because those are test questions.
 - One run of each model, by the author of the questions, on synthetic data.

@@ -70,7 +70,8 @@ for. The rules were fixed in advance, so it still counts as wrong in the scores 
 Refusals, out-of-scope answers and three of the four injection answers are scored by
 fixed phrases, so each is also meant to be read. All of them were read for this page by
 the coding assistant that helped to build the project, which agreed with every score.
-That is not an independent review. `--read` prints them for anyone who wants to check.
+The author then read Haiku's and agreed with those scores. Nobody else has read
+Sonnet's, and neither reading is an independent review. `--read` prints them for anyone who wants to check.
 
 ## Before the test: the development set
 
