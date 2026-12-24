@@ -19,8 +19,8 @@ tries to close both, on trials nobody has looked at, and says so if it cannot.
 - **c** The test is run once. If a defect makes a second run necessary, both are reported.
 
 ### M11-REQ-02: What is compared
-- **a** Dates are scored on unfinished trials too, against the plan and against the plan plus the
-  typical delay.
+- **a** Dates are scored on unfinished trials too, against the plan and against a year past
+  the plan.
 - **b** The chance of being late is compared with the days left until the planned date.
 - **c** The same rule is compared with the product's model on the generated portfolios.
 

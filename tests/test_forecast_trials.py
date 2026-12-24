@@ -305,13 +305,18 @@ def test_only_the_backtest_reads_the_extract():
         for path in (REPOSITORY / folder).rglob("*.py")
         if "trials.csv" in path.read_text(encoding="utf-8")
     }
-    assert naming == {"scripts/backtest_trials.py", "scripts/fetch_trials.py"}
+    assert naming == {
+        "scripts/backtest_trials.py",
+        "scripts/backtest_fresh_trials.py",
+        "scripts/fetch_trials.py",
+    }
     importing = {
         path.relative_to(REPOSITORY).as_posix()
         for path in (REPOSITORY / "src").rglob("*.py")
         if "forecast.trials import" in path.read_text(encoding="utf-8")
     }
     assert importing == {
+        "src/portfolio_agent/forecast/fresh_trials.py",
         "src/portfolio_agent/forecast/report.py",
         "src/portfolio_agent/forecast/trials_after.py",
     }

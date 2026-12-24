@@ -2,6 +2,11 @@
 
 Written and pushed before any outcome of the second set was fetched.
 
+**One correction, also before any outcome was fetched.** The opponent for the dates was first the
+plan plus the "typical delay" among trials already due. Trying the code on the first set showed
+that this is easy to beat (262 days, against 154 for a year past the plan), so passing it would
+have meant little. It was replaced by the harder rule.
+
 ## The trials
 
 The 2022 copy, the selection rules, the cutoffs, the last day for outcomes and the way a trial can
@@ -15,8 +20,9 @@ All of this was seen on trials already scored, so none of it is a result.
 
 - **Scoring only finished trials favors early dates.** Counting the others too, up to
   2026-09-01, the model is wrong by 153 days and the plan by 293.
-- **That comparison is too easy.** Adding a year to every planned date gives 154. Beating the
-  plan this way shows only that trials run late, so it does not close the gap.
+- **That comparison is too easy.** Saying a year past the planned date, or past today if that has gone, gives 154. Beating the
+  plan this way shows only that trials run late, so it does not close the gap. The finish rate
+  scores 153 too, so a tie is expected.
 - **A new method ranks late trials slightly better than the days left:** 0.754 against 0.744.
 - On generated portfolios used for development (seeds 9000 to 9029), the product's model ranks
   better (0.65) than the new method (0.57) and the days left (0.47).
@@ -26,7 +32,7 @@ All of this was seen on trials already scored, so none of it is a result.
 | Method | What it is |
 |---|---|
 | the plan | the planned date, or the next day if that has passed |
-| plus the typical delay | the plan plus the delay by which half had finished, among trials whose planned date had passed by the cutoff, those still open included (Kaplan-Meier) |
+| a year past the plan | 365 days after the planned date, or after the cutoff if that has passed. The best single delay on the first set, of 180, 365, 540 and 730 days |
 | model | the product's model, unchanged |
 | finish rate | new, below |
 | days left | for lateness only: the fewer days until the planned date, the likelier to be late |
@@ -45,7 +51,7 @@ almost nothing.
 
 1. **Dates.** The error is the days between the forecast and the finish, both taken as no later
    than 2026-09-01, so that a trial still running counts. The gap is closed only if **the model
-   beats the plan plus the typical delay**. Beating the plan is reported and is not enough.
+   beats a year past the plan**. Beating the plan is reported and is not enough.
 2. **Chance of being late.** Over trials not yet due at the cutoff, as in M10. The gap is closed,
    for work like this, only if **the finish rate ranks better than the days left**.
 
