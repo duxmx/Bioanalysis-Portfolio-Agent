@@ -11,10 +11,11 @@ person and date is invented, and every CRO name is fictional.
 > decision records), both source connectors over a deterministic synthetic
 > dataset, the pipeline that standardizes them into SQLite, the read-only
 > query layer over it, the forecaster, the MCP server that offers them to a
-> model as tools, and the assistant that runs one. The evaluation has its
-> [questions, answers and scoring rules](evaluation/README.md) and is not run. **No
-> live model has been run yet**, so nothing here shows how well it answers. The table under [Milestones](#milestones) says exactly what is
-> built and what is not, and is accurate at every commit.
+> model as tools, and the assistant that runs one. It has been measured with two live
+> models: on 45 labeled questions, asked once, **Claude Haiku 5.5 got 41 right and
+> Claude Sonnet 5.6 got 44**. [`docs/evaluation.md`](docs/evaluation.md) has every miss.
+> The table under [Milestones](#milestones) says exactly what is built and what is not,
+> and is accurate at every commit.
 
 ## The problem
 
@@ -104,8 +105,8 @@ the driver. The reasoning is in
 | M3 | Read-only query layer | **built** |
 | M4 | Forecasting | **built** |
 | M5 | MCP server | **built** |
-| M6 | Assistant | **built**, not yet run with a live model |
-| M7 | Evaluation and V1 | questions, rules and harness built; no live run yet |
+| M6 | Assistant | **built** |
+| M7 | Evaluation and V1 | evaluated; validation record and V1 not finished |
 | M8 | Documentation and polish | not started |
 
 Each is planned in [`specs/`](specs/) before it is built, and closed with a

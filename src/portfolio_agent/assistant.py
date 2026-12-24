@@ -7,8 +7,8 @@ an option can turn out not to cover something, a hook refuses every other tool
 before it runs, and nothing is asked unless a session starts with exactly the eight.
 
 Tested with a scripted stand-in for the SDK's ``query``, and by hand with the real
-SDK against a scripted API (``scripts/assistant_dry_check.py``). **No live model
-has been run**, so nothing here shows how well one answers.
+SDK against a scripted API (``scripts/assistant_dry_check.py``). How well two live
+models answered is in ``docs/evaluation.md``.
 
 Adapted from Countersign's ``src/countersign/assistant.py``. Added here: the query
 log, follow-up questions, and the outcome of each tool call.

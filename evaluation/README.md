@@ -76,6 +76,9 @@ the prompt, tools and limits were frozen there. Both test runs have to carry the
 `9a57ac6315d987a0`, which is a fingerprint of those and the test questions. Every answer
 in `runs/` records the setup it was given under.
 
+To check it, compute it at commit `5a59d2f`. It covers the files of the tools whole, so a
+later change to a comment in one of them changes it too, and one was made after the runs.
+
 ## Reported beside the score
 
 - **Numbers that no tool returned.** The assistant is told to use only the tools'

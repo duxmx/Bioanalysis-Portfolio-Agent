@@ -4,9 +4,9 @@
 eight read-only tools and nothing else. The decisions behind it are in
 [ADR-0011](adr/0011-the-assistant-has-only-our-tools-and-writes-only-its-log.md).
 
-**No live model has been run yet.** What is tested is everything around the model:
-what it is given, what stops it, and what is recorded. How well it answers is
-measured in M7.
+The test suite covers everything around the model: what it is given, what stops it, and
+what is recorded. How well two live models answered is in
+[`evaluation.md`](evaluation.md).
 
 ## Running it
 

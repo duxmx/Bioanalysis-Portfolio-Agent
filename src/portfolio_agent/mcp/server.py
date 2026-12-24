@@ -7,8 +7,8 @@ thread that opened it.
 ``READ_ONLY`` tells the host what the connection already enforces (ADR-0001).
 The annotation alone would prevent nothing.
 
-Tested with the SDK's own client, in process and over stdio. **No live model has
-been run against it.**
+Tested with the SDK's own client, in process and over stdio. Two live models have used
+it through this project's assistant (``docs/evaluation.md``).
 
 Adapted from Countersign's ``src/countersign/mcp/server.py``. Its keys,
 principals and writing tools have no counterpart here, because nothing can be
