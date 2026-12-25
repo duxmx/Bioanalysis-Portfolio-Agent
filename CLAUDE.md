@@ -19,8 +19,8 @@ and exposed as read-only tools that a model may call but never write through.
 It forecasts milestone slip, and it is benchmarked on a labeled question set
 before anything relies on it.
 
-All data the agent uses is synthetic. The one exception in the repository is an
-extract of public trial records that only a backtest reads (ADR-0014). Nothing
+All data the agent uses is synthetic. The one exception in the repository is two
+extracts of public trial records that only the backtests read (ADR-0014, ADR-0015). Nothing
 here is validated software and it makes no regulatory compliance claim.
 
 Author: Maddux Taukave-Castro.
@@ -72,7 +72,7 @@ one means a superseding record, never an edit.
 6. Original values are kept beside standardized ones (ADR-0006).
 7. The project runs and is tested with zero credentials (ADR-0007).
 8. Synthetic data is deterministic, and never real (ADR-0008). Public trial
-   records are used for one backtest and nowhere else (ADR-0014).
+   records are used for two backtests and nowhere else (ADR-0014, ADR-0015).
 
 The three worth restating, because they are the ones a plausible-looking
 change breaks:
@@ -104,8 +104,9 @@ Each is planned in `specs/` before it is built. Order is a plan, not a law.
 | M8 Web front end | a read-only portfolio page, a local chat page, a public demo with no key | CAP-03, CAP-06, CAP-10 |
 | M9 Documentation and polish | three audience docs, glossary, limitations, screenshots | CAP-13, CAP-14 |
 | M10 Forecasts on real records | backtest on public ClinicalTrials.gov data | CAP-04 |
+| M11 The two forecast gaps | a second method, one test on fresh trials, `v1.1.0` | CAP-04 |
 
-Stretch, only after M10: an OpenAI tool-use version of the assistant scored on
+The project is closed after M11. Not built: an OpenAI tool-use version of the assistant scored on
 the same questions, or a snapshot-to-snapshot change report.
 
 ### Reuse Countersign, and say so

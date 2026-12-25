@@ -6,6 +6,8 @@ from collections.abc import Sequence
 from statistics import mean
 
 from portfolio_agent.forecast.backtest import FIRST, FULL, LATE_SHARE, METHODS, PLAN, Backtest
+from portfolio_agent.forecast.fresh_trials import Gain
+from portfolio_agent.forecast.fresh_trials import Result as FreshResult
 from portfolio_agent.forecast.trials import CUTOFFS, OUTCOMES_TO, Outcome, Result
 from portfolio_agent.forecast.trials import METHODS as TRIAL_METHODS
 from portfolio_agent.forecast.trials_after import Checks
@@ -190,3 +192,91 @@ def trials_after(checks: Checks) -> str:
         for name, f in checks.finished.items()
     ]
     return "\n".join(lines)
+
+
+def _gain(gain: Gain, form: str) -> str:
+    return (
+        f"| {gain.method} | {gain.other} | {gain.value:{form}}"
+        f" | {gain.low:{form}} to {gain.high:{form}} | {gain.verdict} |"
+    )
+
+
+def fresh_trials(result: FreshResult) -> str:
+    """The test of M11, on trials nobody had looked at."""
+    count, known, everything = result.stood, result.known, result.everything
+    left_out = count[Outcome.TERMINATED] + count[Outcome.STOPPED]
+    lines = [
+        (
+            f"{sum(count.values())} trials were selected. By {OUTCOMES_TO}, {count[Outcome.FINISHED]}"
+            f" had finished, {count[Outcome.RUNNING]} were still running and"
+            f" {count[Outcome.UNKNOWN]} were unknown. {left_out} had been stopped early and"
+            f" {count[Outcome.UNUSABLE]} had no usable date, and are left out. The rest have"
+            f" {result.sponsors} sponsors. {known.forecasts} forecasts, or {everything.forecasts}"
+            " with those of unknown trials."
+        ),
+        "",
+        (
+            "| Dates | Error, unfinished trials included | With unknown trials as open"
+            " | Finished trials only |"
+        ),
+        "|---|---|---|---|",
+    ]
+    lines += [
+        f"| {n} | {known.errors[n]:.0f} | {everything.errors[n]:.0f}"
+        f" | {result.finished_errors[n]:.0f} |"
+        for n in known.errors
+    ]
+    lines += [
+        "",
+        "| Dates of | Against | Difference in days | 95% interval | Result |",
+        "|---|---|---|---|---|",
+        *(_gain(g, "+.1f") for g in known.date_gains),
+        "",
+        "| Chance of being late | Ranking | With unknown trials as open | Squared error |",
+        "|---|---|---|---|",
+    ]
+    for n, value in known.rankings.items():
+        squared = f"{known.squared[n]:.3f}" if n in known.squared else ""
+        lines.append(f"| {n} | {value:.3f} | {everything.rankings[n]:.3f} | {squared} |")
+    lines += [
+        "",
+        "| Ranking of | Against | Difference | 95% interval | Result |",
+        "|---|---|---|---|---|",
+        *(_gain(g, "+.3f") for g in known.ranking_gains),
+        "",
+        f"Lateness is scored on {known.lateness_scored} forecasts, {known.share_late:.0%} of them"
+        " late. With unknown trials as open, the differences in the order above are "
+        + "; ".join(
+            [f"{g.value:+.1f} ({g.low:+.1f} to {g.high:+.1f}) days" for g in everything.date_gains]
+            + [f"{g.value:+.3f} ({g.low:+.3f} to {g.high:+.3f})" for g in everything.ranking_gains]
+        )
+        + ".",
+    ]
+    return "\n".join(lines)
+
+
+def against_never(result: FreshResult) -> str:
+    """Checked after the result of M11 was known."""
+    never = result.never
+    lines = [
+        (
+            f'Always answering "not before {OUTCOMES_TO}" is wrong by {never.error:.0f} days.'
+            f" {never.finished:.0%} of the forecasts are of trials that had finished by then."
+        ),
+        "",
+        "| Dates of | Against | Difference in days | 95% interval | Result |",
+        "|---|---|---|---|---|",
+        *(_gain(g, "+.1f") for g in never.gains),
+    ]
+    return "\n".join(lines)
+
+
+def against_days_left(pairs: Sequence[tuple[float, float]]) -> str:
+    """The product's model and the days left, ranking late work on generated portfolios."""
+    model, days_left = (mean(side) for side in zip(*pairs, strict=True))
+    wins = sum(a > b for a, b in pairs)
+    return (
+        f"Over {len(pairs)} generated portfolios, the product's model ranked late work at"
+        f" {model:.2f} on average, and the days left at {days_left:.2f}. The model ranked"
+        f" better in {wins}."
+    )

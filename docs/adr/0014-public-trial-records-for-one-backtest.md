@@ -33,7 +33,7 @@ a planned end, run by named organizations.
 
 - M10, in `tests/test_forecast_trials.py`:
   `::test_the_extract_has_only_the_allowed_columns_and_no_names`,
-  `::test_only_the_backtest_reads_the_extract` and
+  `::test_only_the_backtests_read_the_extracts` and
   `::test_the_description_credits_its_sources_and_says_it_is_frozen`.
 
 ## Known gaps

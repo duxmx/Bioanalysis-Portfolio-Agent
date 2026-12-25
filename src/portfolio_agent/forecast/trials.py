@@ -103,8 +103,12 @@ def copied_on(rows: Iterable[Mapping[str, str]]) -> date:
     return max(d for row in rows if (d := day(row["last_update_posted_date"])))
 
 
-def select(rows: Iterable[Mapping[str, str]], copied: date) -> tuple[list[Plan], Counter[str]]:
+def select(
+    rows: Iterable[Mapping[str, str]], copied: date, *, industry: bool = True
+) -> tuple[list[Plan], Counter[str]]:
     """The trials to test on, from the 2022 copy alone, and why others are not.
+
+    ``industry=False`` gives the second set: every sponsor not classed as industry (M11).
 
     The reasons are counted in order, so each trial is counted once.
     """
@@ -115,8 +119,8 @@ def select(rows: Iterable[Mapping[str, str]], copied: date) -> tuple[list[Plan],
         updated = day(row["last_update_posted_date"])
         if row["study_type"] != "Interventional" or row["phase"] not in PHASES:
             reason = "not an interventional trial in phase 1 to 3"
-        elif row["source_class"] != "INDUSTRY":
-            reason = "sponsor not classed as industry"
+        elif (row["source_class"] == "INDUSTRY") is not industry:
+            reason = f"sponsor {'not ' if industry else ''}classed as industry"
         elif row["overall_status"] not in OPEN:
             reason = "not open"
         elif start is None or start > copied:

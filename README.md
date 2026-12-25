@@ -11,8 +11,8 @@ to install. The assistant's answers there are recorded.
 
 **Everything the pages, tools and assistant show is synthetic.** Every study, program, lab,
 person and date is invented, and every lab name is fictional. The one exception is a small
-[extract of public clinical trial records](evaluation/trials/README.md), used only to test the
-forecasts.
+set of public clinical trial records, in [two](evaluation/trials/README.md)
+[extracts](evaluation/trials-other-sponsors/README.md), used only to test the forecasts.
 
 ## The problem
 
@@ -49,8 +49,10 @@ a project management system. Two problems recur:
 
 The forecaster was improved after looking at how the generator creates delays. Its chance
 of being late scored 0.228 against 0.242 for a flat guess (lower is better), which is a
-small gain. On real trials it beat a flat guess, but not a simple rule based on how
-near the planned date is.
+small gain. On real trials it did not beat a simple rule based on how near the planned date
+is. A second test on 9,898 fresh trials tried to close both gaps and could not, so use the
+forecasts as a prompt to ask, and not as dates. The model knows who is doing the work and its
+dates, but not why work runs late.
 [`docs/evaluation.md`](docs/evaluation.md) and [`docs/forecasting.md`](docs/forecasting.md)
 have every miss, and what went wrong on the way.
 
@@ -148,7 +150,7 @@ declaration, and checked by a test:
 | M7 | Evaluation, released as version 1.0.0 | **built** |
 | M8 | Web pages and the public demo | **built** |
 | M9 | Documentation | **built** |
-| M10 | Forecasts tested on real ClinicalTrials.gov records | **built** |
+| M10, M11 | Forecasts tested on real ClinicalTrials.gov records, twice | **built** |
 
 Each was planned in [`specs/`](specs/) before it was built, and closed with a comparison of
 the outcome to the plan. [`docs/traceability.md`](docs/traceability.md) maps every
@@ -160,8 +162,8 @@ assistant reads it.
 
 ## What I'd do next
 
-- **Rethink the date forecast.** It lost to the plan on real trials. A new one should start
-  from the plan as last revised, and needs real records it has not been tested on.
+- **Test the forecasts on real CRO milestones.** Two tests on clinical trials found no useful
+  dates. The next step is not another method but the right records.
 - **Ask the people who would use it for their questions.** I wrote the 45 myself.
 - **Connect a real Workfront.** It would need a login, a check of how custom fields come
   back, and paging, because the API's documentation limits a request to 2,000 results.

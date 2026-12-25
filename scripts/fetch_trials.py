@@ -2,11 +2,13 @@
 
     python scripts/fetch_trials.py FOLDER
     python scripts/fetch_trials.py FOLDER --go
+    python scripts/fetch_trials.py FOLDER --others --go
 
 The first downloads the November 2022 copy (290 MB) into FOLDER, which should be outside the
 repository, and says which trials it selects. With ``--go`` it also reads what the registry
-says about those trials now, and writes the extract. The committed one was made once and is
-not kept current: running this again gives later outcomes and so a different test.
+says about those trials now, and writes the extract. ``--others`` makes the second set, of
+sponsors not classed as industry (ADR-0015). The committed ones were made once and are not
+kept current: running this again gives later outcomes and so a different test.
 
 Needs a network and no key. One request a second at most.
 """
@@ -38,13 +40,14 @@ AGENT = {"User-Agent": "python-urllib (one-time research extract)"}
 A_REQUEST = 100
 SECONDS_BETWEEN = 1.0
 FOLDER = REPOSITORY / "evaluation" / "trials"
+OTHERS = REPOSITORY / "evaluation" / "trials-other-sponsors"
 
 DESCRIPTION = """\
-# Public trial records, for one backtest
+# Public trial records, for one {test}
 
 `trials.csv` has {count} clinical trials: when each was planned to reach its primary
 completion **as of November 2022**, and what the registry said about it on {today}. It is used
-by `scripts/backtest_trials.py` and by nothing else (ADR-0014).
+by `scripts/{script}` and by nothing else ({adr}).
 
 **It is a frozen copy and is not kept current.** For anything about a trial, look it up at
 [ClinicalTrials.gov](https://clinicaltrials.gov). The dates here may be out of date, and this
@@ -104,6 +107,7 @@ def ask(path: str, **query: str) -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("folder", type=Path)
+    parser.add_argument("--others", action="store_true", help="the second set of trials")
     parser.add_argument("--go", action="store_true", help="read the outcomes too")
     options = parser.parse_args()
 
@@ -119,7 +123,7 @@ def main() -> int:
     with copy.open(encoding="utf-8", newline="") as file:
         rows = list(csv.DictReader(file, delimiter="|"))
     copied = trials.copied_on(rows)
-    plans, reasons = trials.select(rows, copied)
+    plans, reasons = trials.select(rows, copied, industry=not options.others)
     print(f"{len(rows)} trials, as of {copied}. Selected {len(plans)}.")
     left_out = "\n".join(f"  - {reason}: {n}" for reason, n in reasons.most_common())
     print(left_out)
@@ -146,14 +150,20 @@ def main() -> int:
             records[section["identificationModule"]["nctId"]] = section["statusModule"]
         print(f"{first + len(numbers)} asked, {len(records)} found", flush=True)
     # Kept outside the repository, so that a defect here can be found without asking again.
-    (options.folder / "outcomes.json").write_text(json.dumps(records), encoding="utf-8")
-
-    FOLDER.mkdir(exist_ok=True)
-    trials.write(
-        [trials.with_outcome(p, records.get(p.number)) for p in plans], FOLDER / "trials.csv"
+    (options.folder / f"outcomes{'-others' if options.others else ''}.json").write_text(
+        json.dumps(records), encoding="utf-8"
     )
-    (FOLDER / "README.md").write_text(
+
+    folder = OTHERS if options.others else FOLDER
+    folder.mkdir(exist_ok=True)
+    trials.write(
+        [trials.with_outcome(p, records.get(p.number)) for p in plans], folder / "trials.csv"
+    )
+    (folder / "README.md").write_text(
         DESCRIPTION.format(
+            test="more test" if options.others else "backtest",
+            script="backtest_fresh_trials.py" if options.others else "backtest_trials.py",
+            adr="ADR-0015" if options.others else "ADR-0014",
             count=len(plans),
             total=len(rows),
             copied=copied,

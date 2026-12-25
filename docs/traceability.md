@@ -51,7 +51,7 @@ CAP-nn (capability)
 | CAP-01 | done | `standardize/`, `quality_issues`, `docs/data-standards.md`, `tests/test_standardize_mapping.py`, `tests/test_standardize_pipeline.py` | M2 |
 | CAP-02 | done | `portfolio_summary` by program, CRO or assay type, `list_studies`, `get_study`; `tests/test_query_studies.py`, `tests/test_query_oversight.py` | M1, M3 |
 | CAP-03 | done | `cro_scorecard`, `overdue_milestones`, `sample_status`; `tests/test_query_oversight.py`; the overview and CRO pages of `bpa web`, `tests/test_web.py` | M3, M8 |
-| CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py`. Tested on real trials by `scripts/backtest_trials.py`, where its dates were worse than the plan's on trials that finished; `tests/test_forecast_trials.py`, ADR-0014 | M4, M10 |
+| CAP-04 | done | `forecast_slip`, `bpa backtest` against the plan, `docs/forecasting.md`, ADR-0010; `tests/test_forecast_model.py`, `tests/test_forecast_slip.py`, `tests/test_forecast_backtest.py`. Tested on real trials by `scripts/backtest_trials.py`, where its dates were worse than the plan's on trials that finished; `tests/test_forecast_trials.py`, ADR-0014. A second test (`scripts/backtest_fresh_trials.py`, `tests/test_forecast_fresh_trials.py`, ADR-0015) did not close that gap | M4, M10, M11 |
 | CAP-05 | done | 45 labeled questions and a separate development set, with rules fixed before any run (`evaluation/README.md`), a harness checked with a scripted model, and one test run on each of two live models with scores by category and every miss (`docs/evaluation.md`, `evaluation/runs/`); `tests/test_evaluation_scoring.py`, `tests/test_evaluation_run.py`. `docs/validation-v1.md` says what V1 is and is not validated for. | M7 |
 | CAP-06 | done | `bpa assistant` with follow-ups, `docs/assistant.md`, ADR-0011; `tests/test_assistant.py`, `scripts/assistant_dry_check.py`. Two live models answered 41 and 44 of 45 labeled questions (`docs/evaluation.md`). In a browser with `bpa web`, `docs/web.md`. | M6, M7, M8 |
 | CAP-07 | done | `PortfolioSource` and `SampleTracker` protocols, both mocks, `tests/test_connector_contract.py`; joined on a normalized study ID in `tests/test_standardize_pipeline.py::test_untidy_refs_join_and_mismatches_are_reported`. Both sources are mocks. | M1, M2 |
@@ -62,7 +62,7 @@ CAP-nn (capability)
 | CAP-12 | done | MCP server, `bpa mcp`, `docs/mcp.md`, and the Agent SDK session in `assistant.py`; `tests/test_mcp_server.py`, `tests/test_mcp_stdio.py`, `tests/test_assistant.py` | M5, M6 |
 | CAP-13 | done | `docs/user-guide.md` for project managers, `docs/for-scientists.md`, `docs/architecture.md` for engineers, and the write-ups of the live runs (`docs/evaluation.md`, `docs/sample-brief.md`). Links and commands in them are checked by `tests/test_documents.py`. None has been tried on such a reader. | M7, M9 |
 | CAP-14 | done | program, phase, assay type and milestone kind in `generate.py`, the fixtures and the store; `docs/glossary.md`, which `tests/test_documents.py` compares with the code | M1, M2, M9 |
-| CAP-15 | done | ADR-0009, a plan pushed before the work and results after it for every milestone in `specs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 to M9 |
+| CAP-15 | done | ADR-0009, a plan pushed before the work and results after it for every milestone in `specs/`, `CONTRIBUTING.md`, `CLAUDE.md`, `tests/test_project.py`, CI on every push | M0 to M11 |
 
 ## Decisions
 
@@ -81,4 +81,5 @@ CAP-nn (capability)
 | ADR-0011 | The assistant has only our tools, and writes only its own log | Accepted | M6 (enforced) |
 | ADR-0012 | Pages have no scripts, and the public demo has no model | Accepted | M8 (enforced); the ban on scripts superseded by ADR-0013 |
 | ADR-0013 | One script of our own, for the assistant panel | Accepted | M8 (enforced) |
-| ADR-0014 | Public trial records are used for one backtest, and nowhere else | Accepted | M10 (enforced) |
+| ADR-0014 | Public trial records are used for one backtest, and nowhere else | Accepted | M10 (enforced); one extract became two in ADR-0015 |
+| ADR-0015 | A second set of public trials is used for one more test | Accepted | M11 (enforced) |
